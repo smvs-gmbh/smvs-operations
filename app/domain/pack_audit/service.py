@@ -34,6 +34,10 @@ def signature(namespace, code_scheme, code, serial):
 
 
 def record_signature(record):
+    from app.domain.investigations import smoke
+
+    if record.source_namespace == smoke.NAMESPACE:
+        raise ValueError("Synthetic smoke data cannot request an NMVS report.")
     return signature(
         record.source_namespace,
         record.product_code_scheme,

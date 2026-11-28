@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from sqlalchemy import func, or_, select
 
-from app.domain.investigations import audience, pilot, rca
+from app.domain.investigations import audience, pilot, rca, smoke
 from app.domain.models import (
     AlertDeskAccess,
     AlertDeskEvent,
@@ -20,6 +20,7 @@ from app.domain.models import (
     LocalLocation,
     LocalOrganisation,
     NMVSException,
+    ProductSourceRecord,
     SAIHolder,
     SAIPackage,
     SAIPreparation,
@@ -137,7 +138,14 @@ def mah_own_cause_condition(organisation_id):
 
 
 def cases(session, role, crm, namespace, *, include_unrequested=False):
+    synthetic = smoke.is_organisation(crm)
+    if synthetic:
+        namespace = smoke.NAMESPACE
     statement = select(NMVSException).where(NMVSException.source_namespace == namespace)
+    if namespace == smoke.NAMESPACE:
+        if not synthetic:
+            return statement.where(False)
+        statement = statement.where(NMVSException.evidence[smoke.MARKER].as_boolean().is_(True))
     if role == "end_user":
         org = (
             session.get(LocalOrganisation, crm.organisation_id)
@@ -167,6 +175,26 @@ def cases(session, role, crm, namespace, *, include_unrequested=False):
                 NMVSException.organisation_id == "",
                 NMVSException.organisation_id == org.source_organisation_id,
             ),
+        )
+    if synthetic:
+        products = select(ProductSourceRecord.source_code).where(
+            ProductSourceRecord.source_namespace == smoke.NAMESPACE,
+            ProductSourceRecord.code_scheme == "SMOKE",
+            ProductSourceRecord.is_observed == 1,
+            ProductSourceRecord.evidence[smoke.MARKER].as_boolean().is_(True),
+            ProductSourceRecord.evidence["smoke_mah_id"].as_integer() == crm.id,
+        )
+        if not include_unrequested:
+            statement = statement.where(or_(
+                NMVSException.error_code.in_(MAH_ROUTINE_CODES),
+                NMVSException.error_code.in_(MAH_CONDITIONAL_CODES) & or_(
+                    mah_request_condition(crm.id), mah_own_cause_condition(crm.id),
+                ),
+            ))
+        return statement.where(
+            NMVSException.product_code_scheme == "SMOKE",
+            NMVSException.product_code.in_(products),
+            NMVSException.source_market != "LI",
         )
     publication = session.get(CurrentPublication, "product-batch")
     if not publication or publication.source_namespace != namespace or not crm.gln:

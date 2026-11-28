@@ -1224,3 +1224,16 @@ SR28-08 remains partial: direct MySQL nodes denied, ProxySQL 220547/220548 still
 reachable from Connect. Owner Jelastic rule action remains required. See
 [execution and rollback](../deployment/ALERT-DESK-PRODUCTION-2026-11-28.md) and
 [evidence](evidence/production-rollout-2026-11-28.json). Formal approval open.
+
+
+### CHG-036 — Owner-authorised synthetic production smoke data
+
+Explicit owner request overrides the earlier no-synthetic-PROD-data default only
+for the isolated `smvs-production-smoke-20261128` namespace. Add three SMOKE-code
+products, eight cases and dedicated fictional MAH/End User CRM identities; retain
+normal publication pointers, SAI records and existing real contacts. No generic
+TEST seed, environment change, participant session or automatic invitation/mail.
+Five new regression tests exercise preservation/idempotence, role and requesting
+Location scope, central NMVS/Hub exclusion, participant labels and protected staff
+views. Source-only schema-0058 deployment; execution evidence is recorded after
+installation. See [scope and reversal](../deployment/PRODUCTION-SMOKE-DATA-2026-11-28.md).

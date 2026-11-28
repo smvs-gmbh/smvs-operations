@@ -384,3 +384,13 @@ new attack execution or deployment; review and risk disposition remain open.
 - Preserved original data-table counts and protected fingerprints; temporary migration user removed. Independent gateway lifecycle and bounded private TLS API verified.
 - Local 641 tests pass; hosted 637 pass with four explicit old-SQLite exclusions. Sandbox mail API returns 200 without delivery; real invitation/passkey acceptance remains pending.
 - Retained verified backups/rollback evidence. Direct MySQL paths blocked, but ProxySQL paths still require the same two Connect source denies; remaining security findings remain open.
+
+
+## 2026-11-28 — Isolated production smoke dataset (CHG-036)
+
+Owner-authorised additive fixture: Effective Medicines Switzerland [SMOKE], Swift
+Pharmacy [SMOKE], three internally coded products and eight exceptions. Preserve
+real CRM assignments, SAI records and current publication pointers. Apply existing
+MAH/Location rules, label synthetic views and block NMVS/Hub retrieval. No grants,
+sessions or emails created by the seed. Source-only change on schema 0058; see
+docs/deployment/PRODUCTION-SMOKE-DATA-2026-11-28.md for verification and reversal.

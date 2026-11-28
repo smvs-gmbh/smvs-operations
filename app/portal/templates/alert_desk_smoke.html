@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel"><div class="panel-heading"><h2>Production smoke-test dataset</h2></div>
+<p>This dataset is isolated from the current NMVS/SAI publication. Findings remain test findings. No reset or live-report request is provided here.</p>
+{% if dataset.exceptions %}<p><a href="/workflows/alert-desk?role=mah&amp;organisation_id={{ dataset.mah_id }}&amp;case_id={{ dataset.exceptions[0].id }}">MAH invitation · Reinhold →</a> · <a href="/workflows/alert-desk?role=end_user&amp;organisation_id={{ dataset.end_user_id }}&amp;case_id={{ dataset.exceptions[0].id }}">End User invitation · Nicolas →</a></p>{% endif %}
+<dl><dt>MAH</dt><dd>Effective Medicines Switzerland [SMOKE] · Reinhold Sojer</dd><dt>End User</dt><dd>Swift Pharmacy [SMOKE] · Nicolas Florin</dd></dl>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Synthetic products</h2></div>
+<table><thead><tr><th>Name</th><th>Internal smoke code — not a GTIN</th></tr></thead><tbody>
+{% for p in dataset.products %}<tr><td>{{ p.name }}</td><td>{{ p.code }}</td></tr>{% else %}<tr><td colspan="2">No smoke products have been created.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="panel"><div class="panel-heading"><h2>Synthetic exceptions</h2></div>
+<p>MAH: A2/A3/A52 are visible by default; A7/A24 require an explicit request. Swift Pharmacy: only its own requesting Locations; the foreign A24 and unrelated control Location are excluded.</p>
+<table><thead><tr><th>Alert</th><th>Type</th><th>Investigation</th></tr></thead><tbody>
+{% for e in dataset.exceptions %}<tr><td><a href="/exceptions/{{ e.id }}">{{ e.alert }} →</a></td><td>{{ e.code }}</td><td><a href="/exceptions/{{ e.id }}/analysis">Root cause analysis →</a></td></tr>{% else %}<tr><td colspan="3">No smoke exceptions have been created.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

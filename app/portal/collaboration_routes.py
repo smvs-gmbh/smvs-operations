@@ -543,6 +543,17 @@ def access_invitations(request: Request, session: DbSession):
     return render_access_directory(request, session)
 
 
+@router.get("/workflows/alert-desk/smoke", include_in_schema=False)
+def smoke_overview(request: Request, session: DbSession):
+    from app.domain.investigations import smoke_seed
+
+    require_invitation_staff(request)
+    return templates.TemplateResponse(request=request, name="alert_desk_smoke.html", context={
+        "title": "Production smoke test", "active": "workflows",
+        "smoke_test_dataset": True, "dataset": smoke_seed.summary(session),
+    })
+
+
 @router.get("/workflows/alert-desk/mailbox", include_in_schema=False)
 def test_mailbox(request: Request):
     from app.portal.test_mailbox import page
@@ -812,7 +823,7 @@ async def request_alert_response(request: Request, identifier: int, session: DbS
     if role not in rca.ROLES:
         raise HTTPException(422, "Choose a participant.")
     record = session.get(NMVSException, identifier, with_for_update=True)
-    if not record or record.source_namespace != exception_queries.namespace(session):
+    if not exception_queries.available_record(session, record):
         raise HTTPException(404, "Exception not found.")
     if record.payload_hash != form.get("basis") or rca.resolved_for_source(
         session.get(ExceptionReview, identifier), record

@@ -16,6 +16,7 @@ from app.domain.investigations import (
     pilot,
     pilot_mail,
     rca,
+    smoke,
 )
 from app.domain.investigations.prechecks import collect
 from app.domain.investigations.preview import ERRORS, utc
@@ -206,6 +207,7 @@ def install(app, sessions, secret):
             ]
             return {
                 "organisation": crm.name,
+                "synthetic": smoke.is_organisation(crm),
                 "role": grant.role,
                 "has_passkey": participant_auth.has_passkey(session, grant, secret),
                 "account_context": participant_auth.keyed(secret, f"onboarding:{grant.id}:{grant.contact_version}"),
@@ -250,6 +252,7 @@ def install(app, sessions, secret):
             )
             return {
                 **case,
+                "synthetic": smoke.is_record(record),
                 "batch_count": len(batch) + 1 if batch else 0,
                 "batch_revision": access.batch_revision(batch) if batch else None,
                 "organisation": crm.name

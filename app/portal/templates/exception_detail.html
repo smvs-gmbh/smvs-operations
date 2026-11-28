@@ -2,13 +2,13 @@
 {% block module_navigation %}{% set exception_tab='context' %}{% include 'exception_tabs.html' %}{% endblock %}
 {% macro value(label,content) %}<div><dt>{{ label }}</dt><dd>{{ content if content is not none and content!='' else 'Not supplied' }}</dd></div>{% endmacro %}
 {% from 'macros.html' import record_bar %}
-{% block heading %}{{ record_bar(record_nav) }}<div class="heading"><div><div class="eyebrow">NMVS EXCEPTION · {{ record.error_code or 'NO ERROR CODE' }}</div><h1 class="exception-id-heading">{{ record.unique_alert_id }}</h1><p>{{ record.alert_at.strftime('%Y-%m-%d %H:%M:%S.%f') ~ ' UTC' if record.alert_at else 'Invalid source timestamp' }} · {{ record.error_message or 'Error message not supplied' }}</p></div></div>{% endblock %}
+{% block heading %}{{ record_bar(record_nav) }}<div class="heading"><div><div class="eyebrow">{{ "SYNTHETIC SMOKE EXCEPTION" if synthetic_smoke else "NMVS EXCEPTION" }} · {{ record.error_code or 'NO ERROR CODE' }}</div><h1 class="exception-id-heading">{{ record.unique_alert_id }}</h1><p>{{ record.alert_at.strftime('%Y-%m-%d %H:%M:%S.%f') ~ ' UTC' if record.alert_at else 'Invalid source timestamp' }} · {{ record.error_message or 'Error message not supplied' }}</p></div></div>{% endblock %}
 {% block content %}
 
 <section class="detail-grid">
 <div class="exception-context-column">
-<div class="panel detail-card"><div class="panel-heading"><h2>Pack & product</h2><span class="source-tag">SAI / NMVS</span></div><dl>
-{{ value('Swiss product name · SAI',name or 'No Swiss name matched') }}{{ value('Swiss marketing authorisation holder · SAI',holder or 'No match') }}{{ value('GTIN14',record.gtin14) }}{{ value('Product Code / Scheme', (record.product_code or '—') ~ ' / ' ~ (record.product_code_scheme or '—')) }}{{ value('Serial number',record.serial_number) }}
+<div class="panel detail-card"><div class="panel-heading"><h2>Pack & product</h2><span class="source-tag">{{ "Synthetic smoke fixture" if synthetic_smoke else "SAI / NMVS" }}</span></div><dl>
+{{ value('Synthetic product name' if synthetic_smoke else 'Swiss product name · SAI',name or 'No Swiss name matched') }}{{ value('Synthetic MAH' if synthetic_smoke else 'Swiss marketing authorisation holder · SAI',holder or 'No match') }}{{ value('GTIN14',record.gtin14) }}{{ value('Product Code / Scheme', (record.product_code or '—') ~ ' / ' ~ (record.product_code_scheme or '—')) }}{{ value('Serial number',record.serial_number) }}
 <div><dt>Provided Batch / Expiry</dt><dd>{{ record.provided_batch or 'Not supplied' }} / {{ record.evidence.get('providedExpiryDate') or 'Not supplied' }}{% if batch_links.get('provided_batch') %} · <a href="/batches/{{ batch_links.provided_batch.id }}/source">Snapshot batch →</a>{% endif %}</dd></div>
 <div><dt>Stored Batch / Expiry</dt><dd>{{ record.stored_batch or 'Not supplied' }} / {{ record.evidence.get('storedExpiryDate') or 'Not supplied' }}{% if batch_links.get('stored_batch') %} · <a href="/batches/{{ batch_links.stored_batch.id }}/source">Snapshot batch →</a>{% endif %}</dd></div>
 {{ value('Pack state · source observation',record.evidence.get('currentPackState')) }}

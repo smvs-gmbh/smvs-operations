@@ -236,7 +236,7 @@ async def exception_search_draft(request: Request, session: DbSession):
 
 def current(session, identifier):
     record = session.get(NMVSException, identifier)
-    if not record or record.source_namespace != queries.namespace(session):
+    if not queries.available_record(session, record):
         raise HTTPException(404, "Exception not found.")
     return record
 
@@ -260,6 +260,20 @@ EXCEPTION_NAV_FILTERS = (
 
 
 def exception_record_navigation(request, session, record):
+    from app.domain.investigations import smoke
+
+    if smoke.is_record(record):
+        identifiers = session.scalars(select(NMVSException.id).where(
+            NMVSException.source_namespace == smoke.NAMESPACE,
+            NMVSException.evidence[smoke.MARKER].as_boolean().is_(True),
+        ).order_by(NMVSException.id)).all()
+        position = identifiers.index(record.id)
+        suffix = request.url.path.removeprefix(f"/exceptions/{record.id}")
+        return {
+            "back": "/workflows/alert-desk/smoke", "label": "Smoke test cases", "query": "",
+            "previous": f"/exceptions/{identifiers[position-1]}{suffix}" if position else None,
+            "next": f"/exceptions/{identifiers[position+1]}{suffix}" if position+1 < len(identifiers) else None,
+        }
     from app.portal.table_views import has_exception_response_conditions
 
     params = request.query_params
@@ -322,6 +336,10 @@ def exception_record_navigation(request, session, record):
 
 
 def hub_context(request, record, *, load=False):
+    from app.domain.investigations import smoke
+
+    if smoke.is_record(record):
+        return {}
     if not rca_staff(request) or any(
         getattr(request.app.state, flag, False)
         for flag in ("test_workspace", "alert_desk_test_workspace")
@@ -570,7 +588,7 @@ async def close_rca(request: Request, identifier: int, session: DbSession):
     record = session.get(
         NMVSException, identifier, with_for_update=True, populate_existing=True
     )
-    if not record or record.source_namespace != queries.namespace(session):
+    if not queries.available_record(session, record):
         raise HTTPException(404, "Exception not found.")
     scope = rca.responsibility(session, record)
     origin, note = rca_decision(data, scope)

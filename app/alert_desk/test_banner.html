@@ -1,3 +1,5 @@
 {% if request.app.state.alert_desk_test|default(false) %}
 <aside class="alert-desk-test-banner" aria-label="Test environment">TEST · Synthetic data only</aside>
+{% elif (case is defined and case and case.synthetic|default(false)) or (listing is defined and listing and listing.synthetic|default(false)) %}
+<aside class="alert-desk-test-banner" aria-label="Synthetic smoke-test data">SMOKE TEST · Synthetic data only · No real medicine or pack</aside>
 {% endif %}

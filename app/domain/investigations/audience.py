@@ -20,6 +20,11 @@ from app.domain.models import (
 
 
 def organisation_for(session, record, organisation_id, audience):
+    from app.domain.investigations import smoke
+
+    if smoke.is_record(record) and audience == "mah":
+        result = smoke.product(session, record)
+        return result[1] if result else None
     if audience == "end_user":
         if organisation_id is None:
             return None

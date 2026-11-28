@@ -26,11 +26,14 @@ from app.portal.queries import paged
 
 
 def namespace(session):
+    from app.domain.investigations.smoke import NAMESPACE
+
     p = session.get(ParticipantPublication, "participants")
     if p:
         return p.source_namespace
     return session.scalar(
         select(ExceptionPublication.source_namespace)
+        .where(ExceptionPublication.source_namespace != NAMESPACE)
         .order_by(ExceptionPublication.id.desc())
         .limit(1)
     )
@@ -62,6 +65,12 @@ def context(session):
             )
         ),
     }
+
+
+def available_record(session, record):
+    from app.domain.investigations import smoke
+
+    return bool(record and (record.source_namespace == namespace(session) or smoke.is_record(record)))
 
 
 def enriched(session, records):
@@ -119,6 +128,9 @@ def enriched(session, records):
     }
     rows = []
     for r in records:
+        from app.domain.investigations import smoke
+
+        synthetic_product = smoke.product(session, r)
         match = sai.get(r.gtin14, [])
         package, preparation, holder = (
             match[0] if len(match) == 1 else (None, None, None)
@@ -137,12 +149,13 @@ def enriched(session, records):
             {
                 "record": r,
                 "review": reviews.get(r.id),
-                "name": preparation.preparation_name if preparation else None,
-                "holder": holder.company_name if holder else None,
+                "synthetic_smoke": bool(synthetic_product),
+                "name": synthetic_product[0].evidence["name"] if synthetic_product else preparation.preparation_name if preparation else None,
+                "holder": synthetic_product[1].name if synthetic_product else holder.company_name if holder else None,
                 "holder_id": holder.id if holder else None,
                 "package": package,
                 "product": product,
-                "sai_status": "Matched to SAI"
+                "sai_status": "Synthetic smoke-test product; not SAI or NMVS data" if synthetic_product else "Matched to SAI"
                 if len(match) == 1
                 else "Multiple SAI matches"
                 if match
