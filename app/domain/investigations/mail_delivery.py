@@ -43,7 +43,7 @@ def send(settings, recipient, subject, body):
         "custom_args": {"smvs_test_delivery" if test else "smvs_delivery": identifier},
         "personalizations": [{"to": [{"email": recipient}], "dynamic_template_data": {
             "subject": ("[TEST] " if test else "") + subject, "message": body, "links": links,
-            "environment": "TEST" if test else "PRODUCTION", "is_test": test,
+            "environment": "TEST" if test else "PRODUCTION", "is_test": test, "is_production": not test,
             "heading": kind, "message_text": message_text,
             "brand_logo_url": origin + "/alerts/brand/smvs-alert-desk-wide.png",
         }}],

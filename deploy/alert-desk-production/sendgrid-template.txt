@@ -1,0 +1,11 @@
+SMVS Alert Desk{{#unless is_production}} TEST{{/unless}}
+{{heading}}
+
+{{message_text}}
+
+{{#each links}}
+{{label}}: {{url}}
+{{/each}}
+
+{{#if is_production}}This message relates to SMVS Alert Desk.{{else}}This message relates to synthetic TEST cases.{{/if}} Do not forward invitations or verification codes.
+

@@ -1,0 +1,160 @@
+{
+  "private-tls-preparation": {
+    "verified_tls": true,
+    "private_path_status": 404,
+    "expected_before_activation": 404,
+    "hostname_checks": true,
+    "certificate_verification_required": true
+  },
+  "gateway-package-smoke": {
+    "package_import_and_assets": true,
+    "template_command_without_backend_imports": true,
+    "backend_imports_blocked": true
+  },
+  "gateway-staging": {
+    "staged_path": "/var/lib/jelastic/vcs/smvs-alert-desk-staging/f563afe708766817f02026f343e0debe794bafe1",
+    "verified_files": 32,
+    "source_commit": "f563afe708766817f02026f343e0debe794bafe1",
+    "public_activation": false,
+    "running_services_changed": false
+  },
+  "gateway-staged-packages": {
+    "staging_venv_ready": true,
+    "packages": [
+      {
+        "name": "annotated-doc",
+        "version": "0.0.7"
+      },
+      {
+        "name": "annotated-types",
+        "version": "0.8.0"
+      },
+      {
+        "name": "anyio",
+        "version": "4.16.0"
+      },
+      {
+        "name": "certifi",
+        "version": "2026.11.20"
+      },
+      {
+        "name": "click",
+        "version": "8.5.1"
+      },
+      {
+        "name": "fastapi",
+        "version": "0.165.0"
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0"
+      },
+      {
+        "name": "httpcore",
+        "version": "1.0.9"
+      },
+      {
+        "name": "httpx",
+        "version": "0.29.0"
+      },
+      {
+        "name": "idna",
+        "version": "3.20"
+      },
+      {
+        "name": "Jinja2",
+        "version": "3.1.6"
+      },
+      {
+        "name": "MarkupSafe",
+        "version": "3.0.4"
+      },
+      {
+        "name": "opentelemetry-api",
+        "version": "1.45.2"
+      },
+      {
+        "name": "pip",
+        "version": "26.2.2"
+      },
+      {
+        "name": "pydantic",
+        "version": "2.14.4"
+      },
+      {
+        "name": "pydantic_core",
+        "version": "2.50.5"
+      },
+      {
+        "name": "pydantic-settings",
+        "version": "2.16.3"
+      },
+      {
+        "name": "python-dotenv",
+        "version": "1.2.4"
+      },
+      {
+        "name": "starlette",
+        "version": "1.10.0"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0"
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.5"
+      },
+      {
+        "name": "uvicorn",
+        "version": "0.54.0"
+      }
+    ],
+    "running_services_changed": false
+  },
+  "gateway-hosted-smoke": {
+    "production_package_smoke": true,
+    "routes_and_assets": 6,
+    "template_command_without_backend": true,
+    "missing_edge_source_refused": true,
+    "backend_transport": "in-memory mock; no API or DB writes",
+    "public_activation": false
+  },
+  "database-backup-verified": {
+    "backup_path": "/home/jelastic/backups/smvs-operations/operations-20261128T123514879239Z",
+    "compressed_bytes": 494004996,
+    "sha256": "d1ccca29ab00c734c74fb2ebc43334e796c43f204f687c48b2530031553a04cf",
+    "checksum_matches": true,
+    "gzip_integrity_verified": true,
+    "uncompressed_bytes": 2569815322,
+    "restore_tested": false
+  },
+  "operations-source-backup": {
+    "source_backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/production-preparation-20261128-f563afe/source-and-private-config.tar.gz",
+    "source_sha256": "2b393de081be71cef6877a78a1a507bd3163ff7c9f55151029fca71504982ee1",
+    "installed_files_verified": 399,
+    "source_bytes": 1195183,
+    "activation_performed": false
+  },
+  "sendgrid-template-readiness": {
+    "configured": true,
+    "template_read_status": 403
+  },
+  "observed_at_utc": "2026-11-28T12:40:43.378818+00:00",
+  "gateway_source_commit": "f563afe708766817f02026f343e0debe794bafe1",
+  "public_alert_desk_status": 404,
+  "operations_schema": "0054_crm_contact_links (no migration performed)",
+  "application_activated": false,
+  "email_sent": false,
+  "database_restore_rehearsed": false,
+  "development_tests": {
+    "full_suite_before_template_compatibility_delta": 641,
+    "targeted_mail_suite_after_delta": 12
+  },
+  "limits": [
+    "Public activation, migration and real user acceptance pending",
+    "Active SendGrid template read denied with HTTP 403; corporate layout not inspected or modified",
+    "VerifyIt PROD source identity/direct connectivity not established",
+    "Gateway staged dependencies differ from DEV; hosted isolated package smoke passed, full DEV suite not run in staged minimal venv"
+  ]
+}

@@ -56,6 +56,14 @@ and [bounded-check evidence](evidence/production-preflight-2026-11-28.json).
 Statements below that production was not inspected describe the **original v0.1
 assessment**, not these later, separately scoped observations.
 
+Development-side production boundary and SR28-03 hardening are now tracked under
+CHG-034. The minimal gateway is privately staged, with isolated package checks;
+no public participant release, Operations schema migration or finding closure is
+implied. See [production preparation](../deployment/ALERT-DESK-PRODUCTION-PREPARATION.md)
+for source/dependency differences, verified backups and the pending shared
+SendGrid-template prerequisite. Existing TEST source has not been updated by this
+production preparation.
+
 ## 1. Purpose and conclusion
 
 This report records a targeted initial assessment using code review, low-risk live

@@ -101,8 +101,11 @@ ALERT_DESK_MAIL_RECIPIENTS=<explicitly approved addresses>
 ```
 
 The same template receives `subject`, `message_text`, `links`, `brand_logo_url`,
-`environment` and `is_test`. Use `{{#if is_test}}…TEST notice…{{/if}}` for a TEST
-footer: do not leave a hard-coded TEST warning in production. `{{label}}` must be
+`environment`, `is_test` and `is_production`. Use `{{#unless is_production}}…TEST notice…{{/unless}}`
+for a TEST notice. Older TEST senders omit this field and therefore retain the
+TEST notice. Prepared HTML/plain-text variants in this directory illustrate the
+change; keep the existing Template ID and preserve any approved corporate layout.
+Do not leave a hard-coded TEST warning in production. `{{label}}` must be
 inside `<a href="{{url}}">` within the links loop. Production omits the TEST
 sender name and subject prefix. Click/open tracking stays disabled. Durable
 attempt records are required before delivery, and no automatic provider retry is

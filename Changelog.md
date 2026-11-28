@@ -368,3 +368,5 @@ new attack execution or deployment; review and risk disposition remain open.
 - Bound admission per trusted edge source; unknown email requests no longer consume shared eligible-mail quota.
 - Prepare a minimal participant gateway builder, launcher and proxy/service examples; production mail retains the existing template and approved-recipient controls without TEST labelling or capture fallback.
 - 641 development tests passed. Server migration, template review, staged installation and activation remain separate deployment steps.
+
+- CHG-034 staging follow-up: 32-file gateway package privately staged and smoke checked on Connect; original 399 Operations hashes verified; protected source/config and consistent DB backup completed, checksum/gzip checked, restore not rehearsed. Shared-template production flag preserves older TEST notices; 12 mail tests pass. SendGrid template read is denied (403), so active-template confirmation remains pending. No public activation or migration.

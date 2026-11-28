@@ -116,7 +116,7 @@ def test_recording_failure_prevents_send_and_outcome_failure_remains_unconfirmed
 
 def test_enabled_production_mail_uses_same_template_without_test_labels(sender, monkeypatch):
     import json
-    settings, factory = sender
+    settings, _factory = sender
     settings.environment = "production"
     settings.alert_desk_production_enabled = True
     monkeypatch.setattr(mail_delivery, "mail_origin", lambda: "https://connect.example.test")
@@ -129,6 +129,7 @@ def test_enabled_production_mail_uses_same_template_without_test_labels(sender, 
     dynamic = payload["personalizations"][0]["dynamic_template_data"]
     assert not dynamic["subject"].startswith("[TEST]")
     assert dynamic["environment"] == "PRODUCTION" and dynamic["is_test"] is False
+    assert dynamic["is_production"] is True
     assert "smvs_delivery" in payload["custom_args"]
     with pytest.raises(ValueError):
         settings.validate_delivery("unapproved@example.test")

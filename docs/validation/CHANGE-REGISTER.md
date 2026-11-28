@@ -1147,3 +1147,16 @@ See [production deployment inputs](../../deploy/alert-desk-production/README.md)
 These are development results. PROD source transfer, migration, backup/recovery,
 private staging, template confirmation and public activation must be recorded
 separately; no completed rollout or live-email test is implied by this record.
+
+### CHG-034 staging evidence and shared-template prerequisite
+
+Gateway `f563afe` is staged on Connect with 32 verified files and a separate venv;
+isolated production-mode smoke uses mocked backend transport and no live account
+or mail. Existing 399 Operations source hashes match and protected source/config
+plus consistent DB backups complete; checksum/gzip verified, restore not rehearsed.
+No running application source/config, schema or public route was activated.
+Shared-template compatibility adds `is_production` with TEST fallback; 12 mail tests
+pass after that delta. Actual template GET returns 403, so provider template/layout
+review remains an external prerequisite. See
+[preparation record](../deployment/ALERT-DESK-PRODUCTION-PREPARATION.md) and
+[evidence](evidence/production-boundary-preparation-2026-11-28.json).
