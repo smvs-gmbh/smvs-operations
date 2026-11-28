@@ -1,0 +1,259 @@
+{
+  "executed_at_utc": "2026-11-28T13:16:12.490780+00:00",
+  "change": "CHG-035",
+  "source_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+  "development_tests": {
+    "passed": 641,
+    "warning": "existing Starlette TestClient deprecation"
+  },
+  "hosted_isolated_tests": {
+    "sqlite_version": "3.34.1",
+    "test_returncode": 0,
+    "summary": "........................................................................ [ 11%]\n........................................................................ [ 22%]\n........................................................................ [ 33%]\n........................................................................ [ 45%]\n........................................................................ [ 56%]\n........................................................................ [ 67%]\n........................................................................ [ 79%]\n........................................................................ [ 90%]\n.............................................................            [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /var/lib/jelastic/vcs/smvs-operations-release-8951969bdcf5/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n637 passed, 4 deselected, 1 warning in 141.51s (0:02:21)\n",
+    "excluded_platform_cases": [
+      "tests/core/test_artifact_content_migration.py::test_upgrade_matches_models_and_preserves_all_ids_and_provenance",
+      "tests/core/test_file_metadata_migration.py::test_existing_runs_remain_null_and_downgrade_preserves_rows",
+      "tests/core/test_local_resolution_migration.py::test_migrate_reviewed_without_claiming_a_new_resolution"
+    ],
+    "prod_db_access": false
+  },
+  "observations": {
+    "operations-activation": {
+      "source_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+      "previous_commit": "9c04152ec605ffa04d3311ca8dc7fd901e4b71ee",
+      "schema": "0058_alert_desk_attachments",
+      "verified_files": 430,
+      "original_tables_preserved": 70,
+      "protected_table_fingerprints_preserved": 29,
+      "backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/production-activation-8951969bdcf5",
+      "database_backup": "/home/jelastic/backups/smvs-operations/operations-20261128T125158953207Z",
+      "runtime_python": "/var/lib/jelastic/vcs/smvs-operations-release-8951969bdcf5/.venv/bin/python",
+      "production_enabled": true,
+      "staff_authentication_preserved": true,
+      "public_participant_activation": false,
+      "scope": "CHG-035 Operations and private participant API; public gateway verification pending"
+    },
+    "final-backup-verified": {
+      "backup": "/home/jelastic/backups/smvs-operations/operations-20261128T125158953207Z",
+      "compressed_bytes": 494005034,
+      "sha256": "e4195c61b29b3ed15a17deeb350f0ff3e820cc615d8c07d4979de700beb53128",
+      "gzip_integrity_verified": true,
+      "uncompressed_bytes": 2569815322,
+      "restore_tested": false
+    },
+    "complete-rollback-source": {
+      "complete_rollback_source_archive": "/var/lib/jelastic/vcs/smvs-operations-current/backups/production-activation-8951969bdcf5/source-config-before-complete.tar.gz",
+      "original_manifest_files_verified": 399,
+      "extra_source_files": [
+        "docs/overview/USER-GUIDE.md"
+      ]
+    },
+    "migration-account-cleanup": {
+      "temporary_account_removed": true,
+      "scope": "smvs_operations only"
+    },
+    "private-native-boundary-check": {
+      "tls_verified": true,
+      "checks": {
+        "participant_credential_case_no_session": 404,
+        "registration_credential_denied_participant": 403,
+        "participant_credential_denied_registration": 401,
+        "anonymous_participant_denied": 403,
+        "registration_authenticated_unknown_route": 404
+      },
+      "business_writes": false,
+      "email_sent": false
+    },
+    "apache-activation": {
+      "apache_syntax_valid": true,
+      "graceful_reload": true,
+      "registration_proxy_retained": true,
+      "backup": "/var/lib/jelastic/vcs/smvs-alert-desk-private/apache-before-8951969bdcf5"
+    },
+    "nginx-activation": {
+      "nginx_syntax_valid": true,
+      "graceful_reload": true,
+      "public_origin": "https://connect.smvs-gmbh.ch/alerts",
+      "backup": "/var/lib/nginx/smvs-nginx-backup-8951969bdcf5",
+      "registration_routes_retained": true
+    },
+    "registration-source-compare": {
+      "checked_files": 10,
+      "differing_files": []
+    },
+    "start-private-gateway": {
+      "gateway_loopback_health": 200,
+      "service_status": "alert-desk-gateway               RUNNING   pid 124767, uptime 0:02:29",
+      "source_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+      "public_routing_enabled": false
+    },
+    "gateway-persistence": {
+      "gateway_startup_recovery_installed": true,
+      "existing_cron_preserved": true,
+      "source_sha256": "1f58fdce14bfa2d7eb8817532949da45741ca8986914d143ab3b1b66adb5c70b",
+      "source_origin": "deploy/operations/start_services.py from committed candidate",
+      "supervisor_continuously_running": true
+    },
+    "gateway-final-runtime": {
+      "gateway_runtime": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18/.venv-runtime",
+      "source_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+      "health": 200,
+      "staging_dependency_removed": true
+    },
+    "public-activation-checks": {
+      "/": {
+        "status": 200,
+        "final_path": "/",
+        "set_cookie": false
+      },
+      "/alerts": {
+        "status": 200,
+        "final_path": "/alerts",
+        "set_cookie": false,
+        "signin_form": true,
+        "test_banner_present": false,
+        "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'"
+      },
+      "/alerts/login": {
+        "status": 200,
+        "final_path": "/alerts/login",
+        "set_cookie": false,
+        "signin_form": true,
+        "test_banner_present": false,
+        "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'"
+      },
+      "/alerts/portal.css": {
+        "status": 200,
+        "final_path": "/alerts/portal.css",
+        "set_cookie": false
+      },
+      "/alerts/brand/smvs-alert-desk-wide.png": {
+        "status": 200,
+        "final_path": "/alerts/brand/smvs-alert-desk-wide.png",
+        "set_cookie": false,
+        "matches_committed_logo": true
+      },
+      "/docs": {
+        "status": 404,
+        "final_path": "/docs",
+        "set_cookie": false
+      },
+      "/.env": {
+        "status": 404,
+        "final_path": "/.env",
+        "set_cookie": false
+      },
+      "/exceptions": {
+        "status": 404,
+        "final_path": "/exceptions",
+        "set_cookie": false
+      },
+      "/alerts/1": {
+        "status": 404,
+        "final_path": "/alerts/1",
+        "set_cookie": false
+      },
+      "foreign-origin": {
+        "status": 403
+      },
+      "missing-origin": {
+        "status": 403
+      }
+    },
+    "public-auth-negative-checks": {
+      "unknown_email_magic_request": {
+        "status": 200,
+        "neutral_response": "If access exists for this email address, you will receive a sign-in link.",
+        "sets_session_cookie": false
+      },
+      "invalid_signin_token": {
+        "status": 403,
+        "sets_session_cookie": false
+      },
+      "wrong_host": {
+        "status": 421
+      },
+      "http_redirect": {
+        "status": 308,
+        "location": "https://connect.smvs-gmbh.ch/alerts"
+      }
+    },
+    "sendgrid-sandbox-check": {
+      "sandbox_validation_status": 200,
+      "sandbox_enabled": true,
+      "mail_delivery_attempted": false,
+      "template_render_validated": false,
+      "existing_key_and_template_reused": true
+    },
+    "final-operations-state": {
+      "source_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+      "schema": "0058_alert_desk_attachments",
+      "table_count": 80,
+      "source_hashes_verified": 430,
+      "participant_counts": {
+        "alert_desk_access": 0,
+        "alert_desk_grants": 0,
+        "alert_desk_events": 0,
+        "alert_desk_participant_passkeys": 0,
+        "alert_desk_mail_deliveries": 0
+      },
+      "database_runtime_privileges": [
+        "USAGE",
+        "SELECT, INSERT, UPDATE, DELETE"
+      ],
+      "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 152925, uptime 0:07:47\noperations-scheduler             RUNNING   pid 152926, uptime 0:07:47\nregistration-api                 RUNNING   pid 152927, uptime 0:07:47\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 152928, uptime 0:07:47\n",
+      "same_sendgrid_key_and_template": true,
+      "mail_approved_recipients": [
+        "reinhold.sojer@smvo.ch",
+        "nicolas.florin@smvo.ch"
+      ],
+      "packages": {
+        "fastapi": "0.141.1",
+        "uvicorn": "0.54.0",
+        "sqlalchemy": "2.1.1",
+        "certifi": "2026.11.20",
+        "webauthn": "2.8.0"
+      },
+      "public_participant_activation": true
+    },
+    "final-db-boundary": {
+      "221301": {
+        "10.100.36.111:3306": "timeout",
+        "10.100.36.112:3306": "timeout",
+        "10.100.36.113:3306": "connected",
+        "10.100.36.114:3306": "connected"
+      },
+      "221302": {
+        "10.100.36.111:3306": "TimeoutError",
+        "10.100.36.112:3306": "TimeoutError",
+        "10.100.36.113:3306": "connected",
+        "10.100.36.114:3306": "connected"
+      }
+    },
+    "proxy-node-identities": {
+      "220547": {
+        "hostname": "node220547-env-5568720.jcloud.ik-server.com",
+        "addresses": [
+          "10.100.36.113/16"
+        ]
+      },
+      "220548": {
+        "hostname": "node220548-env-5568720.jcloud.ik-server.com",
+        "addresses": [
+          "10.100.36.114/16"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "Owner confirms template adaptation; provider template content not independently read",
+    "Sandbox validates API request, not actual delivery or template rendering",
+    "No PROD participant accounts, sessions, passkeys or real findings seeded",
+    "No native browser passkey/real invitation end-to-end acceptance performed",
+    "Unknown reserved-domain login exercised the normal auth throttle; no business writes or emails",
+    "Fresh backup checksum and gzip verified; restore rehearsal not performed",
+    "ProxySQL TCP paths remain reachable; no DB authentication attempted",
+    "VerifyIt source identity/functional acceptance not established; other application schemas not migrated",
+    "Other open SAR-001 findings and full independent penetration testing remain outside these bounded checks"
+  ]
+}

@@ -1,6 +1,8 @@
 # Alert Desk production preparation — 2026-11-28
 
-CHG-034. **Staged only; public activation and Operations migration pending.**
+CHG-034 historical preparation record. **Subsequent CHG-035 production activation
+is complete**; see [executed rollout](ALERT-DESK-PRODUCTION-2026-11-28.md).
+The preparation observations below describe the earlier staged state.
 Production remains on Operations schema 0054 and its existing source. The new
 production boundary is committed in development; it is not installed into the
 running Operations source/configuration. No live findings, participant accounts, invitations

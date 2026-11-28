@@ -4,21 +4,22 @@
 | --- | --- |
 | Document ID | SAR-001 |
 | Title | Security Assessment — Operations, Connect and Alert Desk |
-| Version | 0.2 |
+| Version | 0.3 |
 | Status | Draft — review and risk disposition pending |
 | Classification | Internal — security-sensitive |
 | Owner | SMVS GmbH |
 | Prepared by | SMVS Operations project |
 | Reviewers / Approver | To be assigned by SMVS |
 | Assessment date | 2026-11-28, Europe/Zurich |
-| Reviewed application | `511caf4bdaf91ee83eebb116f193bb4638938cab` |
+| Reviewed application | Original TEST: `511caf4bdaf91ee83eebb116f193bb4638938cab`; subsequent PROD: `8951969bdcf576185a9950c899eafab886abcf18` |
 | TEST schema | `0058_alert_desk_attachments` |
-| Change record | CHG-032; CHG-033 production preflight |
+| Change record | CHG-032–035; scoped execution and open firewall action |
 
 ## Revision history
 
 | Version | Date | Description |
 | --- | --- | --- |
+| 0.3 | 2026-11-28 | Record executed production rollout, bounded public/private checks, patched certifi and remaining ProxySQL reachability. No complete penetration-test or formal approval claim. |
 | 0.2 | 2026-11-28 | Add a separate read-only production preflight, verified firewall reachability and SR28-08; retain the original TEST assessment and its scope. No deployment or remediation performed. |
 | 0.1 | 2026-11-28 | Establish the English QA assessment from the initial security review; add the owner's production architecture clarification and environment-specific applicability. No new attack execution or remediation is implied by this revision. |
 
@@ -63,6 +64,52 @@ implied. See [production preparation](../deployment/ALERT-DESK-PRODUCTION-PREPAR
 for source/dependency differences, verified backups and the pending shared
 SendGrid-template prerequisite. Existing TEST source has not been updated by this
 production preparation.
+
+## Production execution addendum — CHG-035
+
+The owner confirms the shared email template adaptation and production rollout
+is executed at `8951969`, schema 0058, with existing staff authentication,
+registration flow and original records preserved. Public Connect `/alerts` is
+active. Candidate tests: 641 DEV passes; final hosted isolated execution has 637
+passes/four explicit historical SQLite 3.34.1 downgrade exclusions. Native MySQL
+forward migration and data preservation passed. The temporary migration identity
+is removed and the runtime still has DML-only privileges.
+
+Public checks confirm login/assets, canonical HTTPS redirect and CSP; staff/docs/
+configuration paths and unauthenticated cases remain unavailable. Missing/foreign
+Origin, wrong Host and invalid sign-in token are refused. Unknown reserved-domain
+email gets the neutral response without a session. Private TLS checks enforce
+independent registration/participant bearer boundaries. No real participant
+account, invitation, passkey or finding was seeded; actual production browser/
+role/mail-delivery acceptance remains open. A SendGrid sandbox API request returns
+200 without delivery; template rendering is not verified by that mode.
+
+**SR28-08 remains P1/partially mitigated.** Both Connect nodes are now denied TCP
+3306 to both MySQL nodes `.111` and `.112`. Both can still establish TCP 3306 to
+ProxySQL **220547 / `10.100.36.113`** and **220548 / `10.100.36.114`**. Thus the
+intended database network boundary remains incomplete. No DB authentication/query
+through these paths was attempted or demonstrated. Apply the same source-specific
+Connect denies to the ProxySQL incoming rules, preserving VerifyIt/cluster/
+provider paths, then repeat the source tests. Other ports, aliases/IPv6 and
+complete source allow-lists are not proven closed by these bounded tests.
+
+**SR28-03:** demonstrated one-source process-budget and unknown-email shared-mail
+budget exhaustion paths are hardened in deployed source. Distributed load,
+shared-NAT effects and targeted-account throttling are residual concerns; no live
+DoS exhaustion test or blanket availability assurance is asserted.
+
+**SR28-05:** certifi is now 2026.11.20 in DEV and the deployed Operations/gateway
+runtimes, above the identified patched floor. This addresses that specific
+package finding, not a new complete vulnerability audit or formal risk sign-off.
+Other original findings remain open unless independently dispositioned; TEST
+was not upgraded by this PROD rollout and its original evidence is historical.
+
+See [executed deployment, source/schema, backup and rollback](../deployment/ALERT-DESK-PRODUCTION-2026-11-28.md)
+and [secret-free production evidence](evidence/production-rollout-2026-11-28.json).
+Fresh backup checksum/gzip verification is recorded separately from the unperformed
+restore rehearsal. Production remains an owner-controlled release with the initial
+two-address mail allow-list. These checks do not constitute QMS approval or a
+complete independent penetration test.
 
 ## 1. Purpose and conclusion
 

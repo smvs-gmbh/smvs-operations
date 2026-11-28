@@ -1201,3 +1201,26 @@ Before activation, explicitly anchor the standalone participant launcher to its
 release root so `app` imports work when Python starts the nested script directly.
 Retain credential clearing and loopback binding. Extend the boundary regression;
 12 production-boundary tests and Ruff pass. No live process changed by this fix.
+
+
+### CHG-035 executed production rollout
+
+Install source `8951969bdcf576185a9950c899eafab886abcf18`, schema 0058; verify 430
+Operations hashes and 32 gateway source/assets. Original 70 data-table counts and
+29 protected fingerprints match; temporary migration user removed and runtime
+DML-only grants retained. Existing registration source matches ten candidate
+hashes. Operations and public Connect `/alerts` are active with explicit PROD
+gates, private TLS/source/bearer separation and no TEST identity migration.
+
+641 DEV tests pass; final hosted isolated execution has 637 passes/four explicitly
+excluded SQLite 3.34.1 downgrade cases. Native MySQL forward migration verified.
+Source/config/native DB backups are retained, checksum/gzip verified; restore not
+rehearsed. Public negative-scope/origin/host/token checks and SendGrid sandbox 200
+are supporting evidence, not full role/browser/delivery acceptance. No email was
+delivered or participant account/finding created by acceptance tests. Normal
+synthetic unknown-address auth throttling was exercised.
+
+SR28-08 remains partial: direct MySQL nodes denied, ProxySQL 220547/220548 still
+reachable from Connect. Owner Jelastic rule action remains required. See
+[execution and rollback](../deployment/ALERT-DESK-PRODUCTION-2026-11-28.md) and
+[evidence](evidence/production-rollout-2026-11-28.json). Formal approval open.

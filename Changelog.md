@@ -376,3 +376,11 @@ new attack execution or deployment; review and risk disposition remain open.
 - Owner confirms shared-template readiness and existing SendGrid access reuse.
 - Record bounded production rollout scope, additive migration and rollback plan; retain existing business data and private registration controls.
 - Update DEV certifi to 2026.11.20, enforce its patched minimum and retain tested Operations constraints. Full local suite: 641 passed. Execution evidence remains pending.
+
+
+## 2026-11-28 — Operations and Alert Desk live on PROD (CHG-035)
+
+- Installed `8951969`, schema 0058; public participant entry is `https://connect.smvs-gmbh.ch/alerts`. Existing registration routes/source and private staff authentication preserved.
+- Preserved original data-table counts and protected fingerprints; temporary migration user removed. Independent gateway lifecycle and bounded private TLS API verified.
+- Local 641 tests pass; hosted 637 pass with four explicit old-SQLite exclusions. Sandbox mail API returns 200 without delivery; real invitation/passkey acceptance remains pending.
+- Retained verified backups/rollback evidence. Direct MySQL paths blocked, but ProxySQL paths still require the same two Connect source denies; remaining security findings remain open.

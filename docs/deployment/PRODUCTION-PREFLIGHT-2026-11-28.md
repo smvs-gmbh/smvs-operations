@@ -1,6 +1,6 @@
 # Production release preflight — 2026-11-28
 
-Status: **not deployed; public Alert Desk release prerequisites remain open**.
+Historical preflight. Subsequent [CHG-035 production rollout](ALERT-DESK-PRODUCTION-2026-11-28.md) is installed; the staged/not-deployed observations below describe the earlier inspection.
 Change record: CHG-033. Supporting evidence for SAR-001; draft, not release approval.
 
 ## Authorised scope and installed baseline
