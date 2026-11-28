@@ -93,3 +93,25 @@ workspaces or import TEST contacts/passkeys into PROD. VerifyIt is a legitimate
 additional database consumer; its PROD node/IP/direct connection still need
 confirmation before replacing broad DB allowances. Selected source-to-primary
 Connect denies remain only a partial network-hardening result, as CHG-033 records.
+
+
+## Existing SendGrid access reuse authorised — 2026-11-28
+
+The owner explicitly authorises the same SendGrid API access for production.
+The existing configured key, verified sender `alerts@smvs-gmbh.ch` and Template ID
+are retained in an owner-only **staged** mail configuration on Operations. This
+supersedes the earlier statement about not copying TEST keys only for this
+expressly authorised SendGrid service credential; participant session/passkey,
+private participant API and registration credentials are not reused or copied.
+The SendGrid credential is not placed on Connect or in Git.
+
+The recipient allow-list remains empty in the staged file, so no participant
+mail is enabled by this preparation. Existing live settings/services are not
+changed. Local configuration validation uses a synthetic address without network
+mail delivery. A fresh authenticated template GET still returns HTTP 403; it
+neither proves mail-send failure nor establishes the provider's reason for denial.
+Do not broaden key permissions or overwrite the uninspected corporate template.
+Template adaptation confirmation, deliberate live-recipient configuration,
+migration and application activation remain pending. No mail was sent.
+
+[Secret-free configuration evidence](../validation/evidence/production-sendgrid-reuse-2026-11-28.json).

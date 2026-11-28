@@ -1160,3 +1160,15 @@ pass after that delta. Actual template GET returns 403, so provider template/lay
 review remains an external prerequisite. See
 [preparation record](../deployment/ALERT-DESK-PRODUCTION-PREPARATION.md) and
 [evidence](evidence/production-boundary-preparation-2026-11-28.json).
+
+
+### CHG-034 existing SendGrid credential reuse authorised
+
+Owner confirms the same API access may be used on PROD. Stage the existing key,
+Template ID and verified sender privately on Operations; no Connect copy, active
+service update, recipient activation or mail. Local settings validation passes.
+Authenticated template recheck returns 403, leaving corporate-template readiness
+unconfirmed; do not infer mail-send failure or expand permissions. This express
+service-key reuse does not authorise participant identity/passkey or bearer reuse.
+[Evidence](evidence/production-sendgrid-reuse-2026-11-28.json). No source change;
+application tests not repeated for this inactive configuration/documentation step.

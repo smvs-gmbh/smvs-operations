@@ -1,0 +1,18 @@
+{
+  "private_configuration_staged": true,
+  "owner_only": true,
+  "api_key_on_connect": false,
+  "active_service_configuration_changed": false,
+  "email_sent": false,
+  "recipient_allowlist_active": false,
+  "observed_at_utc": "2026-11-28T12:48:36.690033+00:00",
+  "existing_sendgrid_key_reused": true,
+  "existing_template_id_reused": true,
+  "authorisation": "Owner explicitly confirms use of the same API access; no permission expansion",
+  "active_template_readiness": "Awaiting owner confirmation; earlier template read returned HTTP 403",
+  "provider_recheck": {
+    "template_read_status": 403,
+    "observed_at_utc": "2026-11-28T12:49:01.692010+00:00",
+    "active_template_not_read": true
+  }
+}
