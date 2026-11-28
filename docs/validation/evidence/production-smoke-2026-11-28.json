@@ -1,0 +1,201 @@
+{
+  "operations": {
+    "source_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "previous_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+    "verified_files": 434,
+    "updated_files": 15,
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/production-smoke-e5cc5887c851",
+    "health": 200,
+    "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 153251, uptime 0:00:04\noperations-scheduler             RUNNING   pid 153240, uptime 0:00:12\nregistration-api                 RUNNING   pid 153245, uptime 0:00:08\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 153243, uptime 0:00:09\n",
+    "configuration_unchanged": true,
+    "schema": "0058_alert_desk_attachments"
+  },
+  "gateway": {
+    "source_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "previous_commit": "8951969bdcf576185a9950c899eafab886abcf18",
+    "files_verified": 32,
+    "runtime": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18/.venv-runtime",
+    "configuration_unchanged": true,
+    "health": 200,
+    "service": "alert-desk-gateway               RUNNING   pid 125520, uptime 0:00:05\n",
+    "previous_release": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18"
+  },
+  "seed": {
+    "source_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "schema": "0058_alert_desk_attachments",
+    "applied": true,
+    "email_sent": false,
+    "grants_or_sessions_created": false,
+    "dataset": {
+      "namespace": "smvs-production-smoke-20261128",
+      "mah_id": 119,
+      "end_user_id": 63,
+      "products": [
+        {
+          "id": 34436,
+          "code": "EMS-SMOKE-ALPHA",
+          "name": "EMS Demo Product Alpha [SMOKE]"
+        },
+        {
+          "id": 34437,
+          "code": "EMS-SMOKE-BETA",
+          "name": "EMS Demo Product Beta [SMOKE]"
+        },
+        {
+          "id": 34438,
+          "code": "EMS-SMOKE-GAMMA",
+          "name": "EMS Demo Product Gamma [SMOKE]"
+        }
+      ],
+      "exceptions": [
+        {
+          "id": 22247,
+          "alert": "SMOKE-EMS-A2-01",
+          "code": "A2"
+        },
+        {
+          "id": 22248,
+          "alert": "SMOKE-EMS-A2-02",
+          "code": "A2"
+        },
+        {
+          "id": 22249,
+          "alert": "SMOKE-EMS-A3-01",
+          "code": "A3"
+        },
+        {
+          "id": 22250,
+          "alert": "SMOKE-EMS-A3-CONTROL",
+          "code": "A3"
+        },
+        {
+          "id": 22251,
+          "alert": "SMOKE-EMS-A7-01",
+          "code": "A7"
+        },
+        {
+          "id": 22252,
+          "alert": "SMOKE-EMS-A24-01",
+          "code": "A24"
+        },
+        {
+          "id": 22253,
+          "alert": "SMOKE-EMS-A24-FOREIGN",
+          "code": "A24"
+        },
+        {
+          "id": 22254,
+          "alert": "SMOKE-EMS-A52-01",
+          "code": "A52"
+        }
+      ],
+      "created": true
+    },
+    "visible": {
+      "mah": [
+        "SMOKE-EMS-A2-01",
+        "SMOKE-EMS-A2-02",
+        "SMOKE-EMS-A3-01",
+        "SMOKE-EMS-A3-CONTROL",
+        "SMOKE-EMS-A52-01"
+      ],
+      "end_user": [
+        "SMOKE-EMS-A2-01",
+        "SMOKE-EMS-A2-02",
+        "SMOKE-EMS-A3-01",
+        "SMOKE-EMS-A7-01",
+        "SMOKE-EMS-A24-01",
+        "SMOKE-EMS-A52-01"
+      ]
+    },
+    "original_tables_checked": 44,
+    "original_table_fingerprints_preserved": 38,
+    "sai_counts": {
+      "sai_holders": 1364,
+      "sai_packages": 63237,
+      "sai_preparations": 26043
+    },
+    "publication_pointers_preserved": {
+      "current_publications": [
+        {
+          "name": "product-batch",
+          "mapping_run_id": 13,
+          "source_namespace": "nmvs-origin:https://api-ch.nmvo.eu",
+          "snapshot_date": "2026-11-28",
+          "sai_exported_at": "2026-10-05 03:02:27",
+          "published_at": "2026-11-28 03:16:51"
+        }
+      ],
+      "participant_publications": [
+        {
+          "name": "participants",
+          "mapping_run_id": 5,
+          "source_namespace": "nmvs-origin:https://api-ch.nmvo.eu",
+          "snapshot_date": "2026-11-28",
+          "published_at": "2026-11-28 03:16:58"
+        }
+      ]
+    },
+    "idempotence_verified": true
+  },
+  "verification": {
+    "source_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "files_verified": 434,
+    "staff_overview_rendered": true,
+    "staff_exception_pages_rendered": 8,
+    "scoped_invitation_pages_rendered": 2,
+    "invitation_rows": {
+      "mah": {
+        "organisation_id": 119,
+        "recipient": "reinhold.sojer@smvo.ch",
+        "status": "Not invited"
+      },
+      "end_user": {
+        "organisation_id": 63,
+        "recipient": "nicolas.florin@smvo.ch",
+        "status": "Not invited"
+      }
+    },
+    "nmvs_reports_rejected": 8,
+    "normal_namespace_preserved": true,
+    "participant_counts": {
+      "alert_desk_access": 0,
+      "alert_desk_grants": 0,
+      "alert_desk_events": 0
+    },
+    "committed_seed_replay_unchanged": true,
+    "unauthenticated_staff_overview_http": 303
+  },
+  "public": {
+    "/alerts": {
+      "status": 200,
+      "csp": true,
+      "sign_in_page": true,
+      "no_test_banner": true
+    },
+    "/alerts/account": {
+      "status": 200,
+      "csp": true,
+      "sign_in_page": true,
+      "no_test_banner": true
+    },
+    "/": {
+      "status": 200,
+      "csp": true,
+      "sign_in_page": false,
+      "no_test_banner": true
+    }
+  },
+  "development": {
+    "tests_passed": 646,
+    "warnings": 1,
+    "new_hosted_tests_passed": 5,
+    "ruff": "passed",
+    "diff_check": "passed"
+  },
+  "limitations": [
+    "No invitation, real email delivery, participant session, passkey or finding created by this execution.",
+    "Owner browser-based participant acceptance remains pending.",
+    "Existing SAR-001 ProxySQL firewall finding remains open; no firewall change in CHG-036."
+  ]
+}

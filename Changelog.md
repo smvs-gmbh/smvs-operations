@@ -394,3 +394,8 @@ real CRM assignments, SAI records and current publication pointers. Apply existi
 MAH/Location rules, label synthetic views and block NMVS/Hub retrieval. No grants,
 sessions or emails created by the seed. Source-only change on schema 0058; see
 docs/deployment/PRODUCTION-SMOKE-DATA-2026-11-28.md for verification and reversal.
+
+CHG-036 installed on PROD from `e5cc5887`; schema remains 0058. Native isolation,
+role/Location visibility and replay checks passed. Original 44-table preservation
+checks and 38 fingerprints match. Scoped smoke overview and invitation directories
+are ready; no invitations or mail sent. DEV 646 tests and five hosted tests pass.

@@ -1237,3 +1237,13 @@ Five new regression tests exercise preservation/idempotence, role and requesting
 Location scope, central NMVS/Hub exclusion, participant labels and protected staff
 views. Source-only schema-0058 deployment; execution evidence is recorded after
 installation. See [scope and reversal](../deployment/PRODUCTION-SMOKE-DATA-2026-11-28.md).
+
+
+CHG-036 executed: application `e5cc5887`, unchanged schema 0058, 434 Operations
+and 32 gateway hashes verified. Three products/eight cases committed; original
+rows checked across 44 tables with 38 fingerprints unchanged. Current publication
+pointers and SAI counts retained; MAH sees five cases and End User six. DEV 646
+passes, hosted five passes, eight native staff case renders and two scoped
+invitation renders. No grant/session/finding/email created; invitation rows stay
+Not invited. Owner browser/delivery acceptance remains pending. See
+[evidence](evidence/production-smoke-2026-11-28.json).

@@ -60,3 +60,49 @@ against the namespace and retained findings/evidence; never match by email alone
 Real invitation delivery, participant passkey/browser interaction and full findings
 acceptance require the owner's normal invitation/login flow. This fixture does
 not resolve or waive the open ProxySQL firewall finding in SAR-001.
+
+## Executed checkpoint — 2026-11-28
+
+Installed application commit `e5cc5887c85147a84e407a98ee9ea0adea6450ae`
+on Operations and the standalone Connect gateway. Verified 434 Operations files
+and 32 gateway files. Schema remains `0058_alert_desk_attachments`; configuration,
+existing runtimes and public registration remain intact. All four Operations
+services and the gateway are running. Backup: Operations
+`backups/production-smoke-e5cc5887c851/source-config-before.tar.gz`; previous
+gateway release `8951969bdcf576185a9950c899eafab886abcf18` is retained.
+
+The native preview was rolled back before installation. The additive seed then
+committed MAH 119, End User 63, three product-source records 34436–34438 and
+eight exceptions 22247–22254. Original data checked across 44 tables; 38 original
+row fingerprints preserved. SAI totals remain 1,364 holders, 26,043 preparations
+and 63,237 packages. Current publication mapping 13 and participant mapping 5
+remain unchanged. Idempotence passed inside the initial transaction and again
+after commit. Native MySQL visibility is five MAH and six End User cases.
+
+Development: 646 tests pass (one existing Starlette/httpx deprecation warning);
+five new isolated hosted tests pass. Native read-only rendering covers the staff
+overview, eight exception pages and two scoped invitation pages. All eight NMVS
+report requests are rejected by the signature guard. An unauthenticated live
+request to the staff overview returns 303. Public Alert Desk and account sign-in
+pages and existing registration return 200 with CSP. Scoped participant banners
+are exercised by regression tests; no live participant session was fabricated.
+
+The synthetic CRM assignments resolve Reinhold to the MAH and Nicolas to the
+End User. Both invitation rows are **Not invited**. Access/grant/event counts
+remain zero: no invitation, session, finding or email was generated. This is an
+executed pilot checkpoint, not formal QMS approval or completed user acceptance.
+See [secret-free execution evidence](../validation/evidence/production-smoke-2026-11-28.json).
+
+### Owner smoke-test sequence
+
+1. Open the protected Operations overview `/workflows/alert-desk/smoke`.
+2. Follow the MAH/Reinhold invitation link, select the single synthetic contact
+   and send the invitation through the normal form. Repeat for End User/Nicolas
+   only when ready. No actual business contacts need reassignment.
+3. Sign in through the received invitation; subsequently test magic-link and
+   passkey access. Use separate browser profiles for the two roles.
+4. Confirm five initial MAH cases (A2/A3/A52) and six Swift own-Location cases.
+   Foreign A24 and unrelated-Location A3 must be absent for Swift. A7/A24 must be
+   absent for MAH unless explicitly requested. Every case/list must show SMOKE.
+5. Enter a test finding on a SMOKE case, optionally add comment/attachment, then
+   inspect its Operations audit trail. Preserve the evidence for review.
