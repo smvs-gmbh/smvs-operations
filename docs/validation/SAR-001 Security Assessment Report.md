@@ -4,7 +4,7 @@
 | --- | --- |
 | Document ID | SAR-001 |
 | Title | Security Assessment — Operations, Connect and Alert Desk |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft — review and risk disposition pending |
 | Classification | Internal — security-sensitive |
 | Owner | SMVS GmbH |
@@ -13,13 +13,41 @@
 | Assessment date | 2026-11-28, Europe/Zurich |
 | Reviewed application | `511caf4bdaf91ee83eebb116f193bb4638938cab` |
 | TEST schema | `0058_alert_desk_attachments` |
-| Change record | CHG-032 — documentation only |
+| Change record | CHG-032; CHG-033 production preflight |
 
 ## Revision history
 
 | Version | Date | Description |
 | --- | --- | --- |
+| 0.2 | 2026-11-28 | Add a separate read-only production preflight, verified firewall reachability and SR28-08; retain the original TEST assessment and its scope. No deployment or remediation performed. |
 | 0.1 | 2026-11-28 | Establish the English QA assessment from the initial security review; add the owner's production architecture clarification and environment-specific applicability. No new attack execution or remediation is implied by this revision. |
+
+## Production preflight addendum — 2026-11-28
+
+After version 0.1, the owner authorised production rollout preparation and firewall
+review. A subsequent bounded, read-only inspection verified installed versions,
+permissions, running firewall rules, six public HTTP routes and selected TCP
+connections. This **supersedes the earlier unverified architecture assumptions
+only for the observations explicitly recorded in the addendum**; original TEST
+probe evidence remains unchanged.
+
+**SR28-08 (P1): both Connect nodes can establish TCP connections to the separate
+production database on 3306.** The database firewall permits that port from all
+IPv4 sources. No database login or data access from Connect was attempted or
+proven. Existing additional database peers must be identified before restricting
+this rule. A local MySQL listener on Connect also needs inventory.
+
+Operations runtime grants are SELECT/INSERT/UPDATE/DELETE, unlike the TEST ALL
+PRIVILEGES finding. Its installed certifi is 2026.10.23, above the patched floor
+identified in SR28-05; this is not a full PROD package audit. Public Connect
+registration is operational; `/alerts` remains 404. No public participant rollout,
+configuration change or remediation has taken place. Current participant code
+requires explicit split-node production support before activation.
+
+See the [production preflight and firewall change specification](../deployment/PRODUCTION-PREFLIGHT-2026-11-28.md)
+and [bounded-check evidence](evidence/production-preflight-2026-11-28.json).
+Statements below that production was not inspected describe the **original v0.1
+assessment**, not these later, separately scoped observations.
 
 ## 1. Purpose and conclusion
 

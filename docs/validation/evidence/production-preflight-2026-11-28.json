@@ -1,0 +1,167 @@
+{
+  "assessment": "SAR-001 production preflight addendum",
+  "observed_at_utc": "2026-11-28T11:26:07.213126+00:00",
+  "source_candidate": "1a101ed2fcab2c3bcb2c3368919ac5e4dd24f3b1",
+  "installed_operations_source": "9c04152ec605ffa04d3311ca8dc7fd901e4b71ee",
+  "installed_operations_schema": "0054_crm_contact_links",
+  "candidate_schema": "0058_alert_desk_attachments",
+  "deployment_performed": false,
+  "configuration_changed": false,
+  "public_tcp_checks": [
+    [
+      21,
+      "ConnectionRefusedError"
+    ],
+    [
+      22,
+      "connected"
+    ],
+    [
+      25,
+      "ConnectionRefusedError"
+    ],
+    [
+      80,
+      "connected"
+    ],
+    [
+      443,
+      "connected"
+    ],
+    [
+      5000,
+      "ConnectionRefusedError"
+    ],
+    [
+      7979,
+      "ConnectionRefusedError"
+    ],
+    [
+      3306,
+      "ConnectionRefusedError"
+    ],
+    [
+      33060,
+      "ConnectionRefusedError"
+    ]
+  ],
+  "database": {
+    "schema": "0054_crm_contact_links",
+    "environment": "production",
+    "db_host": "10.100.36.111",
+    "privileges": [
+      "USAGE",
+      "SELECT, INSERT, UPDATE, DELETE"
+    ],
+    "packages": {
+      "certifi": "2026.10.23",
+      "fastapi": "0.162.2",
+      "uvicorn": "0.54.0",
+      "sqlalchemy": "2.1.8"
+    }
+  },
+  "source_connectivity": {
+    "221301": {
+      "10.100.36.111:3306": "connected",
+      "10.100.32.195:8443": "OSError"
+    },
+    "221302": {
+      "10.100.36.111:3306": "connected",
+      "10.100.32.195:8443": "connected"
+    }
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "X-Frame-Options": "SAMEORIGIN"
+      },
+      "set_cookie": false
+    },
+    {
+      "path": "/alerts",
+      "status": 404,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": null,
+        "X-Frame-Options": null
+      },
+      "set_cookie": false
+    },
+    {
+      "path": "/docs",
+      "status": 404,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": null,
+        "X-Frame-Options": null
+      },
+      "set_cookie": false
+    },
+    {
+      "path": "/openapi.json",
+      "status": 404,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": null,
+        "X-Frame-Options": null
+      },
+      "set_cookie": false
+    },
+    {
+      "path": "/.env",
+      "status": 404,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": null,
+        "X-Frame-Options": null
+      },
+      "set_cookie": false
+    },
+    {
+      "path": "/.git/config",
+      "status": 404,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": null,
+        "X-Frame-Options": null
+      },
+      "set_cookie": false
+    }
+  ],
+  "firewall_review": {
+    "database_tcp_3306_any_source_allow": true,
+    "connect_outbound_default_allow": true,
+    "provider_rules_preserved": true,
+    "database_existing_other_peers": [
+      "10.100.36.112",
+      "10.100.36.113",
+      "10.100.36.114"
+    ],
+    "other_peer_purpose": "not established; preserve until identified"
+  },
+  "limits": [
+    "No database authentication attempted from Connect",
+    "No load or brute-force tests",
+    "No private data or source file content requested over public HTTP",
+    "No new invitations, users, findings or files created",
+    "No firewall rules modified",
+    "No backup or restore rehearsal performed in this preflight",
+    "No native IPv6 or alternate provider-hostname exposure conclusion"
+  ]
+}

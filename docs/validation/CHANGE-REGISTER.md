@@ -1090,3 +1090,24 @@ closure, remediation, residual-risk acceptance and document approval remain open
 Documentation only: no application/configuration change, new attack execution,
 production access or deployment. Local links, retained evidence consistency and
 Git diff checks are the applicable verification; application tests are not rerun.
+
+
+## CHG-033 — Production rollout preparation and firewall verification (2026-11-28)
+
+Owner requests Operations/Connect production deployment and subsequent tests.
+Read-only PROD preflight confirms source `9c04152`, schema 0054, running services,
+least-privilege runtime grants, public route handling and a new production
+segmentation finding SR28-08: both Connect nodes reach the private database on
+3306; its firewall permits all IPv4 sources. Local MySQL on Connect is an
+unresolved service-inventory item. Preserve database peer dependencies before
+changing firewall rules. Draft target rule matrix and production deployment
+prerequisites are recorded in the
+[preflight](../deployment/PRODUCTION-PREFLIGHT-2026-11-28.md), with secret-free
+[evidence](evidence/production-preflight-2026-11-28.json).
+
+Current Alert Desk supports development/TEST, loopback private API and TEST-only
+mail. A production split-node implementation, explicit activation, verified TLS,
+backup/recovery and schema migration remain required. Committed candidate
+archives prepared locally only. **No PROD deployment, migration, backup,
+configuration change, mail or firewall mutation has occurred.** Existing services
+continue running. This record does not close earlier findings or approve release.

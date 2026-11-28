@@ -353,3 +353,10 @@ Connect, Operations and database environments. Connect is the primary intended
 public entry; actual private API, network and privilege boundaries require
 production-specific verification. No remediation, application/configuration change,
 new attack execution or deployment; review and risk disposition remain open.
+
+
+## 2026-11-28 — Production release preflight (CHG-033)
+
+- Record read-only Operations/Connect/DB inventory and bounded public/private network checks.
+- Confirm SR28-08: both Connect nodes reach the private DB on TCP 3306; document a persistent firewall change specification preserving provider and database peers.
+- Add SAR-001 v0.2 preflight addendum and secret-free evidence. Prepare committed candidate archives locally; production split-node Alert Desk support, backup/migration and activation remain pending. No live configuration or application change.
