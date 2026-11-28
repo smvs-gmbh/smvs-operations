@@ -18,3 +18,6 @@ openpyxl>=3.1,<4
 webauthn>=2.7,<3
 
 cryptography>=46,<51
+
+# Patched trust store; see SAR-001 SR28-05.
+certifi>=2026.10.19

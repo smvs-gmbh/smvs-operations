@@ -1172,3 +1172,25 @@ unconfirmed; do not infer mail-send failure or expand permissions. This express
 service-key reuse does not authorise participant identity/passkey or bearer reuse.
 [Evidence](evidence/production-sendgrid-reuse-2026-11-28.json). No source change;
 application tests not repeated for this inactive configuration/documentation step.
+
+## CHG-035 — Authorised production activation (2026-11-28)
+
+Owner confirms the existing shared SendGrid template has been adapted and earlier
+authorises reuse of the same API access/Template ID. Proceed with Operations and
+public Connect participant activation. Retain `ENVIRONMENT=production`, existing
+staff credentials and real CRM/source data. Keep private API bearer independent
+and minimal gateway without DB/mail credentials. Initial mail allow-list is the
+two previously named owner-trial recipients; it grants no participant access and
+no unsolicited acceptance email is authorised. No TEST data/passkeys are copied.
+
+Review additive schema 0054→0058; use a temporary schema-scoped migration identity,
+then revoke it. Preserve source/config/DB backups and the old Python environment;
+rollback application/config without deleting newly retained tables. Build separate
+Operations runtime using the recorded constraints and run tests against isolated,
+unreachable fixture configuration before activation. DEV certifi updated to
+2026.11.20 with a patched minimum in main requirements (SR28-05); 641 tests pass.
+Public proxy activation follows private API/source/credential and health checks;
+verify syntax before reload. VerifyIt/other schemas remain outside migration.
+Execution source/schema, preservation checks, dependency versions, backup details,
+service state, bounded security checks and remaining acceptance must be recorded
+after installation. This is the committed rollout scope, not a completion claim.

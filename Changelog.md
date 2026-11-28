@@ -370,3 +370,9 @@ new attack execution or deployment; review and risk disposition remain open.
 - 641 development tests passed. Server migration, template review, staged installation and activation remain separate deployment steps.
 
 - CHG-034 staging follow-up: 32-file gateway package privately staged and smoke checked on Connect; original 399 Operations hashes verified; protected source/config and consistent DB backup completed, checksum/gzip checked, restore not rehearsed. Shared-template production flag preserves older TEST notices; 12 mail tests pass. SendGrid template read is denied (403), so active-template confirmation remains pending. No public activation or migration.
+
+## 2026-11-28 — Production activation candidate (CHG-035)
+
+- Owner confirms shared-template readiness and existing SendGrid access reuse.
+- Record bounded production rollout scope, additive migration and rollback plan; retain existing business data and private registration controls.
+- Update DEV certifi to 2026.11.20, enforce its patched minimum and retain tested Operations constraints. Full local suite: 641 passed. Execution evidence remains pending.
