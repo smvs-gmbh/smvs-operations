@@ -1,0 +1,9 @@
+# Insert BEFORE the existing catch-all registration ProxyPass.
+# Retain the existing Require ip for NGINX/loopback and DocumentRoot denial.
+# Per-route body allowance does not enlarge registration's 128 KiB allowance.
+<LocationMatch "^/alerts(?:/|$)">
+    Require ip 10.100.37.96 127.0.0.1 ::1
+    LimitRequestBody 7340032
+</LocationMatch>
+ProxyPassMatch "^(/alerts(?:/.*)?)$" "http://127.0.0.1:8014$1"
+ProxyPassReverse /alerts http://127.0.0.1:8014/alerts

@@ -423,3 +423,12 @@ def test_reauthentication_returns_only_to_account_not_an_arbitrary_url(login):
     client.get('/alerts/login?next=https://attacker.example.test')
     token=magic(client,messages)
     assert post(client,'consume',token=token).json()['next']=='/alerts'
+
+
+def test_unknown_addresses_cannot_exhaust_valid_participant_delivery_budget(login):
+    client, factory, messages = login
+    for index in range(65):
+        assert post(client, "magic", email=f"unknown-{index}@example.test").status_code == 200
+    assert messages == []
+    assert magic(client, messages)
+    assert len(messages) == 1

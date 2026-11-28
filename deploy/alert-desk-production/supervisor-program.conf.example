@@ -1,0 +1,14 @@
+; Merge into the separately owned participant gateway Supervisor configuration.
+[program:alert-desk-gateway]
+directory=/var/lib/jelastic/vcs/smvs-alert-desk-current
+command=/var/lib/jelastic/vcs/smvs-alert-desk-current/.venv/bin/python deploy/alert-desk-production/run_gateway.py
+environment=SMVS_ALERT_DESK_CONFIG="/var/lib/jelastic/vcs/smvs-alert-desk-private/gateway.json"
+autostart=false
+autorestart=true
+startsecs=3
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/lib/jelastic/vcs/smvs-alert-desk-private/gateway.log
+stdout_logfile_maxbytes=5MB
+stdout_logfile_backups=2

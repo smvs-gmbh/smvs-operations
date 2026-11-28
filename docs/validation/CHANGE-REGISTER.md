@@ -1123,3 +1123,27 @@ running, application→private API connects and public registration root is 200.
 VerifyIt is a required additional DB consumer; its source identity and direct
 access test remain pending. General DB allowance retained after the two denies.
 Partial SR28-08 mitigation only; no application rollout, migration or test mail.
+
+
+## CHG-034 — Explicit split-node production participant boundary (2026-11-28)
+
+Following the owner's rollout instruction, implement development-side production
+support without using TEST mode: default-off production gate, participant API
+mounted on existing private TLS listener, source allow-list and independent bearer,
+verified fixed HTTPS/CA target and explicit trusted-edge IP handling. Package a
+minimal Connect gateway without DB/mail code or credentials; retain registration
+paths and limits. Separate production SendGrid labelling while retaining template,
+recipient allow-list and durable-delivery controls; production capture mail denied.
+
+Address SR28-03's demonstrated single-source/unknown-email exhaustion paths with
+per-source gateway admission and eligible-only shared mail budgeting. Distributed
+load and targeted account throttling remain outside this closure claim. Retain
+source/role/session/evidence rules, default-off gates and synthetic-workspace limits.
+Trace existing URS-002/006/056 and FRS-CORE-001 / FRS-EXC-003/012 to RA-01/08/12.
+76 targeted tests and the full 641-test development suite passed; one existing
+Starlette TestClient deprecation warning. Changed boundary code passes Ruff.
+See [production deployment inputs](../../deploy/alert-desk-production/README.md).
+
+These are development results. PROD source transfer, migration, backup/recovery,
+private staging, template confirmation and public activation must be recorded
+separately; no completed rollout or live-email test is implied by this record.

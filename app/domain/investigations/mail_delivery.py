@@ -18,7 +18,7 @@ def send(settings, recipient, subject, body):
     settings.validate_delivery(recipient)
     secret = os.environ.get("ALERT_DESK_PILOT_SECRET", "")
     if len(secret) < 32:
-        raise ValueError("TEST mail accountability is not configured.")
+        raise ValueError("Alert Desk mail accountability is not configured.")
     identifier = uuid4().hex
     fingerprint = hmac.digest(secret.encode(), (subject + "\0" + body).encode(), "sha256").hex()
     kind = subject.removeprefix("SMVS Alert Desk | ")[:80]
@@ -36,13 +36,15 @@ def send(settings, recipient, subject, body):
         if line.strip() not in {"Use this link to sign in to Alert Desk:", "Open:", "Open your organisation’s Alert Desk:",
             "Open your case:", "Open the case to review the current instructions:"}
     ).strip()
+    test = settings.environment == "test"
     payload = {
-        "from": {"email": settings.alert_desk_mail_from, "name": "SMVS Alert Desk TEST"},
+        "from": {"email": settings.alert_desk_mail_from, "name": "SMVS Alert Desk TEST" if test else "SMVS Alert Desk"},
         "template_id": settings.alert_desk_sendgrid_template_id,
-        "custom_args": {"smvs_test_delivery": identifier},
+        "custom_args": {"smvs_test_delivery" if test else "smvs_delivery": identifier},
         "personalizations": [{"to": [{"email": recipient}], "dynamic_template_data": {
-            "subject": "[TEST] " + subject, "message": body, "links": links,
-            "environment": "TEST", "heading": kind, "message_text": message_text,
+            "subject": ("[TEST] " if test else "") + subject, "message": body, "links": links,
+            "environment": "TEST" if test else "PRODUCTION", "is_test": test,
+            "heading": kind, "message_text": message_text,
             "brand_logo_url": origin + "/alerts/brand/smvs-alert-desk-wide.png",
         }}],
         "tracking_settings": {"click_tracking": {"enable": False, "enable_text": False}, "open_tracking": {"enable": False}},

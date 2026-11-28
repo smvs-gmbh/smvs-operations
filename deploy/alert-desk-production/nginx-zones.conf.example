@@ -1,0 +1,3 @@
+# In the NGINX http context, outside server blocks.
+limit_req_zone $binary_remote_addr zone=alert_desk_requests:10m rate=5r/s;
+limit_req_zone $binary_remote_addr zone=alert_desk_signin:10m rate=10r/m;

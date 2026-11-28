@@ -14,7 +14,13 @@ from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
 from app.alert_desk.schema import CAPA, COMPARISON, FINDINGS
-from app.alert_desk.web import ASSETS, BRAND_FILES, DESIGN_ASSETS, DESIGN_STYLES, render_case
+from app.alert_desk.web import (
+    ASSETS,
+    BRAND_FILES,
+    DESIGN_ASSETS,
+    DESIGN_STYLES,
+    render_case,
+)
 from app.core.config import get_settings
 from app.core.db.session import SessionFactory
 from app.domain.investigations import (
@@ -189,10 +195,10 @@ async def prepare_evidence(
 
 
 def pilot_enabled():
+    from app.alert_desk.settings import enabled
+
     return (
-        (get_settings().environment == "development" or (
-            get_settings().environment == "test" and get_settings().alert_desk_test_enabled
-        ))
+        enabled(get_settings())
         and len(os.environ.get("ALERT_DESK_PILOT_SECRET", "")) >= 32
     )
 

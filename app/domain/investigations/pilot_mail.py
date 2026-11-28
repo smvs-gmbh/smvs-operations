@@ -14,6 +14,8 @@ def deliver(email, subject, body):
         from app.domain.investigations.mail_delivery import send
 
         return send(settings, email, subject, body)
+    if settings.environment == "production":
+        raise ValueError("Configure production Alert Desk delivery before sending.")
     message = EmailMessage()
     message["From"] = f"SMVS Alert Desk TEST <{settings.alert_desk_mail_from}>"
     message["To"] = email

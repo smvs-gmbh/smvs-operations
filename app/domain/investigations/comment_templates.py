@@ -1,38 +1,17 @@
 """Personal templates: verified contact + role/organisation, never case tokens."""
 
 from hashlib import sha256
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
+from app.alert_desk.template_schema import TemplateCommand
 from app.domain.investigations import pilot
 from app.domain.models import AlertDeskCommentTemplate as Template
 from app.domain.models import AlertDeskCommentTemplateEvent as Event
-
-
-class TemplateCommand(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    command: Literal["create", "update", "delete", "insert"]
-    template_id: int | None = Field(None, ge=1)
-    version: int | None = Field(None, ge=1)
-    name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
-    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
-
-    @model_validator(mode="after")
-    def complete(self):
-        if self.command in {"create", "update"} and not (self.name and self.text):
-            raise ValueError("Enter a template name and text.")
-        if self.command != "create" and not (self.template_id and self.version):
-            raise ValueError("Choose a current template.")
-        if self.command == "create" and (
-            self.template_id is not None or self.version is not None
-        ):
-            raise ValueError("A new template cannot specify an existing identity.")
-        return self
 
 
 def owned(grant):

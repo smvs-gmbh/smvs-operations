@@ -1,0 +1,16 @@
+# Inside the existing connect.smvs-gmbh.ch HTTPS server, before its default 404.
+# Preserve all existing registration, ACME, TLS and host-validation directives.
+location = /alerts {
+    limit_req zone=alert_desk_requests burst=20 nodelay;
+    include conf.d/alert-desk-proxy.inc;
+}
+location ^~ /alerts/auth/ {
+    limit_req zone=alert_desk_signin burst=10 nodelay;
+    client_max_body_size 32k;
+    include conf.d/alert-desk-proxy.inc;
+}
+location ^~ /alerts/ {
+    limit_req zone=alert_desk_requests burst=20 nodelay;
+    client_max_body_size 7m;
+    include conf.d/alert-desk-proxy.inc;
+}

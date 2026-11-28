@@ -1,0 +1,9 @@
+{
+  "ENVIRONMENT": "production",
+  "ALERT_DESK_PRODUCTION_ENABLED": "true",
+  "ALERT_DESK_PILOT_SECRET": "REPLACE_WITH_INDEPENDENT_RANDOM_SECRET",
+  "ALERT_DESK_PUBLIC_ORIGIN": "https://connect.smvs-gmbh.ch",
+  "ALERT_DESK_PRIVATE_ORIGIN": "https://10.100.32.195:8443/v1/alert-desk",
+  "ALERT_DESK_PRIVATE_CA": "/absolute/private/path/registration-ca.pem",
+  "ALERT_DESK_TRUST_EDGE_IP": "true"
+}

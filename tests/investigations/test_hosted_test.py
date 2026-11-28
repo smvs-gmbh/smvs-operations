@@ -76,7 +76,7 @@ def test_hosted_https_gateway_host_origin_cookie_and_private_destination(monkeyp
         assert calls[-1].headers["authorization"].startswith("Bearer ")
         assert client.post(path, headers={"Origin": "https://attacker.test"}, json={"token": "t" * 43}).status_code == 403
         client.cookies.set(ACCESS_COOKIE, "s" * 43, path="/alerts")
-        for _ in range(118):
+        for _ in range(119):
             assert client.post(path, headers={"Origin": origin}, json={"token": "t" * 43}).status_code == 200
         limited = client.post(path, headers={"Origin": origin}, json={"token": "t" * 43})
         assert limited.status_code == 429 and limited.headers["retry-after"] == "60"

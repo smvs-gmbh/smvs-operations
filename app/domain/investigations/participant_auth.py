@@ -268,14 +268,12 @@ def install(app, sessions, secret):
         try:
             with sessions() as session, session.begin():
                 prune(session)
-                allowed = budget(session, secret, "magic-global", limit=60, minutes=1)
-                allowed = (
-                    budget(session, secret, "magic:" + email, limit=3, minutes=15)
-                    and allowed
-                )
+                allowed = budget(session, secret, "magic:" + email, limit=3, minutes=15)
                 if allowed and audience.deliverable(email):
                     scopes = scopes_for_email(session, email, secret)
-                    if scopes:
+                    # Unknown addresses and repeated requests for one address
+                    # must not consume the shared delivery quota.
+                    if scopes and budget(session, secret, "magic-global", limit=60, minutes=1):
                         raw = issue_token(session, "magic", {"scopes": scopes}, 15)
                         audit(
                             session,

@@ -2,10 +2,13 @@
 
 import base64
 import json
+import logging
 import os
+import ssl
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from hashlib import sha256
+from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 from uuid import uuid4
@@ -121,22 +124,30 @@ def render_case(
     )
 
 
-def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_origin=PRIVATE_ORIGIN):
+def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_origin=PRIVATE_ORIGIN,
+               configuration=None):
     from app.alert_desk.settings import AlertDeskSettings
 
-    origins = AlertDeskSettings(
+    origins = configuration or AlertDeskSettings(
         alert_desk_public_origin=public_origin,
         alert_desk_private_origin=private_origin,
     )
     public_origin = origins.alert_desk_public_origin
     private_origin = origins.alert_desk_private_origin
+    if origins.environment == "production":
+        origins.require_enabled()
+    tls = (ssl.create_default_context(cafile=origins.alert_desk_private_ca)
+           if private_origin.startswith("https://") else True)
+    for name in ("httpx", "httpcore", *list(logging.Logger.manager.loggerDict)):
+        if name in {"httpx", "httpcore"} or name.startswith("httpcore."):
+            logging.getLogger(name).setLevel(logging.WARNING)
     if len(secret) < 32:
         raise ValueError(
             "Set a dedicated Alert Desk pilot secret of at least 32 characters."
         )
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.alert_desk_test = origins.environment == "test"
-    recent_commands = deque()
+    recent_commands = OrderedDict()
 
     @app.middleware("http")
     async def protect(request, call_next):
@@ -151,18 +162,32 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
         # TLS terminates at the configured edge; construct links/redirects from
         # that fixed origin, never from a client-supplied forwarded scheme.
         request.scope["scheme"] = urlsplit(public_origin).scheme
-        # Aggregate ceiling at the same-node proxy boundary. Do not treat an
-        # arbitrary forwarded IP as a verified client identity.
+        client_ip = request.client.host
+        if origins.alert_desk_trust_edge_ip:
+            try:
+                client_ip = str(ip_address(request.headers.get("x-real-ip", "")))
+            except ValueError:
+                return JSONResponse({"detail": "Verified edge source required."}, 403,
+                                    headers=PRIVATE_HEADERS)
+        # Only the production NGINX/Apache path may supply the overwritten IP.
+        # One source must not exhaust a process-wide budget for other users.
         if request.method == "POST":
+            if request.headers.get("origin") != public_origin:
+                return JSONResponse({"detail": "Use the Alert Desk form."}, 403,
+                                    headers=PRIVATE_HEADERS)
             now = time.monotonic()
-            while recent_commands and recent_commands[0] <= now - 60:
-                recent_commands.popleft()
-            if len(recent_commands) >= 120:
+            attempts = recent_commands.pop(client_ip, deque())
+            while attempts and attempts[0] <= now - 60:
+                attempts.popleft()
+            recent_commands[client_ip] = attempts
+            while len(recent_commands) > 2048:
+                recent_commands.popitem(last=False)
+            if len(attempts) >= 120:
                 return JSONResponse(
                     {"detail": "Too many requests. Try again in a minute."}, 429,
                     headers={**PRIVATE_HEADERS, "Retry-After": "60"},
                 )
-            recent_commands.append(now)
+            attempts.append(now)
         response = await call_next(request)
         response.headers.update(PRIVATE_HEADERS)
         return response
@@ -174,7 +199,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
         try:
             async with (
                 httpx.AsyncClient(
-                    trust_env=False, transport=transport, timeout=5
+                    trust_env=False, transport=transport, timeout=5, verify=tls
                 ) as client,
                 client.stream(
                     method,
@@ -563,7 +588,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
 
     @app.post("/alerts/{identifier:int}/comment-templates")
     async def change_template(request: Request, identifier: int):
-        from app.domain.investigations.comment_templates import TemplateCommand
+        from app.alert_desk.template_schema import TemplateCommand
 
         session = template_session(request)
         payload = await command(request, TemplateCommand, limit=8192)
@@ -587,4 +612,5 @@ def local_app():
         os.environ.get("ALERT_DESK_PILOT_SECRET", ""),
         public_origin=settings.alert_desk_public_origin,
         private_origin=settings.alert_desk_private_origin,
+        configuration=settings,
     )

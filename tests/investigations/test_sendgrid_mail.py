@@ -112,3 +112,23 @@ def test_recording_failure_prevents_send_and_outcome_failure_remains_unconfirmed
     with pytest.raises(ValueError): mail_delivery.send(settings, "end_user@example.test", "Test", "Content")
     assert calls == [1]
     with factory() as s: assert s.scalar(select(AlertDeskMailDelivery)).status == "sending"
+
+
+def test_enabled_production_mail_uses_same_template_without_test_labels(sender, monkeypatch):
+    import json
+    settings, factory = sender
+    settings.environment = "production"
+    settings.alert_desk_production_enabled = True
+    monkeypatch.setattr(mail_delivery, "mail_origin", lambda: "https://connect.example.test")
+    sent = []
+    transport(monkeypatch, lambda request: sent.append(json.loads(request.content)) or httpx.Response(202))
+    mail_delivery.send(settings, "end_user@example.test", "SMVS Alert Desk | Sign in", "Open: https://connect.example.test/alerts/login#" + "t" * 43)
+    payload = sent[0]
+    assert payload["template_id"] == settings.alert_desk_sendgrid_template_id
+    assert payload["from"]["name"] == "SMVS Alert Desk"
+    dynamic = payload["personalizations"][0]["dynamic_template_data"]
+    assert not dynamic["subject"].startswith("[TEST]")
+    assert dynamic["environment"] == "PRODUCTION" and dynamic["is_test"] is False
+    assert "smvs_delivery" in payload["custom_args"]
+    with pytest.raises(ValueError):
+        settings.validate_delivery("unapproved@example.test")

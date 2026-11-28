@@ -360,3 +360,11 @@ new attack execution or deployment; review and risk disposition remain open.
 - Record read-only Operations/Connect/DB inventory and bounded public/private network checks.
 - Confirm SR28-08: both Connect nodes reach the private DB on TCP 3306; document a persistent firewall change specification preserving provider and database peers.
 - Add SAR-001 v0.2 preflight addendum and secret-free evidence. Prepare committed candidate archives locally; production split-node Alert Desk support, backup/migration and activation remain pending. No live configuration or application change.
+
+
+## 2026-11-28 — Production Alert Desk boundary preparation (CHG-034)
+
+- Add explicit default-off production enablement, independent participant credentials on the existing private TLS API, and verified fixed-target gateway configuration.
+- Bound admission per trusted edge source; unknown email requests no longer consume shared eligible-mail quota.
+- Prepare a minimal participant gateway builder, launcher and proxy/service examples; production mail retains the existing template and approved-recipient controls without TEST labelling or capture fallback.
+- 641 development tests passed. Server migration, template review, staged installation and activation remain separate deployment steps.

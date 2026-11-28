@@ -3,6 +3,7 @@
 import hmac
 import os
 import secrets
+from ipaddress import ip_address
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -18,20 +19,26 @@ from app.domain.investigations import access_api, participant_auth, pilot, rca
 from app.domain.models import AlertDeskEvent, ExceptionReview, NMVSException
 
 
-def create_app(sessions, secret):
+def create_app(sessions, secret, *, allowed_ips=("127.0.0.1",)):
     if len(secret) < 32:
         raise ValueError(
             "Set a dedicated Alert Desk pilot secret of at least 32 characters."
         )
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    allowed = {ip_address(value) for value in allowed_ips}
+    if not allowed:
+        raise ValueError("Configure the permitted participant gateway source.")
 
     @app.middleware("http")
     async def protect(request, call_next):
         expected = ("Bearer " + secret).encode()
         supplied = request.headers.get("authorization", "").encode()
+        try:
+            source_allowed = request.client and ip_address(request.client.host) in allowed
+        except ValueError:
+            source_allowed = False
         if (
-            not request.client
-            or request.client.host != "127.0.0.1"
+            not source_allowed
             or not hmac.compare_digest(expected, supplied)
         ):
             return JSONResponse(

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     log_level: str = "INFO"
     alert_desk_test_enabled: bool = False
+    alert_desk_production_enabled: bool = False
     portal_auth_enabled: bool = False
     portal_auth_origin: str = "http://localhost:8010"
     db_host: str = "127.0.0.1"

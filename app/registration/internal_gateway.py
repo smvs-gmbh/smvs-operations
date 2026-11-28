@@ -20,7 +20,7 @@ from app.registration import internal_service
 from app.registration.schema import parse_submission
 
 
-def create_app(settings, factory):
+def create_app(settings, factory, *, participant_app=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     allowed = {
         ip_address(value.strip())
@@ -40,6 +40,15 @@ def create_app(settings, factory):
                 403,
                 headers=PRIVATE_HEADERS,
             )
+        # The mounted participant API authenticates its own independent bearer.
+        # The socket source allow-list applies to both applications.
+        path = request.scope["path"]
+        if participant_app is not None and (
+            path == "/v1/alert-desk" or path.startswith("/v1/alert-desk/")
+        ):
+            response = await call_next(request)
+            response.headers.update(PRIVATE_HEADERS)
+            return response
         expected = "Bearer " + settings.connect_api_secret.get_secret_value()
         if not hmac.compare_digest(
             request.headers.get("authorization", "").encode(), expected.encode()
@@ -120,6 +129,8 @@ def create_app(settings, factory):
             raise HTTPException(400, "Invalid confirmation.")
         return {"confirmed": True}
 
+    if participant_app is not None:
+        app.mount("/v1/alert-desk", participant_app)
     return app
 
 
@@ -127,4 +138,28 @@ def from_environment():
     from app.core.db.session import get_session_factory
     from app.registration.internal_settings import InternalRegistrationSettings
 
-    return create_app(InternalRegistrationSettings(), get_session_factory())
+    settings = InternalRegistrationSettings()
+    factory = get_session_factory()
+    participant = None
+    from app.alert_desk.settings import AlertDeskSettings
+
+    if settings.environment == "production" and AlertDeskSettings().alert_desk_production_enabled:
+        import os
+
+        from app.domain.investigations.pilot_api import create_app as participant_api
+
+        participant_settings = AlertDeskSettings()
+        if participant_settings.environment != "production":
+            raise RuntimeError("Production participant activation requires ENVIRONMENT=production.")
+        participant_settings.require_enabled()
+        secret = os.environ.get("ALERT_DESK_PILOT_SECRET", "")
+        if secret in {
+            settings.connect_api_secret.get_secret_value(),
+            settings.tally_registration_signing_secret.get_secret_value(),
+            settings.registration_encryption_key.get_secret_value(),
+        }:
+            raise RuntimeError("Participant and registration credentials must be independent.")
+        participant = participant_api(factory, secret, allowed_ips=(
+            v.strip() for v in settings.registration_api_allowed_ips.split(",") if v.strip()
+        ))
+    return create_app(settings, factory, participant_app=participant)

@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class MailSettings(BaseSettings):
     environment: str = "development"
     alert_desk_test_enabled: bool = False
+    alert_desk_production_enabled: bool = False
     alert_desk_mail_mode: Literal["capture", "sendgrid"] = "capture"
     alert_desk_mail_from: str = "alerts@smvs-gmbh.ch"
     alert_desk_sendgrid_api_key: SecretStr | None = None
@@ -28,9 +29,10 @@ class MailSettings(BaseSettings):
         except (ValueError, HeaderParseError):
             valid = sender_valid = False
         if not (
-            self.environment == "test" and self.alert_desk_test_enabled
+            ((self.environment == "test" and self.alert_desk_test_enabled)
+             or (self.environment == "production" and self.alert_desk_production_enabled))
             and self.alert_desk_sendgrid_api_key and self.alert_desk_sendgrid_api_key.get_secret_value()
             and re.fullmatch(r"d-[a-f0-9]{32,64}", self.alert_desk_sendgrid_template_id)
             and valid and sender_valid and recipient.casefold() in allowed
         ):
-            raise ValueError("Configure the TEST sender, template, key and approved recipient before sending.")
+            raise ValueError("Configure the enabled environment, sender, template, key and approved recipient before sending.")
