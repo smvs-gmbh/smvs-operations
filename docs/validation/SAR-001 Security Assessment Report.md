@@ -44,6 +44,13 @@ registration is operational; `/alerts` remains 404. No public participant rollou
 configuration change or remediation has taken place. Current participant code
 requires explicit split-node production support before activation.
 
+Subsequent owner-applied firewall changes were independently checked at
+2026-11-28 12:24 UTC: both Connect-to-primary-DB connection attempts fail,
+Operations database access succeeds, and NGINX 5000/25 allowances are removed.
+SR28-08 is partially mitigated for these paths; other database nodes and final
+allow-lists remain open. VerifyIt must retain access and has not yet been tested.
+See [post-change evidence](evidence/production-firewall-verification-2026-11-28.json).
+
 See the [production preflight and firewall change specification](../deployment/PRODUCTION-PREFLIGHT-2026-11-28.md)
 and [bounded-check evidence](evidence/production-preflight-2026-11-28.json).
 Statements below that production was not inspected describe the **original v0.1

@@ -116,3 +116,34 @@ from public participant activation. Its deployment still requires backup,
 migration and compatibility checks; it has not happened in this preflight.
 Stopping a process can contain an incident but cannot undo prior disclosure;
 release prerequisites cannot be replaced by a promise to stop afterwards.
+
+
+## Owner-applied firewall mitigation verified — 2026-11-28 12:24 UTC
+
+The owner applied the two source-specific TCP 3306 DENY rules on the primary
+MySQL node and disabled public Connect NGINX allowances for 5000 and 25.
+Read-back confirms both DENY rules precede the retained general database ALLOW.
+Independent new TCP connections from each Connect node to primary MySQL timed
+out at four seconds; packet counters incremented on the corresponding DROP
+rules. This verifies the selected path restriction, not all database exposure.
+
+Operations successfully executed `SELECT 1` through its production database
+configuration. Its portal, scheduler, registration API and mail worker remained
+RUNNING without restart. Connect application → Operations TCP 8443 still connects;
+Connect NGINX → that API still fails. Public registration root returns HTTP 200.
+The NGINX ruleset no longer contains port 5000/25 allowances. No synthetic
+registration, confirmation, invitation or email was sent, so complete workflow
+success is not asserted.
+
+The owner identified VerifyIt as another legitimate database consumer. Its PROD
+source node/IP has been requested and direct VerifyIt access remains untested.
+The retained general ALLOW after the two Connect denies has not been replaced
+with an Operations-only rule. Include VerifyIt and validated database/ProxySQL,
+backup and monitoring peers before final source allow-list hardening. Historical
+integration records identify a secondary MySQL and ProxySQL nodes in this shared
+cluster; do not assume that all current database clients are Operations.
+
+[Evidence](../validation/evidence/production-firewall-verification-2026-11-28.json).
+SR28-08 is **partially mitigated for the two tested source-to-primary paths**;
+other database nodes/paths and complete least-privilege rules remain open.
+PROD application rollout and split-node Alert Desk support remain pending.

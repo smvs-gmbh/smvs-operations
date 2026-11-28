@@ -1,0 +1,50 @@
+{
+  "observed_at_utc": "2026-11-28T12:24:20.728493+00:00",
+  "results": {
+    "221301": {
+      "10.100.36.111:3306": {
+        "result": "timeout",
+        "seconds": 4.01
+      },
+      "10.100.32.195:8443": {
+        "result": "OSError",
+        "seconds": 0.89
+      }
+    },
+    "221302": {
+      "10.100.36.111:3306": {
+        "result": "TimeoutError",
+        "seconds": 4.01
+      },
+      "10.100.32.195:8443": {
+        "result": "connected",
+        "seconds": 1.26
+      }
+    },
+    "220544": {
+      "returncode": 0,
+      "selected_rules": [
+        "ip saddr 10.100.37.96 ip daddr 0.0.0.0/0 tcp dport 3306 counter packets 1 bytes 60 drop",
+        "ip saddr 10.100.37.97 ip daddr 0.0.0.0/0 tcp dport 3306 counter packets 1 bytes 60 drop",
+        "ip saddr 0.0.0.0/0 tcp dport 3306 counter packets 147 bytes 8809 accept",
+        "ip saddr 0.0.0.0/0 udp dport 3306 counter packets 0 bytes 0 accept",
+        "tcp dport 3306 counter packets 0 bytes 0 accept",
+        "udp dport 3306 counter packets 0 bytes 0 accept"
+      ],
+      "error": ""
+    },
+    "207849": {
+      "database_select_one": true,
+      "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 129619, uptime 2 days, 1:49:51\noperations-scheduler             RUNNING   pid 129626, uptime 2 days, 1:49:45\nregistration-api                 RUNNING   pid 71268, uptime 10 days, 16:42:02\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 71280, uptime 10 days, 16:41:55\n"
+    }
+  },
+  "nginx_and_http": {
+    "returncode": 0,
+    "port_5000_rules_present": false,
+    "smtp_25_rules_present": false,
+    "public_registration_root_status": 200
+  },
+  "scope": "Post-change verification after owner-applied firewall rules; no server mutations by assessor",
+  "verifyit": "Production source node/IP not yet identified; direct VerifyIt database access not tested. Existing all-source DB allowance retained after the two Connect source denies.",
+  "remaining_scope": "Other database nodes, IPv6, full allow-list and production Alert Desk support remain pending. No release or email flow exercised."
+}

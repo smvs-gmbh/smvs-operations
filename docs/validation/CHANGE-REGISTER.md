@@ -1111,3 +1111,15 @@ backup/recovery and schema migration remain required. Committed candidate
 archives prepared locally only. **No PROD deployment, migration, backup,
 configuration change, mail or firewall mutation has occurred.** Existing services
 continue running. This record does not close earlier findings or approve release.
+
+
+### CHG-033 verification update — owner-applied firewall rules
+
+On 2026-11-28 at 12:24 UTC, read back source-specific primary-DB denies for both
+Connect nodes and absence of NGINX 5000/25 allowances. New Connect→primary DB
+connections fail, Operations `SELECT 1` succeeds, original services remain
+running, application→private API connects and public registration root is 200.
+[evidence](evidence/production-firewall-verification-2026-11-28.json).
+VerifyIt is a required additional DB consumer; its source identity and direct
+access test remain pending. General DB allowance retained after the two denies.
+Partial SR28-08 mitigation only; no application rollout, migration or test mail.
