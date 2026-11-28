@@ -111,6 +111,7 @@ def test_gateway_launcher_drops_ambient_backend_secrets(tmp_path, monkeypatch):
     import importlib.util
     import json
     import os
+    import sys
     from pathlib import Path
 
     import uvicorn
@@ -134,8 +135,10 @@ def test_gateway_launcher_drops_ambient_backend_secrets(tmp_path, monkeypatch):
         'CONNECT_API_SECRET': 'must-not-survive', 'TALLY_SIGNING_SECRET': 'must-not-survive',
     })
     calls = []
+    monkeypatch.setattr(sys, 'path', sys.path.copy())
     monkeypatch.setattr(uvicorn, 'run', lambda *a, **kw: calls.append((dict(os.environ), kw)))
     module.main()
+    assert sys.path[0] == str(path.resolve().parents[2])
     env, options = calls[0]
     assert set(env) == set(config) | {'PATH'}
     assert options['host'] == '127.0.0.1' and options['proxy_headers'] is False

@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 
 KEYS = {
@@ -30,6 +31,9 @@ def main():
     os.environ.clear()
     os.environ.update(retained)
     os.environ.update(config)
+    release = Path(__file__).resolve().parents[2]
+    os.chdir(release)
+    sys.path.insert(0, str(release))
     from app.alert_desk.settings import AlertDeskSettings
 
     AlertDeskSettings(_env_file=None).require_enabled()

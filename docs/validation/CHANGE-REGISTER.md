@@ -1194,3 +1194,10 @@ verify syntax before reload. VerifyIt/other schemas remain outside migration.
 Execution source/schema, preservation checks, dependency versions, backup details,
 service state, bounded security checks and remaining acceptance must be recorded
 after installation. This is the committed rollout scope, not a completion claim.
+
+### CHG-035 launch-path check
+
+Before activation, explicitly anchor the standalone participant launcher to its
+release root so `app` imports work when Python starts the nested script directly.
+Retain credential clearing and loopback binding. Extend the boundary regression;
+12 production-boundary tests and Ruff pass. No live process changed by this fix.
