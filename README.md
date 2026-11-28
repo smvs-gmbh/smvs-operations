@@ -28,6 +28,9 @@ local development and the future approved QMS baseline. See the
 [changelog](Changelog.md) for delivery scope and the
 [change register](docs/validation/CHANGE-REGISTER.md) for detailed evidence.
 
+The internal [QA security assessment (SAR-001)](docs/validation/SAR-001%20Security%20Assessment%20Report.md)
+records scoped security evidence, open findings and environment-specific applicability.
+
 The [2026-11-17 Operations release](docs/deployment/RELEASE-2026-11-17.md) records the deployed baseline, backup and verification evidence; Alert Desk Pilot remains local.
 
 The [local checkpoint and Jelastic deployment overview](docs/deployment/STATUS-2026-11-10.md)

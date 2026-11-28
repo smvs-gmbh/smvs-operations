@@ -887,3 +887,16 @@ No Jelastic deployment or production source request was performed.
 - [ ] Owner acceptance of simplified MAH flow and evidence visibility.
 - [ ] Review further End User questions separately for each alert type.
 - [ ] Specify and validate outbound AMS Hub status/message/file integration.
+
+
+## CHG-032 — QA security assessment (2026-11-28)
+
+- [x] Add English [SAR-001](../validation/SAR-001%20Security%20Assessment%20Report.md)
+  and retain the original machine-readable evidence without access tokens.
+- [x] Link the validation plan, risk assessment, traceability and change register.
+- [x] Distinguish owner-reported separate production environments from shared-host
+  TEST observations and the two different public gateway components.
+- [ ] Assign reviewers/approver and record finding disposition or risk acceptance.
+- [ ] Verify production exposure/aliases, Connect-to-Operations API allow-list,
+  direct database denial, secret separation and actual runtime privileges.
+- [ ] Plan and verify applicable SR28-01–07 remediation; no fixes included here.

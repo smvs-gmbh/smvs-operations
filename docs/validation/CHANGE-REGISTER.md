@@ -1070,3 +1070,23 @@ scope, bounded files and repeat-safe writes. Preserve existing source, classifie
 findings, credentials, contacts and SendGrid configuration. No automatic case
 closure or Hub write. Develop/test/commit before TEST deployment; protected backup
 and original-table reconciliation. Formal acceptance remains owner-led.
+
+
+## CHG-032 — English QA security assessment and production applicability (2026-11-28)
+
+Owner requests the security report in English and its inclusion in QA records.
+Establish [SAR-001](SAR-001%20Security%20Assessment%20Report.md), draft v0.1,
+retain SR28-01–07 and original execution evidence, and link VP-001, RA-001 and
+RTM-001. Keep the previous technical-report path as an English reference to the
+canonical QA report. Record the owner's separate production Jelastic environments:
+Connect is the primary intended public application entry; Operations and the
+database have no public IP. Distinguish this owner statement and historical design
+records from independently re-tested production controls.
+
+Do not transfer shared-host TEST findings or Alert Desk component behaviour to the
+distinct production registration relay without evidence. Add proposed private API,
+database, alias/IPv6, credential and administration-boundary verification. Finding
+closure, remediation, residual-risk acceptance and document approval remain open.
+Documentation only: no application/configuration change, new attack execution,
+production access or deployment. Local links, retained evidence consistency and
+Git diff checks are the applicable verification; application tests are not rerun.

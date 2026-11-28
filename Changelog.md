@@ -342,3 +342,14 @@ checks and native MySQL 5 MiB boundary/ownership/replay tests passed; native wri
 rolled back and all 80 table fingerprints restored. Protected backup and unchanged
 existing-data/configuration checks completed. Final source archive reconciled with
 local/remote Git and all four TEST processes. No external mail or PROD changes.
+
+
+## 2026-11-28 — CHG-032 English QA security assessment
+
+Add SAR-001 as an internal English draft security assessment, linked from VP-001,
+RA-001, RTM-001 and the change register. Preserve original SR28 findings/evidence
+and distinguish TEST/development observations from the owner's separate production
+Connect, Operations and database environments. Connect is the primary intended
+public entry; actual private API, network and privilege boundaries require
+production-specific verification. No remediation, application/configuration change,
+new attack execution or deployment; review and risk disposition remain open.

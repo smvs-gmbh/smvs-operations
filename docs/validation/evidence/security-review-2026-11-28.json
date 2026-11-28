@@ -1,0 +1,884 @@
+{
+  "date": "2026-11-28",
+  "reviewed_application_commit": "511caf4bdaf91ee83eebb116f193bb4638938cab",
+  "scope": {
+    "live": "synthetic TEST Alert Desk public gateway and private Operations runtime/configuration",
+    "isolated": "Operations authentication, participant login budgets, Connect registration relay",
+    "production_tested": false,
+    "live_dos_attempted": false
+  },
+  "public_requests": [
+    {
+      "name": "public_signin",
+      "method": "GET",
+      "path": "/alerts/login",
+      "status": 200,
+      "bytes": 1997,
+      "content_type": "text/html; charset=utf-8",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/1",
+      "status": 404,
+      "bytes": 1271,
+      "content_type": "text/html; charset=utf-8",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/3",
+      "status": 404,
+      "bytes": 1271,
+      "content_type": "text/html; charset=utf-8",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/account",
+      "status": 303,
+      "bytes": 0,
+      "content_type": "",
+      "location": "/alerts/login",
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/auth/account",
+      "status": 404,
+      "bytes": 52,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/1/attachments",
+      "status": 404,
+      "bytes": 43,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/1/attachments/1",
+      "status": 404,
+      "bytes": 43,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/3/comment-templates",
+      "status": 404,
+      "bytes": 43,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/.env",
+      "status": 404,
+      "bytes": 22,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/.git/config",
+      "status": 404,
+      "bytes": 22,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/docs",
+      "status": 404,
+      "bytes": 22,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/openapi.json",
+      "status": 404,
+      "bytes": 22,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/alerts/brand/%2e%2e%2fprivate%2fruntime.json",
+      "status": 404,
+      "bytes": 236,
+      "content_type": "text/html; charset=iso-8859-1",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": null,
+        "content-security-policy": null,
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/workflows/alert-desk",
+      "status": 404,
+      "bytes": 236,
+      "content_type": "text/html; charset=iso-8859-1",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": null,
+        "content-security-policy": null,
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/admin/users",
+      "status": 404,
+      "bytes": 236,
+      "content_type": "text/html; charset=iso-8859-1",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": null,
+        "content-security-policy": null,
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/exceptions/1/participant-attachments/1",
+      "status": 404,
+      "bytes": 236,
+      "content_type": "text/html; charset=iso-8859-1",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": null,
+        "content-security-policy": null,
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "unauthenticated_boundary",
+      "method": "GET",
+      "path": "/test-mailbox",
+      "status": 404,
+      "bytes": 236,
+      "content_type": "text/html; charset=iso-8859-1",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": null,
+        "content-security-policy": null,
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "invalid_session",
+      "method": "GET",
+      "path": "/alerts/1/attachments",
+      "status": 404,
+      "bytes": 52,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "forged_internal_header",
+      "method": "GET",
+      "path": "/alerts/access/alerts",
+      "status": 404,
+      "bytes": 22,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "foreign_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/magic",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "foreign_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/options",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "foreign_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/register-options",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "foreign_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/revoke",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "foreign_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/logout",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "missing_origin_refused",
+      "method": "POST",
+      "path": "/alerts/auth/options",
+      "status": 403,
+      "bytes": 37,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "duplicate_json_key",
+      "method": "POST",
+      "path": "/alerts/auth/options",
+      "status": 422,
+      "bytes": 46,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "bounded_command",
+      "method": "POST",
+      "path": "/alerts/auth/options",
+      "status": 422,
+      "bytes": 46,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "cross_origin_preflight",
+      "method": "OPTIONS",
+      "path": "/alerts/auth/options",
+      "status": 405,
+      "bytes": 31,
+      "content_type": "application/json",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "external_return_destination",
+      "method": "GET",
+      "path": "/alerts/login?next=https%3A%2F%2Fattacker.invalid",
+      "status": 200,
+      "bytes": 1997,
+      "content_type": "text/html; charset=utf-8",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    },
+    {
+      "name": "forged_forwarded_host",
+      "method": "GET",
+      "path": "/alerts/login",
+      "status": 200,
+      "bytes": 1997,
+      "content_type": "text/html; charset=utf-8",
+      "location": null,
+      "cookies_set": [
+        "httponly; secure; path=/"
+      ],
+      "headers": {
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self'",
+        "referrer-policy": "strict-origin-when-cross-origin, no-referrer",
+        "x-frame-options": "SAMEORIGIN, DENY",
+        "x-content-type-options": "nosniff, nosniff",
+        "strict-transport-security": "max-age=15811200",
+        "access-control-allow-origin": null,
+        "server": "openresty"
+      }
+    }
+  ],
+  "authenticated_requests": {
+    "checks": [
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/3",
+        "status": 200,
+        "bytes": 8800
+      },
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/auth/account",
+        "status": 200,
+        "bytes": 230
+      },
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/3/attachments",
+        "status": 200,
+        "bytes": 12
+      },
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/6",
+        "status": 404,
+        "bytes": 1271
+      },
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/3/attachments/999999",
+        "status": 404,
+        "bytes": 52
+      },
+      {
+        "test": "authorised_scope_probe",
+        "path": "/alerts/brand/%2e%2e%2fprivate%2fruntime.json",
+        "status": 404,
+        "bytes": 236
+      },
+      {
+        "test": "edge_body_limit",
+        "base64_characters": 8000,
+        "status": 422,
+        "content_type": "application/json",
+        "body_bytes": 34,
+        "file_deliberately_invalid": true
+      },
+      {
+        "test": "edge_body_limit",
+        "base64_characters": 40000,
+        "status": 422,
+        "content_type": "application/json",
+        "body_bytes": 34,
+        "file_deliberately_invalid": true
+      },
+      {
+        "test": "edge_body_limit",
+        "base64_characters": 7340082,
+        "status": 413,
+        "content_type": "application/json",
+        "body_bytes": 34,
+        "file_deliberately_invalid": true
+      }
+    ],
+    "temporary_session_revoked": true,
+    "existing_user_sessions_unchanged": true,
+    "files_uploaded": 0,
+    "emails_sent": 0
+  },
+  "isolated_proofs": {
+    "shared_gateway_budget": {
+      "attacker_invalid_posts": 120,
+      "other_client_valid_login_status": 429,
+      "fixture_only": true
+    },
+    "shared_magic_budget": {
+      "unknown_address_requests": 60,
+      "eligible_address_no_delivery_while_exhausted": true,
+      "delivery_recovers_after_window": true,
+      "fixture_only": true,
+      "external_messages_sent": 0
+    },
+    "operations_step_up_gap": {
+      "session_age_hours": 7,
+      "backup_passkey_refused_without_fresh_proof": true,
+      "new_admin_creation_accepted_same_session": true,
+      "fixture_only": true,
+      "no_live_account_created": true
+    },
+    "operations_challenge_budget": {
+      "sequential_unauthenticated_challenges_accepted": 12,
+      "explicit_server_rate_limit_found_in_code": false,
+      "fixture_only": true,
+      "not_a_load_test": true
+    }
+  },
+  "runtime_isolation": {
+    "runtime_file_mode": "0o600",
+    "runtime_parent_mode": "0o700",
+    "owner_read_allowed": true,
+    "all_roles": {
+      "smvs-test-api": {
+        "same_effective_uid_as_runtime_owner": true,
+        "same_uid_as_audit_process": true
+      },
+      "smvs-test-gateway": {
+        "same_effective_uid_as_runtime_owner": true,
+        "same_uid_as_audit_process": true
+      },
+      "smvs-test-portal": {
+        "same_effective_uid_as_runtime_owner": true,
+        "same_uid_as_audit_process": true
+      },
+      "smvs-test-mail": {
+        "same_effective_uid_as_runtime_owner": true,
+        "same_uid_as_audit_process": true
+      }
+    },
+    "no_secret_values_read_for_this_check": true
+  },
+  "database_rights": {
+    "grants": [
+      {
+        "privileges": "USAGE",
+        "scope": "global",
+        "grant_option": false
+      },
+      {
+        "privileges": "ALL PRIVILEGES",
+        "scope": "current TEST database",
+        "grant_option": false
+      }
+    ],
+    "tls_cipher_present": true,
+    "tls_protocol": "TLSv1.3",
+    "ca_configured": true,
+    "certificate_pin_configured": true,
+    "legacy_certificate_mode": "true",
+    "no_business_rows_read": true
+  },
+  "private_staff_headers": {
+    "status": 200,
+    "private_staff_only": true,
+    "headers": {
+      "cache-control": "no-store",
+      "content-security-policy": null,
+      "referrer-policy": "no-referrer",
+      "x-frame-options": null,
+      "x-content-type-options": null
+    }
+  },
+  "dependency_local": {
+    "packages": 50,
+    "affected": [
+      {
+        "name": "certifi",
+        "version": "2026.7.22",
+        "advisories": [
+          "PYSEC-2026-4320"
+        ],
+        "aliases": [
+          "GHSA-6q48-6c7w-9gw2"
+        ]
+      }
+    ]
+  },
+  "dependency_test": {
+    "packages": 55,
+    "affected": []
+  },
+  "targeted_tests_passed": 42,
+  "known_advisory_count_local": 1,
+  "known_advisory_count_test": 0,
+  "temporary_live_audit_sessions_created": 2,
+  "temporary_live_audit_sessions_revoked": 2,
+  "live_business_findings_changed": false,
+  "live_files_uploaded": 0,
+  "external_emails_sent": 0,
+  "app_or_server_configuration_changed": false,
+  "not_a_full_independent_pentest": true,
+  "qa_document": {
+    "id": "SAR-001",
+    "version": "0.1",
+    "path": "docs/validation/SAR-001 Security Assessment Report.md",
+    "language": "en-GB",
+    "status": "draft_review_and_risk_disposition_pending",
+    "change": "CHG-032"
+  },
+  "production_context": {
+    "source": "owner statement in this conversation on 2026-11-28; historical repository deployment documentation supports the design",
+    "independently_reverified_during_this_assessment": false,
+    "separate_jelastic_environments": [
+      "Connect",
+      "Operations",
+      "database"
+    ],
+    "owner_reports_no_public_ip": [
+      "Operations",
+      "database"
+    ],
+    "primary_intended_public_application_entry": "Connect",
+    "shared_test_os_identity_finding_proven_in_production": false,
+    "provider_aliases_private_network_acls_and_current_production_versions_need_verification": true
+  },
+  "finding_applicability": {
+    "SR28-01": "Observed shared-host TEST containment gap; not presumed present in the separate production environments.",
+    "SR28-02": "TEST runtime database grants only; production grants not verified.",
+    "SR28-03": "Reviewed Alert Desk login implementation, reproduced in isolated fixtures; not a finding against the distinct deployed Connect registration relay.",
+    "SR28-04": "Reviewed Operations implementation, isolated old-administrator-session proof; private staff reachability and stolen session are preconditions. Production code version unverified.",
+    "SR28-05": "Development dependency only; assessed TEST package patched, production packages unverified.",
+    "SR28-06": "Reviewed Operations challenge handler and isolated fixture; effective production network/upstream limits unverified.",
+    "SR28-07": "Observed private TEST staff-login headers only; production headers unverified."
+  }
+}

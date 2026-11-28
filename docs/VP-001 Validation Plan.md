@@ -5,7 +5,7 @@
 | **Document ID**    | VP-001          |
 | **Title**          | Validation Plan |
 | **Status**         | Draft           |
-| **Version**        | 0.11            |
+| **Version**        | 0.12            |
 | **Classification** | Internal        |
 | **Owner**          | SMVS GmbH       |
 | **Author**         | Reinhold Sojer  |
@@ -21,6 +21,7 @@
 | 0.9     | 2026-06-29 | Reinhold Sojer | Initial draft |
 | 0.10    | 2026-11-16 | SMVS Operations project | Planned validation of the existing implementation and initial gap assessment |
 | 0.11    | 2026-11-17 | SMVS Operations project | Added release approval points and evidence requirements using the NMVS Release 19 plan as a reference |
+| 0.12    | 2026-11-28 | SMVS Operations project | Register SAR-001 and environment-specific security evidence; production applicability and risk acceptance remain open |
 
 ---
 
@@ -151,3 +152,26 @@ Track pre-release changes in the [change register](validation/CHANGE-REGISTER.md
 
 Reference for the release structure: Solidsoft Reply, EMVS3973, *Validation Plan
 for NMVS Release 19*, v1.0, sections 2–11 and Appendix B.
+
+
+## Security assessment evidence — 2026-11-28
+
+[SAR-001 — Security Assessment Report](validation/SAR-001%20Security%20Assessment%20Report.md)
+is an internal draft validation deliverable under CHG-032, supported by retained
+[machine-readable evidence](validation/evidence/security-review-2026-11-28.json).
+It records application commit 511caf4, the TEST schema, executed live/isolated
+checks, findings, preconditions, proposed acceptance checks and limitations.
+
+Review findings with RA-001 and RTM-001 before release disposition. Preserve the
+distinction between live TEST observations, isolated implementation evidence,
+development dependency results and the owner's production architecture statement.
+Separate production Jelastic environments and private Operations/database placement
+must not be represented as re-tested production controls. Likewise, a shared-host
+TEST weakness must not automatically become a production finding. The deployed
+Connect registration relay and TEST Alert Desk are different public surfaces.
+
+Formal closure requires target-specific verification, remediation or documented
+risk acceptance by the assigned owner/approver, and traceability to the applicable
+release. Refer to SAR-001 PRD-01–06 for proposed production-boundary checks; these
+are not executed results. This assessment does not replace an independent
+penetration test or constitute a release/security approval.
