@@ -1,0 +1,200 @@
+{
+  "test": {
+    "source_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "schema": "0058_alert_desk_attachments",
+    "files_verified": 711,
+    "native_tests_passed": 5,
+    "all_table_fingerprints_preserved": 80,
+    "runtime_configuration_unchanged": true,
+    "previous_release": "/var/lib/jelastic/vcs/smvs-operations-test/releases/511caf4bdaf91ee83eebb116f193bb4638938cab",
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-test/backups/workspace-ui-7345a71d92cd",
+    "services": "smvs-test-api                    RUNNING   pid 67543, uptime 0:00:11\nsmvs-test-gateway                RUNNING   pid 67549, uptime 0:00:08\nsmvs-test-mail                   RUNNING   pid 67540, uptime 0:00:14\nsmvs-test-portal                 RUNNING   pid 67555, uptime 0:00:04\n",
+    "external_emails_sent": 0
+  },
+  "operations": {
+    "source_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "previous_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "verified_files": 434,
+    "updated_files": 10,
+    "protected_table_fingerprints_preserved": 36,
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/workspace-ui-7345a71d92cd-native",
+    "health": 200,
+    "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 153392, uptime 0:00:04\noperations-scheduler             RUNNING   pid 153381, uptime 0:00:12\nregistration-api                 RUNNING   pid 153386, uptime 0:00:08\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 153384, uptime 0:00:09\n",
+    "configuration_unchanged": true,
+    "schema": "0058_alert_desk_attachments"
+  },
+  "gateway": {
+    "source_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "previous_commit": "e5cc5887c85147a84e407a98ee9ea0adea6450ae",
+    "files_verified": 32,
+    "runtime": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18/.venv-runtime",
+    "configuration_unchanged": true,
+    "health": 200,
+    "service": "alert-desk-gateway               RUNNING   pid 125762, uptime 0:00:04\n",
+    "previous_release": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/e5cc5887c85147a84e407a98ee9ea0adea6450ae"
+  },
+  "browser": {
+    "cases-1440": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 189.3125,
+      "overflow": false
+    },
+    "templates-1440": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 189.3125,
+      "overflow": false
+    },
+    "account-1440": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 189.3125,
+      "overflow": false
+    },
+    "cases-390": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 188.46875,
+      "overflow": false
+    },
+    "templates-390": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 188.46875,
+      "overflow": false
+    },
+    "account-390": {
+      "menu": [
+        "My cases",
+        "Completed by us",
+        "Packs on hold",
+        "All cases",
+        "My templates",
+        "My account"
+      ],
+      "active": 1,
+      "banner": true,
+      "x": 0,
+      "navY": 188.46875,
+      "overflow": false
+    }
+  },
+  "public": {
+    "DEV": {
+      "/alerts": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": null
+      },
+      "/alerts/account": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": null
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": true
+      },
+      "workspace_css": 200
+    },
+    "TEST": {
+      "/alerts": {
+        "status": 200,
+        "test_banner": true,
+        "templates_controls_css": null
+      },
+      "/alerts/account": {
+        "status": 200,
+        "test_banner": true,
+        "templates_controls_css": null
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": true
+      }
+    },
+    "PROD": {
+      "/alerts": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": null
+      },
+      "/alerts/account": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": null
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "test_banner": false,
+        "templates_controls_css": true
+      }
+    }
+  },
+  "development": {
+    "source_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "tests_passed": 646,
+    "warnings": 1,
+    "targeted_tests_passed": 34,
+    "ops_hosted_tests_passed": 5,
+    "ruff": "passed",
+    "diff_check": "passed",
+    "loopback_gateway_api_workspace_and_portal_restarted": true,
+    "configuration_preserved": true
+  },
+  "scope": {
+    "schema_changed": false,
+    "configuration_changed": false,
+    "invitations_or_emails_sent": false,
+    "live_participant_sessions_fabricated": false,
+    "browser_checks": "Disposable local renders; 1440/390 px; owner authenticated hosted acceptance remains pending."
+  }
+}

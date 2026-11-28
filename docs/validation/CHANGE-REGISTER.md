@@ -1260,3 +1260,12 @@ checks cover both roles and all three pages; Chrome layout checks cover 1440 px
 and 390 px with one active tab, six matching links and no horizontal overflow.
 Commit before deploying to TEST and PROD; retain source/configuration backups and
 verify unchanged participant data/configuration. Formal acceptance remains open.
+
+
+CHG-037 executed from `7345a71d` on DEV, TEST and PROD, schema 0058 unchanged.
+646 local tests, 34 targeted tests and five isolated hosted regressions on each
+server pass. TEST 711 hashes/all 80 table fingerprints and PROD 434 Operations/32
+gateway hashes plus 36 protected table fingerprints verified. Private configuration
+and existing findings/passkeys/sessions retained; no external messages or fabricated
+hosted sessions. Shared navigation/banner browser checks cover desktop and mobile.
+See [execution](../deployment/PARTICIPANT-WORKSPACE-2026-11-28.md).

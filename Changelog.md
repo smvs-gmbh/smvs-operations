@@ -409,3 +409,7 @@ Account API includes the server-derived synthetic organisation marker so the
 SMOKE banner remains visible on My account; empty template lists retain context.
 Keep TEST environment notices distinct. Development preview CSS assets remain
 explicitly allowlisted. Source-only schema-0058 update for DEV, TEST and PROD.
+
+CHG-037 installed on DEV, TEST and PROD from `7345a71d`; source hashes and
+existing data/configuration verified. 646 local tests pass; desktop/mobile menu
+and banner checks pass. No schema or external mail change.
