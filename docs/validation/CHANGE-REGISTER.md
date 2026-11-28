@@ -1247,3 +1247,16 @@ passes, hosted five passes, eight native staff case renders and two scoped
 invitation renders. No grant/session/finding/email created; invitation rows stay
 Not invited. Owner browser/delivery acceptance remains pending. See
 [evidence](evidence/production-smoke-2026-11-28.json).
+
+
+### CHG-037 — Shared participant navigation and synthetic context
+
+Owner reports inconsistent template navigation/layout and missing My account
+SMOKE notice. Reuse participant navigation on cases/templates/account, migrate
+templates to the existing workspace styles, expose the verified CRM synthetic
+marker in the authenticated account response and retain empty-list context.
+No authentication, findings, template ownership, mail or schema changes. Regression
+checks cover both roles and all three pages; Chrome layout checks cover 1440 px
+and 390 px with one active tab, six matching links and no horizontal overflow.
+Commit before deploying to TEST and PROD; retain source/configuration backups and
+verify unchanged participant data/configuration. Formal acceptance remains open.

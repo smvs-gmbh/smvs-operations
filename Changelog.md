@@ -399,3 +399,13 @@ CHG-036 installed on PROD from `e5cc5887`; schema remains 0058. Native isolation
 role/Location visibility and replay checks passed. Original 44-table preservation
 checks and 38 fingerprints match. Scoped smoke overview and invitation directories
 are ready; no invitations or mail sent. DEV 646 tests and five hosted tests pass.
+
+
+## 2026-11-28 — Consistent participant workspace (CHG-037)
+
+Use one six-link navigation across cases, personal templates and My account.
+Templates share the case-list header, workspace width, typography and controls.
+Account API includes the server-derived synthetic organisation marker so the
+SMOKE banner remains visible on My account; empty template lists retain context.
+Keep TEST environment notices distinct. Development preview CSS assets remain
+explicitly allowlisted. Source-only schema-0058 update for DEV, TEST and PROD.

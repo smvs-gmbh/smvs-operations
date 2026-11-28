@@ -568,7 +568,9 @@ def create_workspace(factory, *, origin=ORIGIN):
 
     # Serve the participant assets without exposing application files.
     @app.get("/case-assets/{name}")
-    def asset(name: Literal["case.css", "case.js", "comment-templates.js", "attachments.js"]):
+    def asset(name: Literal["case.css", "case.js", "comment-templates.js", "attachments.js", "portal.css"]):
+        if name == "portal.css":
+            return FileResponse(ASSETS.parent / "portal/static/portal.css", media_type="text/css")
         return FileResponse(ASSETS / name)
 
     # Reuse the organisation endpoints against this isolated database, including

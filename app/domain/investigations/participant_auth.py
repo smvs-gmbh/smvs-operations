@@ -390,6 +390,8 @@ def install(app, sessions, secret):
 
     @app.get("/access/login/account")
     def account(request: Request):
+        from app.domain.investigations import smoke
+
         with sessions() as session:
             raw, grant = current(request, session)
             crm, email = access.membership(session, grant)
@@ -404,6 +406,7 @@ def install(app, sessions, secret):
             )
             return {
                 "email": email, "organisation": crm.name, "role": grant.role,
+                "synthetic": smoke.is_organisation(crm),
                 "can_manage": recently_verified(session, raw, grant),
                 "keys": [
                     {

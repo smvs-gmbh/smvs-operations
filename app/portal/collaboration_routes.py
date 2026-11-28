@@ -397,6 +397,8 @@ def live_invitation_asset(request: Request, name: str):
         return FileResponse(ASSETS / "brand" / name, media_type="image/png")
     if name in DESIGN_STYLES:
         return FileResponse(DESIGN_ASSETS / name, media_type="text/css")
+    if name == "portal.css":
+        return FileResponse(ASSETS.parent / "portal/static/portal.css", media_type="text/css")
     if name in {"case.js", "case.css"}:
         return FileResponse(ASSETS / name)
     raise HTTPException(404)

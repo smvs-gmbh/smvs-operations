@@ -562,7 +562,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
         listing = await forward("GET", "/access/alerts", session=template_session(request), params={"view": "all"})
         if not listing["rows"]:
             return templates.TemplateResponse(request=request, name="comment_templates.html", context={
-                "case": None, "assets": "/alerts", "my_cases_url": "/alerts", "library_active": True,
+                "case": None, "listing": listing, "assets": "/alerts", "my_cases_url": "/alerts", "library_active": True,
             })
         case = await forward("GET", f"/access/alerts/{listing['rows'][0]['id']}", session=template_session(request))
         # Choose an authorised context for the unchanged, case-scoped audit API.

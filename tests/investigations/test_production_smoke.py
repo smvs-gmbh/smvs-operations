@@ -226,6 +226,21 @@ def test_public_smoke_case_and_list_are_marked_and_cannot_read_real_case(dataset
             for v in result["exceptions"]
             if v["alert"] == "SMOKE-EMS-A24-FOREIGN"
         )
+        # Every participant workspace uses the same navigation and smoke context,
+        # including account pages whose context comes from the account API.
+        import re
+
+        for role in ("mah", "end_user"):
+            client.cookies.set(ACCESS_COOKIE, tokens[role], path="/alerts")
+            pages = [client.get(path) for path in ("/alerts", "/alerts/templates", "/alerts/account")]
+            for page in pages:
+                assert page.status_code == 200 and "SMOKE TEST" in page.text
+                nav = re.search(r'<nav[^>]*aria-label="Alert Desk navigation"[^>]*>(.*?)</nav>', page.text, re.DOTALL).group(1)
+                assert re.findall(r'>([^<>]+)</a>', nav) == ["My cases", "Completed by us", "Packs on hold", "All cases", "My templates", "My account"]
+                assert '/alerts/portal.css' in page.text
+                assert 'portal-workspace alert-desk-workspace' in page.text
+            assert 'design/focused.css' not in pages[1].text
+            assert pages[2].text.count('aria-current="page"') == 1
         client.cookies.set(ACCESS_COOKIE, tokens["end_user"], path="/alerts")
         assert client.get(f"/alerts/{foreign}").status_code == 404
 
