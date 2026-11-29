@@ -1406,3 +1406,56 @@ NMVO or Swissmedic system access. No general third-party API is introduced.
 These are pilot changes, not approval of the system-validation baseline. Audit
 manipulation resistance, five-year retention and recovery qualification remain
 tracked under CHG-003. No new granular participant roles or NCA workflow added.
+
+
+### CHG-040/041/042 executed DEV and TEST checkpoint — 2026-11-29
+
+Application source `8116da5cb4414ff8a905fb2118a121119eab58e6`, schema
+`0060_hub_closure`, is installed in development and hosted TEST. Source is pushed
+on the existing development branch. PROD remains on application `1a6d2cb`, schema
+0058; no production policy, credentials, data, firewall or services changed.
+
+- DEV: verified local Docker MySQL node before migration (not a production tunnel).
+  Protected affected-table/CRM SQL backup and the disposable workspace SQLite backup
+  preceded the changes. Nine unchanged table projections, credentials and findings
+  were verified. The existing loopback API/gateway/workspace and authenticated staff
+  portal were restarted preserving private runtime configuration. No findings reset
+  or real email. Existing SQLite fixture data was upgraded separately without deletion.
+- TEST: 721 committed archive hashes verified. 46 isolated native-host tests pass.
+  Protected full database/configuration backup under
+  `/var/lib/jelastic/vcs/smvs-operations-test/backups/passkey-packages-8116da5cb441`.
+  Its database archive SHA-256 is
+  `a059bb9c5e97c90901653e65ba40253c01ed2f5dfa439cb6b98249a088adcaed`.
+  Seventy-five table projections preserve business/contact/evidence data; expected
+  authentication invalidation is checked separately. The existing enrolled passkey
+  remains active. Reinhold and Nicolas remain available as invitation contacts.
+- All existing non-AMS runtime configuration, including approved recipients and
+  SendGrid sender/key/template, is unchanged. Only the existing UAT Hub connection
+  was added privately to TEST, and the audited closure policy enabled at a 300-second
+  minimum per-alert interval. A dedicated supervised Hub worker runs without enabling
+  NMVS import jobs. Normal mail/API/gateway/portal services run on the new release.
+- Actual UAT read probe of a nonexistent synthetic UUID returned Missing without an
+  authentication failure. Seven synthetic TEST Alert IDs yielded retained Missing
+  observations, with no local closure. Positive closure/reopening is demonstrated
+  with controlled Hub fixtures, not claimed as a live external closure.
+- HTTPS checks confirm passkey-only sign-in, scan return-cookie security, invalid-ID
+  rejection, old magic/single-case-link refusal, exact-Origin enforcement and protected
+  account/staff paths. Actual launcher subprocesses verify the gateway receives no
+  DB/AMS/SendGrid keys and the Hub worker receives DB/UAT only, no SendGrid/participant
+  bearer. `/proc` initial environment was not used as proof of Python's updated env.
+- Verification sends no external email and performs no Hub/NMVS write. Local tests:
+  658 pass; seven targeted iOS simulator tests and real Chrome virtual-authenticator
+  journey pass. The iOS changes remain in the VerifyIt development working tree under
+  its no-unrequested-commit rule; the app is built/tested, not distributed or installed
+  to the owner's phone. Pre-existing README/scheme/QA edits are preserved.
+- Initial schema-test expectations and isolated verification-harness environment
+  parsing were corrected before final evidence. A DEV helper initially lacked its
+  import path and was rerun with PYTHONPATH before any migration. These failed
+  preparation attempts are not counted as passed checks.
+
+Rollback must not restart the old email-authentication build or restore invalidated
+sessions. Keep TEST stopped for forward repair if a post-migration startup fails.
+Existing business evidence and recorded recovery events must survive any repair.
+System-validation approval, manipulation-resistant archival/five-year retention,
+VerifyIt identity-based login, full Hub change-feed synchronisation and a production
+rollout remain outside this executed checkpoint.

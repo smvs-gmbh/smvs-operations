@@ -4,7 +4,7 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
-## Unreleased — passkey onboarding, scan entry and Hub closure
+## 2026-11-29 — passkey onboarding, scan entry and Hub closure (DEV/TEST)
 
 - CHG-040: Email invitations grant setup-only access. Returning participants use
   passkeys; Operations can reissue setup or explicitly reset access with a reason.
@@ -15,8 +15,12 @@ baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGI
 - CHG-042 / CHG-002: Opt-in, audited background Hub closure reconciliation,
   retained observations and a review task on external reopening. Schema 0060.
   No Hub/NMVS writes, no pack release and no automatic batch-peer closure.
-- Implemented in development; hosted installation and activation are separate
-  recorded steps. Detailed boundaries and verification: change register.
+- Application `8116da5`, schema 0060, is installed in DEV/TEST. TEST UAT Hub
+  reconciliation is active; 721 source hashes and 75 business-data projections
+  verified. Existing passkeys/mail configuration/contacts preserved; old sessions
+  invalidated. 658 local and 46 isolated hosted checks pass, plus seven iOS tests.
+- VerifyIt client is built/tested in its development working tree; no phone/app-store
+  installation. PROD unchanged. Executed boundaries/evidence: change register.
 
 ## 2026-11-26 — Alert Desk on shared synthetic TEST
 
