@@ -1315,3 +1315,13 @@ guards aborted before mutation; TEST/PROD remained 7256e053. Rename the local
 helpers and restrict collection to tests/. This incident is separate from passing
 application verification; no uncommitted deployment occurred. Retain rollout and
 rollback evidence for the committed candidate on DEV/TEST/PROD.
+
+
+CHG-039 executed from `1a6d2cb1` on DEV, TEST and PROD. TEST 715 hashes/80
+original table fingerprints, PROD 434 Operations/32 gateway hashes and 36 protected
+fingerprints verified. Configuration/schema/MFA/session policy retained. 646 local
+application tests and 35 targeted local/hosted tests pass; browser upload/retry,
+limits and quota UI checks pass. Public source bytes/CSP match; no real mail or
+hosted participant sessions created. The expanded hosted fixture harness uses
+explicit dummy DB settings, never production/test database credentials.
+See [execution](../deployment/DROPZONE-AND-MAIL-LIMIT-2026-11-29.md).

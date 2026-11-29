@@ -449,3 +449,8 @@ and mail instruction to Open Alert Desk; MFA/session policy is unchanged.
 checks pass. Chrome desktop/mobile verifies real local uploads, clipboard/drop,
 size/count boundaries and idempotent retry after a lost acknowledgement. No real
 mail or hosted participant sessions created by these checks.
+
+CHG-039 installed on DEV/TEST/PROD from `1a6d2cb1`; source/CSP and existing data/
+configuration checks pass. TEST: 35 hosted checks, 80 tables preserved. PROD:
+36 protected tables preserved. No schema, MFA/session policy or SendGrid setting
+change; no real acceptance-test mail sent.

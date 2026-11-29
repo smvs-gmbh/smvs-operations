@@ -1,0 +1,132 @@
+{
+  "test": {
+    "source_commit": "1a6d2cb17b13d2835e8e465867a65ebaf38169df",
+    "schema": "0058_alert_desk_attachments",
+    "files_verified": 715,
+    "native_tests_passed": 35,
+    "all_table_fingerprints_preserved": 80,
+    "runtime_configuration_unchanged": true,
+    "previous_release": "/var/lib/jelastic/vcs/smvs-operations-test/releases/7256e05368a0879e63959852cb8d0042ababa556",
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-test/backups/dropzone-1a6d2cb17b13",
+    "services": "smvs-test-api                    RUNNING   pid 80319, uptime 0:00:11\nsmvs-test-gateway                RUNNING   pid 80325, uptime 0:00:07\nsmvs-test-mail                   RUNNING   pid 80316, uptime 0:00:14\nsmvs-test-portal                 RUNNING   pid 80331, uptime 0:00:04\n",
+    "external_emails_sent": 0
+  },
+  "operations": {
+    "source_commit": "1a6d2cb17b13d2835e8e465867a65ebaf38169df",
+    "previous_commit": "7256e05368a0879e63959852cb8d0042ababa556",
+    "verified_files": 434,
+    "updated_files": 7,
+    "protected_table_fingerprints_preserved": 36,
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/dropzone-1a6d2cb17b13-native",
+    "health": 200,
+    "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 163608, uptime 0:00:04\noperations-scheduler             RUNNING   pid 163597, uptime 0:00:12\nregistration-api                 RUNNING   pid 163602, uptime 0:00:08\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 163600, uptime 0:00:09\n",
+    "configuration_unchanged": true,
+    "schema": "0058_alert_desk_attachments"
+  },
+  "gateway": {
+    "source_commit": "1a6d2cb17b13d2835e8e465867a65ebaf38169df",
+    "previous_commit": "7256e05368a0879e63959852cb8d0042ababa556",
+    "files_verified": 32,
+    "runtime": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18/.venv-runtime",
+    "configuration_unchanged": true,
+    "health": 200,
+    "service": "alert-desk-gateway               RUNNING   pid 142508, uptime 0:00:04\n",
+    "previous_release": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/7256e05368a0879e63959852cb8d0042ababa556"
+  },
+  "browser": {
+    "multi_file_selection": true,
+    "png_thumbnail_under_actual_csp": true,
+    "duplicate_selection_ignored": true,
+    "remove_before_upload": true,
+    "clipboard_paste_and_drop": true,
+    "oversize_and_five_file_limit": true,
+    "busy_duplicate_submit_blocked": true,
+    "partial_failure_retry_without_duplicate_after_lost_ack": true,
+    "three_files_retained": true,
+    "mobile_no_overflow_and_camera_capture_input": true,
+    "rate_limit_visible_instead_of_green_confirmation": true,
+    "mock_signin_requests": 3,
+    "real_emails": 0
+  },
+  "public": {
+    "DEV": {
+      "/alerts/login": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "a2c7228c32ce8a31238c9351095a0ee1e6a0a0e045677d8b13a4fbcc00209e7d",
+        "open_alert_desk_heading": true
+      },
+      "/alerts/attachments.js": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "da33d5cc7c1027f455ae11aa595457d8732c2e4b507e5abd1209ea16c4f1b570",
+        "committed_bytes_match": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "9bd26acf053d0be48661a000bba0feac0731a22039ba2e0d7b9c2dfc73872a2b",
+        "committed_bytes_match": true
+      }
+    },
+    "TEST": {
+      "/alerts/login": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "3bbb6d759457e41d89318d28ec05e429a1162fc30bf7058d082b34ec707ba67d",
+        "open_alert_desk_heading": true
+      },
+      "/alerts/attachments.js": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "da33d5cc7c1027f455ae11aa595457d8732c2e4b507e5abd1209ea16c4f1b570",
+        "committed_bytes_match": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "9bd26acf053d0be48661a000bba0feac0731a22039ba2e0d7b9c2dfc73872a2b",
+        "committed_bytes_match": true
+      }
+    },
+    "PROD": {
+      "/alerts/login": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "a2c7228c32ce8a31238c9351095a0ee1e6a0a0e045677d8b13a4fbcc00209e7d",
+        "open_alert_desk_heading": true
+      },
+      "/alerts/attachments.js": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "da33d5cc7c1027f455ae11aa595457d8732c2e4b507e5abd1209ea16c4f1b570",
+        "committed_bytes_match": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "image_preview_csp": true,
+        "sha256": "9bd26acf053d0be48661a000bba0feac0731a22039ba2e0d7b9c2dfc73872a2b",
+        "committed_bytes_match": true
+      }
+    }
+  },
+  "verification": {
+    "local_application_tests_passed": 646,
+    "local_targeted_tests_passed": 35,
+    "hosted_targeted_tests_passed": 35,
+    "warning": "Existing Starlette/httpx deprecation",
+    "real_mail_requests_initiated_by_checks": 0,
+    "hosted_participant_sessions_fabricated": 0,
+    "schema_changed": false,
+    "mfa_or_session_policy_changed": false,
+    "mail_template_key_or_sender_changed": false,
+    "prod_mail_diagnosis": {
+      "address_budget_attempts": 5,
+      "budget_per_15_minutes": 3,
+      "accepted_mail_submissions": 3,
+      "suppressed_requests": 2
+    },
+    "initial_broad_test_collection": "Ignored deployment helpers imported; expected-release guards aborted before mutation. Renamed helpers and reran tests/ explicitly.",
+    "initial_hosted_test_harness": "Broadened fixture suite needed dummy DB_USER/DB_PASSWORD with loopback port 9. No real credentials or application change; final 35 passed."
+  }
+}
