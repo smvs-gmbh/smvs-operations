@@ -1283,3 +1283,12 @@ confirmation, retained email, retry after error, HTML email validation and visib
 expired-link feedback. All requests use a disposable local mock; no real mail.
 Commit source before DEV/TEST/PROD deployment; retain source and configuration
 rollback evidence and existing participant records.
+
+
+CHG-038 executed from `7256e053`: DEV, TEST and PROD serve the new feedback
+panel with matching committed JS/CSS. TEST 713 hashes/all 80 table fingerprints
+and PROD 434 Operations/32 gateway hashes plus 36 protected fingerprints verified.
+19 local and 19 hosted login tests pass; browser progress/success/error/retry and
+passkey-cancellation checks pass. Existing schema/configuration/data retained;
+no real mail or hosted participant sessions created.
+See [execution](../deployment/LOGIN-FEEDBACK-2026-11-29.md).

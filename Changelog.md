@@ -424,3 +424,7 @@ the email address for review. Keep the same neutral response for known/unknown
 addresses. Errors, including expired-link confirmation, remain visible and retryable.
 19 participant-login regressions and Chrome desktop/mobile mock-request checks
 pass. Frontend-only change; schema, mail templates and authentication are unchanged.
+
+CHG-038 installed on DEV, TEST and PROD from `7256e053`. Public frontend bytes
+match committed source; existing data/configuration verified unchanged.
+19 local and 19 hosted login tests and desktop/mobile browser checks pass.

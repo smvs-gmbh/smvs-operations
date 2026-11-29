@@ -1,0 +1,124 @@
+{
+  "test": {
+    "source_commit": "7256e05368a0879e63959852cb8d0042ababa556",
+    "schema": "0058_alert_desk_attachments",
+    "files_verified": 713,
+    "native_tests_passed": 19,
+    "all_table_fingerprints_preserved": 80,
+    "runtime_configuration_unchanged": true,
+    "previous_release": "/var/lib/jelastic/vcs/smvs-operations-test/releases/7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-test/backups/login-feedback-7256e05368a0",
+    "services": "smvs-test-api                    RUNNING   pid 79860, uptime 0:00:11\nsmvs-test-gateway                RUNNING   pid 79866, uptime 0:00:07\nsmvs-test-mail                   RUNNING   pid 79857, uptime 0:00:14\nsmvs-test-portal                 RUNNING   pid 79872, uptime 0:00:04\n",
+    "external_emails_sent": 0
+  },
+  "operations": {
+    "source_commit": "7256e05368a0879e63959852cb8d0042ababa556",
+    "previous_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "verified_files": 434,
+    "updated_files": 3,
+    "protected_table_fingerprints_preserved": 36,
+    "backup": "/var/lib/jelastic/vcs/smvs-operations-current/backups/login-feedback-7256e05368a0-native",
+    "health": 200,
+    "services": "operations-portal                STOPPED   Not started\noperations-portal-https          RUNNING   pid 163469, uptime 0:00:04\noperations-scheduler             RUNNING   pid 163458, uptime 0:00:12\nregistration-api                 RUNNING   pid 163463, uptime 0:00:08\nregistration-cleanup             STOPPED   Not started\nregistration-mail                RUNNING   pid 163461, uptime 0:00:09\n",
+    "configuration_unchanged": true,
+    "schema": "0058_alert_desk_attachments"
+  },
+  "gateway": {
+    "source_commit": "7256e05368a0879e63959852cb8d0042ababa556",
+    "previous_commit": "7345a71d92cdf71da3435c886e15e39212da5e4c",
+    "files_verified": 32,
+    "runtime": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/8951969bdcf576185a9950c899eafab886abcf18/.venv-runtime",
+    "configuration_unchanged": true,
+    "health": 200,
+    "service": "alert-desk-gateway               RUNNING   pid 142124, uptime 0:00:04\n",
+    "previous_release": "/var/lib/jelastic/vcs/smvs-alert-desk-releases/7345a71d92cdf71da3435c886e15e39212da5e4c"
+  },
+  "browser": {
+    "1440": {
+      "pending_visible": true,
+      "duplicate_submit_blocked": true,
+      "confirmation_focused_in_form": true,
+      "email_retained": true,
+      "no_overflow": true
+    },
+    "390": {
+      "pending_visible": true,
+      "duplicate_submit_blocked": true,
+      "confirmation_focused_in_form": true,
+      "email_retained": true,
+      "no_overflow": true
+    },
+    "passkey_cancellation_visible": true,
+    "error_retry_validation_and_expired_link": {
+      "error_visible": true,
+      "retry_succeeds": true,
+      "invalid_email_not_submitted": true,
+      "expired_link_feedback_visible": true
+    }
+  },
+  "public": {
+    "DEV": {
+      "/alerts/login": {
+        "status": 200,
+        "sha256": "13f1487d54e214f9de3327316c55a3af99637f139f29f208c68a5e7d38042fb6",
+        "feedback_panel_present": true,
+        "test_banner": false
+      },
+      "/alerts/login.js": {
+        "status": 200,
+        "sha256": "d8966ba4d6375f0016c8172438306335f8af94837cec7d5016682ee7a5321efd",
+        "matches_committed_source": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "sha256": "8000e8c570be22ed58d47f775216035c95df2766e3b794c1958f74535d80abda",
+        "matches_committed_source": true
+      }
+    },
+    "TEST": {
+      "/alerts/login": {
+        "status": 200,
+        "sha256": "995f3866a6b84eb7c3a88b230221cf3f23c37a73a417dfa3de036d2e3f6f1a15",
+        "feedback_panel_present": true,
+        "test_banner": true
+      },
+      "/alerts/login.js": {
+        "status": 200,
+        "sha256": "d8966ba4d6375f0016c8172438306335f8af94837cec7d5016682ee7a5321efd",
+        "matches_committed_source": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "sha256": "8000e8c570be22ed58d47f775216035c95df2766e3b794c1958f74535d80abda",
+        "matches_committed_source": true
+      }
+    },
+    "PROD": {
+      "/alerts/login": {
+        "status": 200,
+        "sha256": "13f1487d54e214f9de3327316c55a3af99637f139f29f208c68a5e7d38042fb6",
+        "feedback_panel_present": true,
+        "test_banner": false
+      },
+      "/alerts/login.js": {
+        "status": 200,
+        "sha256": "d8966ba4d6375f0016c8172438306335f8af94837cec7d5016682ee7a5321efd",
+        "matches_committed_source": true
+      },
+      "/alerts/case.css": {
+        "status": 200,
+        "sha256": "8000e8c570be22ed58d47f775216035c95df2766e3b794c1958f74535d80abda",
+        "matches_committed_source": true
+      }
+    }
+  },
+  "verification_scope": {
+    "local_participant_login_tests_passed": 19,
+    "test_hosted_participant_login_tests_passed": 19,
+    "real_email_requests_sent_by_checks": 0,
+    "hosted_participant_sessions_created": 0,
+    "database_schema_changed": false,
+    "mail_templates_or_configuration_changed": false,
+    "browser": "Actual committed frontend JS against delayed/error mock responses only."
+  }
+}
