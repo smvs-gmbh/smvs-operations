@@ -265,10 +265,16 @@ def install(app, sessions, secret):
     def request_magic(body: LoginCommand, background: BackgroundTasks):
         email = body.email.casefold()
         raw = None
+        retry_after = None
         try:
             with sessions() as session, session.begin():
                 prune(session)
                 allowed = budget(session, secret, "magic:" + email, limit=3, minutes=15)
+                if not allowed:
+                    # Same address budget/response for known and unknown mailboxes.
+                    # Report after committing the attempt rather than rolling it back.
+                    throttle = session.get(AlertDeskLoginThrottle, keyed(secret, "magic:" + email))
+                    retry_after = max(1, int((throttle.expires_at - pilot.now()).total_seconds()) + 1)
                 if allowed and audience.deliverable(email):
                     scopes = scopes_for_email(session, email, secret)
                     # Unknown addresses and repeated requests for one address
@@ -282,6 +288,9 @@ def install(app, sessions, secret):
                         )
         except IntegrityError:
             pass  # Concurrent first request is safe to suppress; never reveal membership.
+        if retry_after is not None:
+            raise HTTPException(429, "Too many sign-in link requests. Please wait before trying again.",
+                                headers={"Retry-After": str(retry_after)})
         if raw:
             background.add_task(deliver_magic, sessions, secret, raw)
         return {"message": NEUTRAL}

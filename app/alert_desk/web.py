@@ -45,7 +45,7 @@ from app.connect.protocol import bounded_json, json_object
 
 PRIVATE_HEADERS = {
     **CONNECT_PRIVATE_HEADERS,
-    "Content-Security-Policy": CONNECT_PRIVATE_HEADERS["Content-Security-Policy"] + "; img-src 'self'",
+    "Content-Security-Policy": CONNECT_PRIVATE_HEADERS["Content-Security-Policy"] + "; img-src 'self' blob:",
 }
 
 ASSETS = Path(__file__).parent
@@ -219,6 +219,14 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
                             if isinstance(detail, str) and len(detail) <= 200:
                                 raise HTTPException(422, detail)
                     raise HTTPException(422, "Check your answers and try again.")
+                if response.status_code == 429 and path == "/access/login/magic":
+                    try:
+                        seconds = max(1, min(900, int(response.headers.get("Retry-After", "900"))))
+                    except ValueError:
+                        seconds = 900
+                    minutes = (seconds + 59) // 60
+                    raise HTTPException(429, f"Too many sign-in link requests. Please try again in {minutes} minute{'s' if minutes != 1 else ''}.",
+                                        headers={"Retry-After": str(seconds)})
                 if response.status_code in {403, 429}:
                     raise HTTPException(response.status_code, "Wait before trying again." if response.status_code == 429 else "Sign-in verification failed or requires a fresh sign-in. Request a new link or try again.")
                 if response.status_code == 409:

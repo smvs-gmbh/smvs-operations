@@ -428,3 +428,24 @@ pass. Frontend-only change; schema, mail templates and authentication are unchan
 CHG-038 installed on DEV, TEST and PROD from `7256e053`. Public frontend bytes
 match committed source; existing data/configuration verified unchanged.
 19 local and 19 hosted login tests and desktop/mobile browser checks pass.
+
+
+## 2026-11-29 — Dropzone attachments and visible sign-in throttling (CHG-039)
+
+Add multi-file drop/select, local PNG/JPEG previews, paste, mobile camera capture,
+remove-before-upload and per-file progress/retry. Preserve existing five-file/5 MiB
+server validation, role/source ownership and idempotent submission keys. Preview
+images use local blobs only; CSP adds blob: to img-src, without widening other
+directives. No schema or dependency change.
+
+Own-address PROD investigation found five link requests against the existing
+three-per-15-minute budget: three accepted by the mail API and two silently
+suppressed. Keep that budget; return a membership-neutral 429/Retry-After when
+exhausted and show the remaining wait instead of a green confirmation. Known and
+unknown addresses receive the same rate response. Standardise magic-link heading
+and mail instruction to Open Alert Desk; MFA/session policy is unchanged.
+
+646 application tests pass; 35 targeted attachment/authentication/hosted-mode
+checks pass. Chrome desktop/mobile verifies real local uploads, clipboard/drop,
+size/count boundaries and idempotent retry after a lost acknowledgement. No real
+mail or hosted participant sessions created by these checks.

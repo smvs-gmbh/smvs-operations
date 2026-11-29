@@ -112,3 +112,20 @@ header:has(.alert-desk-brand) { gap: 1.5rem; background: #fff; }
 .signin-feedback[data-kind="info"] { background: #edf4fb; border-color: #c7d9eb; color: #174c83; }
 .signin-feedback[data-kind="error"] { background: #fff4ed; border-color: #edc6ad; color: #793c23; }
 .signin-feedback:focus-visible { outline: 2px solid #24628e; outline-offset: 3px; }
+
+.attachment-dropzone { border: 2px dashed #cbd9e4; border-radius: 10px; background: #f2f7fc; padding: 1.2rem; display: grid; gap: .7rem; text-align: center; }
+.attachment-dropzone:focus-visible { outline: 3px solid #3679b6; outline-offset: 3px; }
+.attachment-dropzone.attachment-dragging { border-color: #24628e; background: #e5f0fa; }
+.attachment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.attachment-dropzone .attachment-actions { justify-content: center; }
+.attachment-queue { list-style: none; margin: .9rem 0; padding: 0; }
+.attachment-selected { display: flex; align-items: center; gap: .8rem; padding: .8rem 0; border-bottom: 1px solid #e3e9ef; }
+.attachment-thumbnail, .attachment-file-type { width: 64px; height: 64px; flex: 0 0 64px; object-fit: contain; border-radius: 6px; background: #edf4fb; }
+.attachment-file-type { display: grid; place-items: center; color: #24628e; font-size: .8rem; }
+.attachment-file-info { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.attachment-file-info progress { width: 100%; accent-color: #24628e; }
+.attachment-remove { flex: none; }
+#attachment-status.attachment-error, .attachment-file-info .attachment-error { color: #934328; }
+.attachment-camera-action { display: none; }
+@media(pointer:coarse) { .attachment-camera-action { display: inline-flex; } }
+@media(max-width:500px) { .attachment-selected { flex-wrap: wrap; } .attachment-remove { margin-left: auto; } }

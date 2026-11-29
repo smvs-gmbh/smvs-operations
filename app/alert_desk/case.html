@@ -218,10 +218,20 @@
             <ul id="attachment-list"></ul>
             {% if not (case.progress and case.progress.closed) %}
             <form id="attachment-form">
-              <label for="attachment-file">Add a file</label>
-              <input id="attachment-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.log,.csv" required>
+              <div id="attachment-dropzone" class="attachment-dropzone" role="group" tabindex="0" aria-label="Add attachments. Drop files here or paste a screenshot.">
+                <strong>Drop pack photos or documents here</strong>
+                <div class="attachment-actions">
+                  <button class="button" type="button" id="attachment-choose" disabled>Choose files</button>
+                  <button class="button attachment-camera-action" type="button" id="attachment-camera" disabled>Take a photo</button>
+                  <button class="button" type="button" id="attachment-paste" disabled>Paste screenshot</button>
+                </div>
+                <span class="investigation-hint">Or focus this area and paste an image with Ctrl+V / ⌘V.</span>
+              </div>
+              <input id="attachment-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.log,.csv" multiple hidden>
+              <input id="attachment-photo" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
               <p class="investigation-hint">PDF, PNG, JPEG or UTF-8 text/log/CSV. Up to five files, 5 MiB each. No comment required.</p>
-              <button class="button" type="submit">Upload file</button>
+              <ul id="attachment-queue" class="attachment-queue" aria-label="Files selected for upload"></ul>
+              <div class="attachment-actions"><button class="button" type="submit" id="attachment-upload" disabled>Upload files</button><span id="attachment-count" class="investigation-hint"></span></div>
             </form>
             {% endif %}
             <p id="attachment-status" role="status" aria-live="polite"></p>

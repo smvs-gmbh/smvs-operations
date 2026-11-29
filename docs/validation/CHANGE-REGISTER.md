@@ -1292,3 +1292,26 @@ and PROD 434 Operations/32 gateway hashes plus 36 protected fingerprints verifie
 passkey-cancellation checks pass. Existing schema/configuration/data retained;
 no real mail or hosted participant sessions created.
 See [execution](../deployment/LOGIN-FEEDBACK-2026-11-29.md).
+
+
+### CHG-039 — Approved dropzone and sign-in mail limit feedback
+
+Owner approves the dropzone proposal and reports missing sign-in mail. Implement
+queued multi-file uploads, local raster preview, clipboard and mobile capture with
+existing server boundaries; allow only blob: image previews in CSP. Preserve
+submission keys across uncertain retries and protect double submission/partial
+success. No attachment API/schema/storage/ownership change.
+
+Read-only PROD evidence shows five address-budget attempts, three sign-in mails
+accepted and two suppressed by the existing three-per-15-minute limit. Expose an
+address-independent 429/Retry-After for exhausted budgets; return it outside the
+committed counter transaction. Do not change limits, MFA, sessions, mail keys or
+SendGrid template. Use Open Alert Desk wording. Regression covers known/unknown
+address parity and expiry recovery, plus existing attachment guards.
+
+646 tests under tests/ pass; 35 targeted checks pass. An initial broad collection
+also imported ignored local *_test.py deployment helpers. Installed-release
+guards aborted before mutation; TEST/PROD remained 7256e053. Rename the local
+helpers and restrict collection to tests/. This incident is separate from passing
+application verification; no uncommitted deployment occurred. Retain rollout and
+rollback evidence for the committed candidate on DEV/TEST/PROD.

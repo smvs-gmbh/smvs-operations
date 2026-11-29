@@ -168,11 +168,23 @@ def test_magic_neutral_rate_limit_single_use_and_cookie(login):
             client.cookies.get(ACCESS_COOKIE)
         )
         assert token not in str(rows[0].__dict__)
-    for _ in range(5):
-        assert post(client, "magic", email="mah@example.test").json() == {
-            "message": auth.NEUTRAL
-        }
+    for _ in range(2):
+        assert post(client, "magic", email="mah@example.test").json() == {"message": auth.NEUTRAL}
+    for _ in range(3):
+        limited = post(client, "magic", email="mah@example.test")
+        assert limited.status_code == 429 and "try again in" in limited.json()["detail"]
+        assert 1 <= int(limited.headers["Retry-After"]) <= 900
     assert len(messages) == 3
+    # Unknown mailboxes have exactly the same budget/error, not membership disclosure.
+    for _ in range(2):
+        assert post(client, "magic", email="unknown@example.test").status_code == 200
+    limited = post(client, "magic", email="unknown@example.test")
+    assert limited.status_code == 429 and limited.json()["detail"] == post(client, "magic", email="mah@example.test").json()["detail"]
+    from app.domain.models import AlertDeskLoginThrottle
+    with factory.begin() as s:
+        s.get(AlertDeskLoginThrottle, auth.keyed(SECRET, "magic:mah@example.test")).expires_at = pilot.now() - timedelta(seconds=1)
+    assert post(client, "magic", email="mah@example.test").status_code == 200
+    assert len(messages) == 4
 
 
 def test_magic_expiry_membership_and_unconfirmed_delivery_are_neutral(
@@ -426,7 +438,7 @@ def test_reauthentication_returns_only_to_account_not_an_arbitrary_url(login):
 
 
 def test_unknown_addresses_cannot_exhaust_valid_participant_delivery_budget(login):
-    client, factory, messages = login
+    client, _factory, messages = login
     for index in range(65):
         assert post(client, "magic", email=f"unknown-{index}@example.test").status_code == 200
     assert messages == []
