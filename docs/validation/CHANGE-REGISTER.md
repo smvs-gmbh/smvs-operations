@@ -1269,3 +1269,17 @@ gateway hashes plus 36 protected table fingerprints verified. Private configurat
 and existing findings/passkeys/sessions retained; no external messages or fabricated
 hosted sessions. Shared navigation/banner browser checks cover desktop and mobile.
 See [execution](../deployment/PARTICIPANT-WORKSPACE-2026-11-28.md).
+
+
+### CHG-038 — Visible email sign-in request feedback
+
+Owner reports that the existing bottom-of-page status is easily missed. Move it
+into the active sign-in/confirmation panel, style/focus success and error feedback,
+show pending progress, block duplicate submissions and restore controls afterwards.
+Preserve the entered email and neutral account-existence response. No backend,
+SendGrid, authentication or schema change. Local participant-login suite: 19 pass.
+Chrome 1440/390 px checks pending state, one request on double submit, focused
+confirmation, retained email, retry after error, HTML email validation and visible
+expired-link feedback. All requests use a disposable local mock; no real mail.
+Commit source before DEV/TEST/PROD deployment; retain source and configuration
+rollback evidence and existing participant records.

@@ -105,3 +105,10 @@ header:has(.alert-desk-brand) { gap: 1.5rem; background: #fff; }
 
 .participant-templates .template-library { padding: 1.25rem; }
 .participant-templates .template-page-heading { margin-top: 1.5rem; }
+
+.signin-feedback { margin-top: 1rem; padding: 1rem; border: 1px solid #b8d8cf; border-radius: 7px; background: #eaf5f1; color: #234e43; }
+.signin-feedback strong { display: block; }
+.signin-feedback p { margin: .4rem 0 0; }
+.signin-feedback[data-kind="info"] { background: #edf4fb; border-color: #c7d9eb; color: #174c83; }
+.signin-feedback[data-kind="error"] { background: #fff4ed; border-color: #edc6ad; color: #793c23; }
+.signin-feedback:focus-visible { outline: 2px solid #24628e; outline-offset: 3px; }

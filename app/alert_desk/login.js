@@ -24,10 +24,24 @@ function completed(result) {
     document.querySelector('#scope-choice').hidden = false;
   }
 }
+function signInStatus(message, title = '', kind = 'info', focus = false) {
+  state.textContent = message;
+  const feedback = document.querySelector('#signin-feedback');
+  if (feedback) {
+    const panel = form.hidden ? document.querySelector('#magic-confirmation:not([hidden]), #scope-choice:not([hidden])') : form;
+    if (panel && feedback.parentElement !== panel) panel.append(feedback);
+    document.querySelector('#signin-feedback-title').textContent = title;
+    feedback.dataset.kind = kind;
+    feedback.hidden = false;
+    if (focus) feedback.focus();
+  }
+}
 async function run(button, work) {
   button.disabled = true; state.textContent = '';
+  const feedback = document.querySelector('#signin-feedback');
+  if (feedback) feedback.hidden = true;
   try { await work(); } catch (error) {
-    state.textContent = error.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. You can request an email sign-in link instead.' : error.message;
+    signInStatus(error.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. You can request an email sign-in link instead.' : error.message, 'Sign-in not completed', 'error', true);
   } finally { button.disabled = false; }
 }
 async function passkey(mode, body = {}) {
@@ -42,13 +56,32 @@ async function passkey(mode, body = {}) {
   for (const field of ['clientDataJSON', 'attestationObject', 'authenticatorData', 'signature', 'userHandle']) if (credential.response[field]) response[field] = encode(credential.response[field]);
   return post(mode === 'create' ? 'register-finish' : 'finish', {credential: {id: credential.id, rawId: encode(credential.rawId), type: credential.type, response}});
 }
-form?.addEventListener('submit', event => {
-  event.preventDefault(); const button = event.submitter;
-  run(button, async () => {
-    const email = form.elements.email.value.trim();
-    if (button.value === 'magic') state.textContent = (await post('magic', {email})).message;
-    else completed(await passkey('get', {email}));
-  });
+form?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (form.getAttribute('aria-busy') === 'true') return;
+  const button = event.submitter || form.querySelector('[value="passkey"]');
+  const controls = [...form.querySelectorAll('input, button')];
+  const disabled = controls.map(control => control.disabled);
+  const label = button.textContent;
+  const email = form.elements.email.value.trim();
+  let requested = false;
+  form.setAttribute('aria-busy', 'true');
+  controls.forEach(control => { control.disabled = true; });
+  button.textContent = button.value === 'magic' ? 'Sending…' : 'Signing in…';
+  try {
+    await run(button, async () => {
+      if (button.value === 'magic') {
+        signInStatus('Please wait while your request is processed.', 'Requesting your sign-in link…');
+        const result = await post('magic', {email});
+        requested = true;
+        signInStatus(result.message + ' Check your junk or spam folder too.', 'Check your inbox', 'success', true);
+      } else completed(await passkey('get', {email}));
+    });
+  } finally {
+    controls.forEach((control, index) => { control.disabled = disabled[index]; });
+    form.removeAttribute('aria-busy');
+    button.textContent = requested ? 'Request another link' : label;
+  }
 });
 document.querySelector('#consume-magic')?.addEventListener('click', event => run(event.target, async () => completed(await post('consume', {token: magic}))));
 document.querySelector('#choose-scope')?.addEventListener('click', event => run(event.target, async () => completed(await post('scope', {scope: Number(document.querySelector('#signin-scope').value)}))));

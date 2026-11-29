@@ -10,10 +10,10 @@
 <form id="participant-signin" class="action">
 <label for="signin-email">Email address</label><input type="email" name="email" id="signin-email" autocomplete="username webauthn" maxlength="254" required>
 <div class="login-actions"><button class="button primary" type="submit" value="passkey">Sign in with a passkey</button><button class="button" type="submit" value="magic">Email me a sign-in link</button></div>
+<div id="signin-feedback" class="signin-feedback" role="status" aria-live="polite" tabindex="-1" hidden><strong id="signin-feedback-title"></strong><p id="participant-login-status"></p></div>
 </form>
 <section class="action" id="magic-confirmation" hidden><h2>Confirm sign-in</h2><p>Open your organisation’s Alert Desk using this personal sign-in link.</p><button class="button primary" type="button" id="consume-magic">Open Alert Desk</button></section>
 <section class="action" id="scope-choice" hidden><h2>Choose your organisation</h2><label for="signin-scope">Organisation and role</label><select id="signin-scope"></select><button class="button primary" type="button" id="choose-scope">Continue</button></section>
 <p class="investigation-hint">No account yet? Ask SMVS to invite you. Sign-in does not create new permissions.</p>
 <p><a href="/alerts">Already signed in? Open my cases →</a></p>
-<p id="participant-login-status" role="status" aria-live="polite"></p>
 </main></body></html>

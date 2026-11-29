@@ -413,3 +413,14 @@ explicitly allowlisted. Source-only schema-0058 update for DEV, TEST and PROD.
 CHG-037 installed on DEV, TEST and PROD from `7345a71d`; source hashes and
 existing data/configuration verified. 646 local tests pass; desktop/mobile menu
 and banner checks pass. No schema or external mail change.
+
+
+## 2026-11-29 — Visible email sign-in feedback (CHG-038)
+
+Place sign-in status directly inside the active sign-in panel. Show Sending…
+while the request runs, prevent duplicate submissions, focus the highlighted
+Check your inbox confirmation and offer Request another link afterwards. Retain
+the email address for review. Keep the same neutral response for known/unknown
+addresses. Errors, including expired-link confirmation, remain visible and retryable.
+19 participant-login regressions and Chrome desktop/mobile mock-request checks
+pass. Frontend-only change; schema, mail templates and authentication are unchanged.
