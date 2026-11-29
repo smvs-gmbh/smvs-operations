@@ -335,6 +335,15 @@ def exception_record_navigation(request, session, record):
     return navigation
 
 
+def latest_hub_observation(session, record):
+    from app.domain.models import AMSHubObservation
+    return session.scalar(select(AMSHubObservation).where(
+        AMSHubObservation.exception_id == record.id,
+        AMSHubObservation.source_version == record.payload_hash,
+        AMSHubObservation.environment == get_settings().ams_hub_environment,
+    ).order_by(AMSHubObservation.id.desc()).limit(1))
+
+
 def hub_context(request, record, *, load=False):
     from app.domain.investigations import smoke
 
@@ -366,6 +375,7 @@ def exception_detail(request: Request, identifier: int, session: DbSession):
             **queries.context(session),
             **queries.detail(session, record),
             **hub_context(request, record),
+            "hub_observation": latest_hub_observation(session, record),
             "review": session.get(ExceptionReview, identifier),
             "record_nav": exception_record_navigation(request, session, record),
             "title": record.unique_alert_id,
@@ -385,6 +395,7 @@ def exception_ams_history(request: Request, identifier: int, session: DbSession)
         context={
             **queries.context(session),
             **hub_context(request, record, load=True),
+            "hub_observation": latest_hub_observation(session, record),
             "record": record,
             "record_nav": exception_record_navigation(request, session, record),
             "title": record.unique_alert_id,
@@ -444,6 +455,7 @@ def exception_analysis(request: Request, identifier: int, session: DbSession):
         context={
             **view,
             **hub_context(request, record),
+            "hub_observation": latest_hub_observation(session, record),
             "record_nav": exception_record_navigation(request, session, record),
             "review": review,
             "resolved": resolved,

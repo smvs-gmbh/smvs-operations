@@ -509,6 +509,30 @@ def reset_findings(session, ids):
     session.commit()
 
 
+def bind_fixture_sessions(factory, secret):
+    """Explicit synthetic SQLite fixture proof; never invoked by hosted services."""
+    from app.domain.investigations import participant_auth
+    from app.domain.models import AlertDeskParticipantSession
+
+    with factory.begin() as session:
+        if session.get_bind().dialect.name != "sqlite":
+            raise ValueError("Fixture sessions require an isolated SQLite store.")
+        for grant in session.scalars(select(AlertDeskAccess)):
+            if grant.session_hash:
+                for previous in session.scalars(select(AlertDeskParticipantSession).where(
+                    AlertDeskParticipantSession.access_id == grant.id,
+                    AlertDeskParticipantSession.id != grant.session_hash,
+                )):
+                    previous.revoked_at = pilot.now()
+                row = session.get(AlertDeskParticipantSession, grant.session_hash)
+                if row is not None:
+                    row.binding = participant_auth.binding(secret, grant)
+                if row is None:
+                    session.add(AlertDeskParticipantSession(id=grant.session_hash, access_id=grant.id,
+                        binding=participant_auth.binding(secret, grant), purpose="passkey",
+                        created_at=pilot.now(), expires_at=grant.session_expires_at))
+
+
 def create_workspace(factory, *, origin=ORIGIN):
     tokens = {role: secrets.token_urlsafe(32) for role in ("end_user", "mah")}
     with factory.begin() as session:
@@ -576,8 +600,10 @@ def create_workspace(factory, *, origin=ORIGIN):
     # Reuse the organisation endpoints against this isolated database, including
     # the same validation, batch selection and event persistence as Alert Desk.
     participant_api = FastAPI()
+    fixture_secret = secrets.token_urlsafe(32)
+    bind_fixture_sessions(factory, fixture_secret)
     read_case, submit_case, template_api = access_api.install(
-        participant_api, factory, secrets.token_urlsafe(32)
+        participant_api, factory, fixture_secret
     )
     attachment_api = participant_api.state.participant_attachments
 

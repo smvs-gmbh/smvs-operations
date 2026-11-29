@@ -1,6 +1,7 @@
 """Private Alert Desk organisation capability endpoints."""
 
 import hmac
+import re
 import secrets
 from datetime import timedelta
 from typing import Annotated, Literal
@@ -79,7 +80,11 @@ def install(app, sessions, secret):
                 session, AlertDeskAccess.invite_hash, body.token, lock=True
             )
             now = pilot.now()
-            if not result or result[0].invite_expires_at <= now:
+            if (
+                not result
+                or result[0].invite_expires_at <= now
+                or participant_auth.has_passkey(session, result[0], secret)
+            ):
                 raise HTTPException(404, "Invitation unavailable.")
             grant, _, email = result
             if grant.code_expires_at and grant.code_expires_at > now:
@@ -114,23 +119,46 @@ def install(app, sessions, secret):
                     and grant.code_expires_at
                     and grant.code_expires_at > now
                     and grant.attempts_left > 0
+                    and not participant_auth.has_passkey(session, grant, secret)
                 ):
                     grant.attempts_left -= 1
                     if hmac.compare_digest(
                         grant.code_hash or "",
                         access.code_hash(secret, body.token, body.code),
                     ):
-                        token = secrets.token_urlsafe(32)
+                        # Mailbox proof only permits passkey enrolment, never case access.
+                        result_session = participant_auth.new_session(
+                            session, grant, secret, "setup"
+                        )
+                        token = result_session["token"]
                         grant.invite_hash = grant.challenge_hash = grant.code_hash = (
                             None
                         )
                         grant.code_expires_at = None
-                        grant.session_hash = pilot.digest(token)
-                        grant.session_expires_at = now + timedelta(hours=8)
+                        grant.session_hash = grant.session_expires_at = None
                         grant.accepted_at = now
         if not token:
             raise HTTPException(422, "Invalid or expired verification code.")
-        return {"token": token}
+        return result_session
+
+    @app.get("/access/alerts/from-scan")
+    def from_scan(token: Annotated[str, Depends(capability)], alert_id: str):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", alert_id):
+            raise HTTPException(422, "Invalid Alert ID.")
+        with sessions() as session:
+            grant, crm = active(session, token)
+            if grant.role != "end_user":
+                return {"state": "unavailable"}
+            # Never match by pack data, user-provided location or by an unscoped ID.
+            records = session.scalars(
+                access.cases(session, grant.role, crm, namespace(session))
+                .where(NMVSException.unique_alert_id == alert_id)
+                .limit(2)
+            ).all()
+            if len(records) != 1:
+                # Same answer for import delay, unknown ID and another organisation.
+                return {"state": "unavailable"}
+            return {"state": "available", "id": records[0].id}
 
     @app.get("/access/alerts")
     def list_alerts(
@@ -210,7 +238,9 @@ def install(app, sessions, secret):
                 "synthetic": smoke.is_organisation(crm),
                 "role": grant.role,
                 "has_passkey": participant_auth.has_passkey(session, grant, secret),
-                "account_context": participant_auth.keyed(secret, f"onboarding:{grant.id}:{grant.contact_version}"),
+                "account_context": participant_auth.keyed(
+                    secret, f"onboarding:{grant.id}:{grant.contact_version}"
+                ),
                 "hold_count": hold_count,
                 "rows": rows,
                 "next": rows[-1]["id"] if len(records) > access.PAGE_SIZE else None,
@@ -219,10 +249,21 @@ def install(app, sessions, secret):
     def mah_a24_context(session, record, grant, crm):
         if grant.role != "mah" or record.error_code != "A24":
             return False, False
-        requested = bool(session.scalar(select(NMVSException.id).where(
-            NMVSException.id == record.id, access.mah_request_condition(crm.id))))
-        own = bool(session.scalar(select(NMVSException.id).where(
-            NMVSException.id == record.id, access.mah_own_cause_condition(crm.id))))
+        requested = bool(
+            session.scalar(
+                select(NMVSException.id).where(
+                    NMVSException.id == record.id, access.mah_request_condition(crm.id)
+                )
+            )
+        )
+        own = bool(
+            session.scalar(
+                select(NMVSException.id).where(
+                    NMVSException.id == record.id,
+                    access.mah_own_cause_condition(crm.id),
+                )
+            )
+        )
         return requested, own
 
     @app.get("/access/alerts/{identifier}")
@@ -274,7 +315,10 @@ def install(app, sessions, secret):
                 "investigation": None
                 if progress["closed"]
                 else pilot.investigation_for(
-                    record, view["organisation"], view["location"], grant.role,
+                    record,
+                    view["organisation"],
+                    view["location"],
+                    grant.role,
                     requesting_location_verified=grant.role == "end_user",
                     mah_a24_enabled=a24_requested or a24_own_cause,
                 ),
@@ -309,16 +353,24 @@ def install(app, sessions, secret):
                 raise HTTPException(409, "Reload the case before submitting.")
             a24_requested, a24_own_cause = mah_a24_context(session, record, grant, crm)
             if not pilot.investigation_for(
-                record, org, location, grant.role,
+                record,
+                org,
+                location,
+                grant.role,
                 requesting_location_verified=grant.role == "end_user",
                 mah_a24_enabled=a24_requested or a24_own_cause or body.own_cause,
-            ) or not body.matches_audience(grant.role, record.error_code, mah_a24_enabled=a24_requested or a24_own_cause):
+            ) or not body.matches_audience(
+                grant.role,
+                record.error_code,
+                mah_a24_enabled=a24_requested or a24_own_cause,
+            ):
                 raise HTTPException(422, "Check your answers and try again.")
             stored = existing_case_grant(session, grant, record)
             key = str(body.submission_key)
             data = body.model_dump(
                 mode="json",
-                exclude={"submission_key", "publication", "basis", "batch_revision"} | ({"own_cause"} if not body.own_cause else set()),
+                exclude={"submission_key", "publication", "basis", "batch_revision"}
+                | ({"own_cause"} if not body.own_cause else set()),
             )
             if body.batch_revision:
                 data["batch_revision"] = body.batch_revision
@@ -415,7 +467,11 @@ def install(app, sessions, secret):
 
     from app.domain.investigations import attachments, comment_templates
 
-    app.state.participant_attachments = attachments.install(app, sessions, capability, active, current_case, existing_case_grant)
+    app.state.participant_attachments = attachments.install(
+        app, sessions, capability, active, current_case, existing_case_grant
+    )
 
-    template_api = comment_templates.install(app, sessions, capability, active, current_case)
+    template_api = comment_templates.install(
+        app, sessions, capability, active, current_case
+    )
     return read_case, submit_case, template_api

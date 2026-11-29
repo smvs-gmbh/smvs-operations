@@ -120,21 +120,34 @@ MAH_CONDITIONAL_CODES = ("A7", "A24", "A68")
 
 
 def mah_request_condition(organisation_id):
-    return select(AlertDeskResponseRequest.id).where(
-        AlertDeskResponseRequest.exception_id == NMVSException.id,
-        AlertDeskResponseRequest.source_version == NMVSException.payload_hash,
-        AlertDeskResponseRequest.role == "mah",
-        AlertDeskResponseRequest.crm_organisation_id == organisation_id,
-    ).correlate(NMVSException).exists()
+    return (
+        select(AlertDeskResponseRequest.id)
+        .where(
+            AlertDeskResponseRequest.exception_id == NMVSException.id,
+            AlertDeskResponseRequest.source_version == NMVSException.payload_hash,
+            AlertDeskResponseRequest.role == "mah",
+            AlertDeskResponseRequest.crm_organisation_id == organisation_id,
+        )
+        .correlate(NMVSException)
+        .exists()
+    )
 
 
 def mah_own_cause_condition(organisation_id):
     from app.domain.investigations.case_updates import finding_events
 
-    return finding_events("mah", organisation_id).where(or_(
-        AlertDeskEvent.data["own_cause"].as_boolean().is_(True),
-        AlertDeskEvent.data["finding"].as_string().in_(("on_my_side", "procedural", "technical", "other")),
-    )).exists()
+    return (
+        finding_events("mah", organisation_id)
+        .where(
+            or_(
+                AlertDeskEvent.data["own_cause"].as_boolean().is_(True),
+                AlertDeskEvent.data["finding"]
+                .as_string()
+                .in_(("on_my_side", "procedural", "technical", "other")),
+            )
+        )
+        .exists()
+    )
 
 
 def cases(session, role, crm, namespace, *, include_unrequested=False):
@@ -145,7 +158,9 @@ def cases(session, role, crm, namespace, *, include_unrequested=False):
     if namespace == smoke.NAMESPACE:
         if not synthetic:
             return statement.where(False)
-        statement = statement.where(NMVSException.evidence[smoke.MARKER].as_boolean().is_(True))
+        statement = statement.where(
+            NMVSException.evidence[smoke.MARKER].as_boolean().is_(True)
+        )
     if role == "end_user":
         org = (
             session.get(LocalOrganisation, crm.organisation_id)
@@ -165,7 +180,9 @@ def cases(session, role, crm, namespace, *, include_unrequested=False):
                 LocalLocation.source_location_id != "",
             )
             .group_by(LocalLocation.source_location_id)
-            .having(func.count() == 1, func.max(LocalLocation.organisation_id) == org.id)
+            .having(
+                func.count() == 1, func.max(LocalLocation.organisation_id) == org.id
+            )
         )
         return statement.where(
             NMVSException.source_market.in_(("CH", "LI")),
@@ -185,12 +202,16 @@ def cases(session, role, crm, namespace, *, include_unrequested=False):
             ProductSourceRecord.evidence["smoke_mah_id"].as_integer() == crm.id,
         )
         if not include_unrequested:
-            statement = statement.where(or_(
-                NMVSException.error_code.in_(MAH_ROUTINE_CODES),
-                NMVSException.error_code.in_(MAH_CONDITIONAL_CODES) & or_(
-                    mah_request_condition(crm.id), mah_own_cause_condition(crm.id),
-                ),
-            ))
+            statement = statement.where(
+                or_(
+                    NMVSException.error_code.in_(MAH_ROUTINE_CODES),
+                    NMVSException.error_code.in_(MAH_CONDITIONAL_CODES)
+                    & or_(
+                        mah_request_condition(crm.id),
+                        mah_own_cause_condition(crm.id),
+                    ),
+                )
+            )
         return statement.where(
             NMVSException.product_code_scheme == "SMOKE",
             NMVSException.product_code.in_(products),
@@ -223,12 +244,16 @@ def cases(session, role, crm, namespace, *, include_unrequested=False):
         )
     )
     if not include_unrequested:
-        statement = statement.where(or_(
-            NMVSException.error_code.in_(MAH_ROUTINE_CODES),
-            NMVSException.error_code.in_(MAH_CONDITIONAL_CODES) & or_(
-                mah_request_condition(crm.id), mah_own_cause_condition(crm.id),
-            ),
-        ))
+        statement = statement.where(
+            or_(
+                NMVSException.error_code.in_(MAH_ROUTINE_CODES),
+                NMVSException.error_code.in_(MAH_CONDITIONAL_CODES)
+                & or_(
+                    mah_request_condition(crm.id),
+                    mah_own_cause_condition(crm.id),
+                ),
+            )
+        )
     return statement.where(
         NMVSException.gtin14.in_(packages),
         or_(NMVSException.source_market.is_(None), NMVSException.source_market != "LI"),
@@ -293,7 +318,10 @@ def batch_targets(session, role, crm, record, *, lock=False):
         )
     else:
         cohort = export_cohort(
-            session, record, end_user_id=crm.id if role == "end_user" else None, lock=lock
+            session,
+            record,
+            end_user_id=crm.id if role == "end_user" else None,
+            lock=lock,
         )
         if not cohort:
             return []
@@ -346,3 +374,62 @@ def batch_revision(records):
     return pilot.digest(
         "|".join(f"{record.id}:{record.payload_hash}" for record in records)
     )
+
+
+def restart_onboarding(session, grant, secret, actor_id, reason, *, reset=False):
+    """Operations-controlled rotation. Resend cannot remove an enrolled passkey."""
+    from app.domain.investigations import participant_auth as auth
+    from app.domain.models import (
+        AlertDeskParticipantPasskey,
+        AlertDeskParticipantSession,
+    )
+
+    linked = membership(session, grant)
+    if not linked or grant.revoked_at:
+        raise ValueError(
+            "The CRM assignment or access changed. Review it before onboarding."
+        )
+    if not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 1000:
+        raise ValueError(
+            "Record an identity-check/recovery reason of 10–1,000 characters."
+        )
+    keys = session.scalars(
+        select(AlertDeskParticipantPasskey)
+        .where(
+            AlertDeskParticipantPasskey.access_id == grant.id,
+            AlertDeskParticipantPasskey.revoked_at.is_(None),
+        )
+        .with_for_update()
+    ).all()
+    if keys and not reset:
+        raise ValueError(
+            "Passkeys already exist. Use Reset access after verifying the person's identity."
+        )
+    now = pilot.now()
+    for row in session.scalars(
+        select(AlertDeskParticipantSession)
+        .where(AlertDeskParticipantSession.access_id == grant.id)
+        .with_for_update()
+    ):
+        row.revoked_at = now
+    for key in keys:
+        key.revoked_at = now
+    token = secrets.token_urlsafe(32)
+    # Rotate binding even when a timestamp has coarse precision on the host.
+    grant.invited_at = max(now, grant.invited_at + timedelta(seconds=1))
+    grant.invited_by = actor_id
+    grant.invite_hash = pilot.digest(token)
+    grant.invite_expires_at = now + timedelta(hours=24)
+    grant.accepted_at = grant.sent_at = None
+    grant.session_hash = grant.session_expires_at = None
+    grant.challenge_hash = grant.code_hash = grant.code_expires_at = None
+    grant.attempts_left = 0
+    auth.audit(
+        session,
+        "Access reset" if reset else "Onboarding reissued",
+        grant,
+        actor_id=actor_id,
+        reason=reason.strip(),
+        revoked_passkeys=len(keys),
+    )
+    return token, linked[1]

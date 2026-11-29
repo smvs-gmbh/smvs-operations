@@ -95,6 +95,11 @@ def main():
                         from app.domain.uploads.service import tick as upload_tick
 
                         upload_tick(SessionFactory)
+                        from app.core.config import get_settings
+                        from app.domain.investigations.hub_sync import tick as hub_tick
+
+                        if not args.serve_manual:
+                            hub_tick(SessionFactory, get_settings())
                     except Exception:  # noqa: BLE001 - retry infrastructure on next poll, without leaking driver text
                         print(
                             "Scheduler tick failed; inspect database readiness.",

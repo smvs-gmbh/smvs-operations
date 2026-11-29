@@ -5,16 +5,16 @@
 <script defer src="/alerts/login.js"></script></head><body>
 {% include 'test_banner.html' %}<header class="topbar alert-desk-topbar">{% include 'brand.html' %}</header>
 <main class="portal-workspace alert-desk-workspace participant-account">
-{% set workspace_navigation = true %}{% set account_active = true %}{% include 'participant_navigation.html' %}
-<div class="heading"><div><h1>My account</h1><p>{{ profile.email }} · {{ profile.organisation }} · {{ 'MAH' if profile.role == 'mah' else 'End User' }}</p></div></div>
+{% if not profile.setup %}{% set workspace_navigation = true %}{% set account_active = true %}{% include 'participant_navigation.html' %}{% endif %}
+<div class="heading"><div><h1>{{ 'Set up Alert Desk' if profile.setup else 'My account' }}</h1><p>{{ profile.email }} · {{ profile.organisation }} · {{ 'MAH' if profile.role == 'mah' else 'End User' }}</p></div></div>
 <section class="panel account-methods">
 <div class="panel-heading"><h2>Sign-in methods</h2></div>
 <div class="account-method"><h3 id="passkey-summary">{{ 'Passkey configured' if profile['keys'] else 'No passkey configured' }}</h3>
 <p>Use your device or security key to sign in.</p><ul id="passkey-list"></ul>
 <button class="portal-button" id="register-passkey" type="button">{{ 'Add another passkey' if profile['keys'] else 'Add passkey' }}</button>
-{% if setup %}<a class="account-secondary" href="/alerts">Later →</a>{% endif %}
+{% if profile.setup %}<p class="notice">Complete your setup by adding a passkey. This invitation does not provide access to cases until setup is complete. Setup expires after 15 minutes.</p>{% endif %}
 </div>
-<div class="account-method"><h3>Email sign-in link available</h3><p>Sent to {{ profile.email }}</p></div>
+<div class="account-method"><h3>Access recovery</h3><p>If you lose your passkeys, contact SMVS. SMVS can verify your identity and restart onboarding.</p></div>
 </section>
 <aside class="notice" id="reauth-required" hidden><strong>For this change, please sign in again.</strong><p><a href="/alerts/login?next=account" id="reauth-link">Sign in to continue →</a></p></aside>
 <p id="participant-login-status" role="status" aria-live="polite"></p>

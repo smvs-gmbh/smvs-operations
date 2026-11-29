@@ -3,10 +3,15 @@
 {% block content %}
 <section class="panel review-body">
   <h2>Response deadline</h2>
-  {% if request.query_params.get('saved') == 'yes' %}<p class="notice" role="status">Response deadline saved.</p>{% endif %}
+  {% if request.query_params.get('saved') == 'yes' %}<p class="notice" role="status">Settings saved.</p>{% endif %}
   <p>Applies to new investigation requests to End Users and MAHs. Working days are Monday to Friday in Europe/Zurich.</p>
   <form method="post" action="/admin/alert-desk" class="review-form">
     <label>Working days<input type="number" name="response_days" min="1" max="30" required value="{{ response_days }}"></label>
+    <h2>AMS Hub closure reconciliation</h2>
+    <p>Connection: {{ hub_environment|upper if hub_environment else 'Not configured' }}. Settings changes are recorded in the audit history.</p>
+    <label><input type="checkbox" name="hub_close_enabled" value="yes" {% if hub_settings and hub_settings.hub_close_enabled %}checked{% endif %}> Automatically close local cases when AMS Hub confirms the overall alert is Closed</label>
+    <p>No findings or pack states are sent to AMS Hub or NMVS. A reopened Hub alert creates a local review task. The scheduler must be running; refresh timing also depends on the number of alerts.</p>
+    <label>Minimum interval per alert (seconds)<input type="number" name="hub_poll_seconds" min="60" max="86400" required value="{{ hub_settings.hub_poll_seconds if hub_settings else 300 }}"></label>
     <div><button class="portal-button" type="submit">Save changes</button></div>
   </form>
 </section>

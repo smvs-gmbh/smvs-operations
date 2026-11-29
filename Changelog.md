@@ -4,6 +4,20 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## Unreleased — passkey onboarding, scan entry and Hub closure
+
+- CHG-040: Email invitations grant setup-only access. Returning participants use
+  passkeys; Operations can reissue setup or explicitly reset access with a reason.
+  Schema 0059 invalidates old sessions and preserves existing passkeys.
+- CHG-041: VerifyIt history opens the exact Alert Desk case after independent
+  sign-in and location checks. Missing/delayed cases have a neutral retry view.
+  VerifyIt authentication integration remains a separate package.
+- CHG-042 / CHG-002: Opt-in, audited background Hub closure reconciliation,
+  retained observations and a review task on external reopening. Schema 0060.
+  No Hub/NMVS writes, no pack release and no automatic batch-peer closure.
+- Implemented in development; hosted installation and activation are separate
+  recorded steps. Detailed boundaries and verification: change register.
+
 ## 2026-11-26 — Alert Desk on shared synthetic TEST
 
 - CHG-021: Runtime `42f85d6`, schema 0055, on a separate Operations store/processes

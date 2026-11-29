@@ -1325,3 +1325,84 @@ limits and quota UI checks pass. Public source bytes/CSP match; no real mail or
 hosted participant sessions created. The expanded hosted fixture harness uses
 explicit dummy DB settings, never production/test database credentials.
 See [execution](../deployment/DROPZONE-AND-MAIL-LIMIT-2026-11-29.md).
+
+
+## CHG-040 — Passkey-only participant access and Operations recovery (2026-11-29)
+
+Owner authorises the medium-effort packages after the NMVS Alerts URS comparison.
+The VerifyIt identity/rights integration is expressly a separate later package.
+The Swiss workflow has no NCA account or NCA inspection. MAH findings cannot close
+a local case. External collaboration remains documentable without giving a foreign
+NMVO or Swissmedic system access. No general third-party API is introduced.
+
+- Invitation plus mailbox code now creates a 15-minute setup-only session. It may
+  display My account and enrol a user-verified resident passkey, but cannot read
+  cases, findings, templates or attachments. Successful registration revokes the
+  setup session and rotates to an eight-hour participant session. Passkey changes
+  still require recent proof (ten minutes for ordinary sessions).
+- Returning sign-in requires WebAuthn user verification. Retired magic-link and
+  scope-selection endpoints cannot mint sessions; the public form no longer offers
+  email sign-in. Expired/old links direct the person to passkeys or SMVS recovery.
+- Operations NMVO/admin staff can resend setup only while no passkey exists, or
+  explicitly reset access after recording an identity-check/recovery reason.
+  Reset revokes scoped sessions/keys and rotates the invitation binding; stale
+  forms are refused. Revocation commits before mail delivery. Failed delivery is
+  reported and can be retried. The existing SendGrid dynamic template is reused.
+- Schema 0059 clears old session proofs, single-case capability hashes and outstanding login challenges, preserves
+  registered credentials, and retains an activation audit event for populated
+  stores. People with existing passkeys can sign in again. People without one need
+  an Operations-issued setup invitation. A populated-store policy downgrade is
+  refused; rollback must not reactivate old mailbox sessions.
+- Last-passkey removal is refused until a replacement is enrolled. Legacy fixture
+  sessions were converted to explicit isolated SQLite test sessions; no runtime
+  fallback accepts the old invitation-session field.
+- Evidence: cryptographic registration/assertion tests, replay/wrong origin/UV/
+  scope/revocation checks, setup boundaries, expiry, recovery, migration retention,
+  and an actual Chrome virtual-authenticator journey. Browser mail is intercepted
+  locally; no live invitation or NMVS operation is sent by these tests.
+
+## CHG-041 — Open Alert Desk from VerifyIt scan history (2026-11-29)
+
+- The iOS transaction detail offers Open in Alert Desk for a usable Alert ID in
+  TEST/PROD. Environment-specific fixed origins keep TEST separate. Local mobile
+  development has no link until a suitable development gateway is configured.
+- Browser navigation carries only Alert ID. It does not carry patient data, device
+  tokens or NMVS credentials and does not authenticate the person. The Alert Desk
+  still requires its own passkey and current CRM End User/location permissions.
+- An authenticated private resolver uses exact Alert ID within the current source
+  namespace and permitted requesting locations. Unknown, ambiguous, foreign and
+  delayed imports give the same neutral retry page. Visiting does not create a case.
+- A bounded, fixed-route return cookie retains the destination through sign-in and
+  initial setup; there is no arbitrary return URL. Existing VerifyIt API contracts
+  are unchanged. Secure VerifyIt-based sign-in remains unimplemented by design.
+
+## CHG-042 / CHG-002 — Audited automatic Hub closure reconciliation (2026-11-29)
+
+- Administrator-controlled opt-in, default off, with persisted/audited configuration.
+  The normal import worker processes at most five candidates per tick under a
+  persistent lease; the manual-only worker does not poll Hub. HTTP happens outside
+  local business transactions. Minimum per-alert interval is configurable (60 to
+  86,400 seconds, default 300); backlog means this is not an end-to-end latency SLA.
+- Each local exception currently represents one exact source Alert ID. Closing one
+  alert never closes its similar/batch peers. Only an available overall Hub Closed
+  status authorises local closure. Party findings/party Closed, missing IDs,
+  unavailable/unknown states and errors cannot close cases. Source or local-review
+  changes during HTTP retrieval invalidate the pending automatic action.
+- Schema 0060 retains timestamped Hub observations including source version,
+  environment, supplied history/actor/reason and local action. Closure is a local
+  review event attributed to AMS Hub reconciliation; existing local manual closure
+  is not overwritten. No Hub or NMVS writes and no pack release are performed.
+- Locally auto-closed cases remain eligible. A subsequently confirmed non-Closed
+  overall Hub status creates a local To do review task, retaining prior closure in
+  the history. A missing/unavailable status never triggers reopening. This is the
+  conservative review response, not full CHG-004 change-feed synchronisation.
+- TEST/development do not poll the production Hub connection. Hub settings must be
+  supplied for the intended environment before activation. Full external Hub
+  findings/comment/attachment synchronisation remains outside this package.
+- Qualification: disabled/default/environment separation, party-vs-overall state,
+  missing/timeout/unknown state, repeat closure, independent cases, retained foreign
+  attribution, no pack updates, source/policy changes and reopening review task.
+
+These are pilot changes, not approval of the system-validation baseline. Audit
+manipulation resistance, five-year retention and recovery qualification remain
+tracked under CHG-003. No new granular participant roles or NCA workflow added.

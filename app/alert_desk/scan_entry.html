@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scan alert · SMVS Alert Desk</title><link rel="stylesheet" href="/alerts/portal.css"><link rel="stylesheet" href="/alerts/case.css"></head><body>
+{% include 'test_banner.html' %}<header class="topbar alert-desk-topbar">{% include 'brand.html' %}</header>
+<main class="portal-workspace alert-desk-workspace"><h1>Alert not available yet</h1>
+<p>This alert may still be awaiting import, or may not be available to your signed-in organisation and role. No case has been created by opening this link.</p>
+<p>Alert ID: {{ alert_id }}</p><p><a href="?alert_id={{ alert_id|urlencode }}">Check again →</a></p><p><a href="/alerts">Open my cases →</a></p><p><a href="/alerts/account">Review my account →</a></p></main></body></html>

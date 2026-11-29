@@ -5,6 +5,9 @@
     <span class="source-tag">{{ hub_environment }}</span>
   </div>
   <div class="review-body">
+  {% if hub_observation|default(none) %}
+    <p class="notice">Last background check: {{ hub_observation.checked_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC · {{ hub_observation.data.get('alert_status') or hub_observation.state }}{% if hub_observation.data.get('local_action') %} · {{ hub_observation.data.local_action|replace('_', ' ') }}{% endif %}</p>
+  {% endif %}
   {% if not hub_investigation %}
     <a class="audit-link" href="{{ request.url.include_query_params(ams=1) }}#ams-hub">Load AMS Hub investigation →</a>
   {% elif hub_investigation.state == 'missing' %}

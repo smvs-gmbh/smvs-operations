@@ -4,6 +4,7 @@ import base64
 import json
 import logging
 import os
+import re
 import ssl
 import time
 from collections import OrderedDict, deque
@@ -28,13 +29,10 @@ from app.alert_desk.attachment_schema import MAX_JSON, Upload
 from app.alert_desk.schema import (
     CAPA,
     COMPARISON,
-    COOKIE,
     FINDINGS,
-    GRANT_HOURS,
     OWN_SIDE,
     PRIVATE_ORIGIN,
     PUBLIC_ORIGIN,
-    SESSION_PATH,
     Capability,
     Findings,
     LoginCommand,
@@ -56,6 +54,7 @@ CHALLENGE_COOKIE = "alert_desk_mailbox_check"
 LOGIN_COOKIE = "alert_desk_login_challenge"
 CONTEXT_COOKIE = "alert_desk_login_context"
 RETURN_COOKIE = "alert_desk_login_return"
+SCAN_COOKIE = "alert_desk_scan_return"
 DESIGN_STYLES = {"focused.css", "compact.css", "columns.css"}
 templates = Jinja2Templates(directory=str(ASSETS))
 
@@ -292,17 +291,6 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
                         ),
                     },
                 )
-        case = None
-        message = ""
-        session = request.cookies.get(COOKIE)
-        if session:
-            try:
-                case = await forward("GET", "/case", session=session)
-            except HTTPException as error:
-                if error.status_code != 404:
-                    message = error.detail
-        if case or message:
-            return render_case(request, case, message=message)
         return templates.TemplateResponse(request=request, name="login.html", context={"account": False})
 
     @app.get("/alerts/login")
@@ -315,6 +303,30 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
     @app.get("/alerts/login.js")
     def login_script():
         return FileResponse(ASSETS / "login.js", media_type="text/javascript")
+
+    @app.get("/alerts/from-scan")
+    async def scan_entry(request: Request, alert_id: str | None = None):
+        reference = alert_id or request.cookies.get(SCAN_COOKIE, "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", reference):
+            raise HTTPException(422, "Invalid Alert ID.")
+        token = request.cookies.get(ACCESS_COOKIE)
+        try:
+            result = await forward("GET", "/access/alerts/from-scan", session=token,
+                                   params={"alert_id": reference}) if token else None
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            result = None
+        if result is None:
+            response = RedirectResponse("/alerts/login", status_code=303)
+            response.set_cookie(SCAN_COOKIE, reference, max_age=1800, path="/alerts",
+                secure=public_origin.startswith("https://"), httponly=True, samesite="lax")
+            return response
+        if result.get("state") == "available" and type(result.get("id")) is int:
+            response = RedirectResponse(f"/alerts/{result['id']}", status_code=303)
+            response.delete_cookie(SCAN_COOKIE, path="/alerts")
+            return response
+        return templates.TemplateResponse(request=request, name="scan_entry.html", context={"alert_id": reference})
 
     @app.get("/alerts/account")
     async def account_page(request: Request):
@@ -347,7 +359,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
             response = JSONResponse(result["options"])
             response.set_cookie(LOGIN_COOKIE, result["challenge_token"], max_age=180, path="/alerts/auth", secure=public_origin.startswith("https://"), httponly=True, samesite="strict")
         elif "token" in result:
-            response = JSONResponse({"next": "/alerts/account" if request.cookies.get(RETURN_COOKIE) == "account" else "/alerts"})
+            response = JSONResponse({"next": "/alerts/account?setup=1" if result.get("setup") else "/alerts/from-scan" if request.cookies.get(SCAN_COOKIE) else "/alerts/account" if request.cookies.get(RETURN_COOKIE) == "account" else "/alerts"})
             response.set_cookie(ACCESS_COOKIE, result["token"], max_age=result["expires"], path="/alerts", secure=public_origin.startswith("https://"), httponly=True, samesite="lax")
         elif "context" in result:
             response = JSONResponse({"scopes": result["scopes"]})
@@ -362,6 +374,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
             response.delete_cookie(RETURN_COOKIE, path="/alerts/auth")
         if step in {"logout", "revoke"}:
             response.delete_cookie(ACCESS_COOKIE, path="/alerts")
+            response.delete_cookie(SCAN_COOKIE, path="/alerts")
         return response
 
     @app.get("/alerts/case.js")
@@ -396,43 +409,12 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
 
     @app.post("/alerts/exchange")
     async def exchange(request: Request):
-        payload = await command(request, Capability)
-        result = await forward("POST", "/exchange", payload=payload.model_dump())
-        try:
-            session = Capability.model_validate(result).token
-        except ValueError:
-            raise HTTPException(
-                503, "Alert Desk is temporarily unavailable. Try again."
-            ) from None
-        response = JSONResponse({"accepted": True})
-        response.set_cookie(
-            COOKIE,
-            session,
-            httponly=True,
-            samesite="strict",
-            max_age=GRANT_HOURS * 3600,
-            path=SESSION_PATH,
-            secure=public_origin.startswith("https://"),
-        )
-        return response
+        await command(request, Capability)
+        raise HTTPException(403, "Single-case email access is no longer supported. Sign in with your passkey.")
 
     @app.post("/alerts/findings")
     async def submit(request: Request):
-        payload = await command(request, Findings)
-        session = request.cookies.get(COOKIE)
-        if not session:
-            raise HTTPException(404, "This case or invitation is unavailable.")
-        result = await forward(
-            "POST",
-            "/findings",
-            session=session,
-            payload=payload.model_dump(mode="json"),
-        )
-        if result != {"received": True}:
-            raise HTTPException(
-                503, "Alert Desk is temporarily unavailable. Try again."
-            )
-        return result
+        raise HTTPException(403, "Sign in with your passkey and open the case from My cases.")
 
     @app.get("/alerts/access.js")
     def access_script():
@@ -479,7 +461,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
         except (ValueError, TypeError):
             raise HTTPException(422, "Enter the verification code.") from None
         result = await forward("POST", "/access/verify", payload=payload.model_dump())
-        token = Capability.model_validate(result).token
+        token = Capability(token=result.get("token")).token
         response = JSONResponse({"accepted": True})
         response.delete_cookie(CHALLENGE_COOKIE, path="/alerts/access")
         response.set_cookie(
@@ -487,7 +469,7 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
             token,
             httponly=True,
             samesite="lax",
-            max_age=8 * 3600,
+            max_age=result["expires"],
             path="/alerts",
             secure=public_origin.startswith("https://"),
         )

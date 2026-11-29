@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.alert_desk.schema import PUBLIC_ORIGIN
-from app.alert_desk.test_workspace import create_workspace, fixture_database
+from app.alert_desk.test_workspace import bind_fixture_sessions, create_workspace, fixture_database
 from app.alert_desk.web import ACCESS_COOKIE
 from app.alert_desk.web import create_app as public_app
 from app.domain.investigations import pilot
@@ -32,6 +32,7 @@ def templates(tmp_path):
     with factory.begin() as session:
         for grant in session.scalars(select(AlertDeskAccess)):
             grant.session_hash = pilot.digest(TOKENS[grant.role])
+    bind_fixture_sessions(factory, SECRET)
     app = create_app(factory, SECRET)
     client = TestClient(
         app, base_url="http://127.0.0.1:8015", client=("127.0.0.1", 1234)
@@ -134,6 +135,7 @@ def test_private_scope_crud_cross_case_and_transactional_history(templates):
             select(AlertDeskAccess).where(AlertDeskAccess.role == "end_user")
         )
         grant.session_hash = pilot.digest("n" * 43)
+    bind_fixture_sessions(factory, SECRET)
     new_headers = {**headers(), "X-Case-Session": "n" * 43}
     assert client.get(endpoint(), headers=headers()).status_code == 404
     assert (
@@ -217,6 +219,7 @@ def test_same_organisation_other_contact_and_revocation_are_denied(templates):
                 attempts_left=0,
             )
         )
+    bind_fixture_sessions(factory, SECRET)
     second = {**headers(), "X-Case-Session": "s" * 43}
     assert client.get(endpoint(), headers=second).json() == {"templates": []}
     assert client.get(endpoint() + f"/{identifier}", headers=second).status_code == 404
@@ -379,7 +382,8 @@ def test_template_actions_respect_current_access_not_just_an_old_cookie(
             select(AlertDeskAccess).where(AlertDeskAccess.role == "end_user")
         )
         if revocation == "expired":
-            grant.session_expires_at = pilot.now() - timedelta(seconds=1)
+            from app.domain.models import AlertDeskParticipantSession
+            session.get(AlertDeskParticipantSession, grant.session_hash).expires_at = pilot.now() - timedelta(seconds=1)
         elif revocation == "contact_changed":
             session.get(CRMContact, grant.contact_id).label = "Changed contact"
         else:

@@ -21,7 +21,6 @@ from app.domain.investigations.pilot_api import create_app
 from app.domain.models import (
     AlertDeskAccess,
     AlertDeskAuthEvent,
-    AlertDeskLoginToken,
     AlertDeskParticipantPasskey,
     AlertDeskParticipantSession,
     CRMContact,
@@ -58,16 +57,16 @@ def post(client, step, **body):
     return client.post("/alerts/auth/" + step, json=body, headers=HEADERS)
 
 
-def magic(client, messages, email="mah@example.test"):
-    assert post(client, "magic", email=email).json() == {"message": auth.NEUTRAL}
-    return messages[-1][1]
-
-
-def sign_in(client, messages, email="mah@example.test"):
-    token = magic(client, messages, email)
-    result = post(client, "consume", token=token)
-    assert result.status_code == 200 and result.json()["next"] == "/alerts"
-    return result
+def setup_session(client, factory, role="mah"):
+    with factory.begin() as session:
+        grant = session.scalar(
+            select(AlertDeskAccess).where(AlertDeskAccess.role == role)
+        )
+        result = auth.new_session(session, grant, SECRET, "setup")
+    client.cookies.set(
+        ACCESS_COOKIE, result["token"], path="/alerts", domain="localhost.local"
+    )
+    return result["token"]
 
 
 def registration(options, *, origin=ORIGIN):
@@ -107,10 +106,16 @@ def registration(options, *, origin=ORIGIN):
     }
 
 
-def register(client):
-    options = post(client, "register-options").json()
-    private, credential = registration(options)
-    result = post(client, "register-finish", credential=credential)
+def register(client, origin=ORIGIN):
+    options = client.post(
+        "/alerts/auth/register-options", json={}, headers={"Origin": origin}
+    ).json()
+    private, credential = registration(options, origin=origin)
+    result = client.post(
+        "/alerts/auth/register-finish",
+        json={"credential": credential},
+        headers={"Origin": origin},
+    )
     assert result.status_code == 200, result.text
     return private, credential, options["user"]["id"]
 
@@ -141,108 +146,61 @@ def assertion(
     }
 
 
-def test_magic_neutral_rate_limit_single_use_and_cookie(login):
+def test_email_links_cannot_bypass_passkeys_or_send_mail(login):
     client, factory, messages = login
+    assert "Email me a sign-in link" not in client.get("/alerts/login").text
+    answers = [
+        post(client, "magic", email=email).json()
+        for email in ("mah@example.test", "unknown@example.test")
+    ]
+    assert answers[0] == answers[1] and messages == []
+    with factory.begin() as session:
+        scopes = auth.scopes_for_email(session, "mah@example.test", SECRET)
+        old = auth.issue_token(session, "magic", {"scopes": scopes}, 15)
+    assert post(client, "consume", token=old).status_code == 403
+    assert client.get("/alerts/auth/account").status_code == 404
+
+
+def test_setup_has_no_case_or_attachment_access_and_registering_rotates_it(login):
+    client, factory, _ = login
+    raw = setup_session(client, factory)
     assert "Sign in to Alert Desk" in client.get("/alerts").text
-    assert post(client, "magic", email="unknown@example.test").json() == {
-        "message": auth.NEUTRAL
-    }
-    assert not messages
-    token = magic(client, messages, "MAH@example.test")
-    assert (
-        client.get("/alerts/login#" + token).status_code == 200
-    )  # Viewing/scanning never consumes.
-    response = post(client, "consume", token=token)
-    assert response.status_code == 200 and token not in response.text
-    cookie = response.headers["set-cookie"]
-    assert "HttpOnly" in cookie and "SameSite=lax" in cookie
-    assert (
-        "MAH" in client.get("/alerts").text
-        and client.get("/alerts/6").status_code == 404
-    )
-    assert post(client, "consume", token=token).status_code == 403
-    with factory() as s:
-        assert s.get(AlertDeskLoginToken, pilot.digest(token)) is None
-        rows = s.scalars(select(AlertDeskParticipantSession)).all()
-        assert len(rows) == 1 and rows[0].id == pilot.digest(
-            client.cookies.get(ACCESS_COOKIE)
+    assert client.get("/alerts/1").status_code == 404
+    assert client.get("/alerts/1/attachments").status_code == 404
+    profile = client.get("/alerts/auth/account").json()
+    assert profile["setup"] and profile["keys"] == []
+    page = client.get("/alerts/account").text
+    assert "Complete your setup" in page and "Later →" not in page
+    register(client)
+    assert client.cookies.get(ACCESS_COOKIE) != raw
+    assert "MAH" in client.get("/alerts").text
+    with factory() as session:
+        assert session.get(AlertDeskParticipantSession, pilot.digest(raw)).revoked_at
+        assert (
+            session.get(
+                AlertDeskParticipantSession,
+                pilot.digest(client.cookies.get(ACCESS_COOKIE)),
+            ).purpose
+            == "passkey"
         )
-        assert token not in str(rows[0].__dict__)
-    for _ in range(2):
-        assert post(client, "magic", email="mah@example.test").json() == {"message": auth.NEUTRAL}
-    for _ in range(3):
-        limited = post(client, "magic", email="mah@example.test")
-        assert limited.status_code == 429 and "try again in" in limited.json()["detail"]
-        assert 1 <= int(limited.headers["Retry-After"]) <= 900
-    assert len(messages) == 3
-    # Unknown mailboxes have exactly the same budget/error, not membership disclosure.
-    for _ in range(2):
-        assert post(client, "magic", email="unknown@example.test").status_code == 200
-    limited = post(client, "magic", email="unknown@example.test")
-    assert limited.status_code == 429 and limited.json()["detail"] == post(client, "magic", email="mah@example.test").json()["detail"]
-    from app.domain.models import AlertDeskLoginThrottle
-    with factory.begin() as s:
-        s.get(AlertDeskLoginThrottle, auth.keyed(SECRET, "magic:mah@example.test")).expires_at = pilot.now() - timedelta(seconds=1)
-    assert post(client, "magic", email="mah@example.test").status_code == 200
-    assert len(messages) == 4
+    client.cookies.set(ACCESS_COOKIE, raw, path="/alerts", domain="localhost.local")
+    assert client.get("/alerts/auth/account").status_code == 404
 
 
-def test_magic_expiry_membership_and_unconfirmed_delivery_are_neutral(
-    login, monkeypatch
-):
-    client, factory, messages = login
-    token = magic(client, messages)
-    with factory.begin() as s:
-        s.get(AlertDeskLoginToken, pilot.digest(token)).expires_at = (
-            pilot.now() - timedelta(seconds=1)
-        )
-    assert post(client, "consume", token=token).status_code == 403
-    token = magic(client, messages)
-    with factory.begin() as s:
-        grant = s.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == "mah"))
-        grant.revoked_at = pilot.now()
-    assert post(client, "consume", token=token).status_code == 403
-    assert post(client, "magic", email="mah@example.test").json() == {
-        "message": auth.NEUTRAL
-    }
-    assert len(messages) == 2
-    monkeypatch.setattr(
-        pilot_mail,
-        "send_signin",
-        lambda *args: (_ for _ in ()).throw(ValueError("provider unavailable")),
-    )
-    assert post(client, "magic", email="end_user@example.test").json() == {
-        "message": auth.NEUTRAL
-    }
-    with factory() as s:
-        assert s.scalar(
-            select(AlertDeskAuthEvent).where(
-                AlertDeskAuthEvent.kind == "Sign-in mail unconfirmed"
-            )
-        )
-
-
-def test_real_passkey_registration_authentication_replay_and_logout(login):
-    client, factory, messages = login
-    sign_in(client, messages)
+def test_real_passkey_authentication_replay_and_logout(login):
+    client, factory, _ = login
+    setup_session(client, factory)
     private, credential, handle = register(client)
-    assert len(client.get("/alerts/auth/account").json()["keys"]) == 1
     assert post(client, "logout").status_code == 200
-    assert "Sign in to Alert Desk" in client.get("/alerts").text
     options = post(client, "options", email="mah@example.test").json()
     answer = assertion(private, credential, options, handle)
     response = post(client, "finish", credential=answer)
     assert response.status_code == 200 and response.json() == {"next": "/alerts"}
     assert "MAH" in client.get("/alerts").text
     assert post(client, "finish", credential=answer).status_code == 403
-    with factory() as s:
-        key = s.scalar(select(AlertDeskParticipantPasskey))
+    with factory() as session:
+        key = session.scalar(select(AlertDeskParticipantPasskey))
         assert key.sign_count == 1 and key.last_used_at
-        assert s.scalar(
-            select(AlertDeskAuthEvent).where(
-                AlertDeskAuthEvent.kind == "Passkey registered"
-            )
-        )
 
 
 @pytest.mark.parametrize(
@@ -262,8 +220,8 @@ def test_real_passkey_registration_authentication_replay_and_logout(login):
 def test_passkey_refuses_wrong_identity_origin_uv_revocation_and_rebinding(
     login, failure
 ):
-    client, factory, messages = login
-    sign_in(client, messages)
+    client, factory, _ = login
+    setup_session(client, factory)
     private, credential, handle = register(client)
     options = post(
         client,
@@ -279,18 +237,20 @@ def test_passkey_refuses_wrong_identity_origin_uv_revocation_and_rebinding(
         changes["uv"] = False
     if failure == "handle":
         handle = bytes_to_base64url(b"wrong-user")
-    with factory.begin() as s:
-        grant = s.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == "mah"))
+    with factory.begin() as session:
+        grant = session.scalar(
+            select(AlertDeskAccess).where(AlertDeskAccess.role == "mah")
+        )
         if failure == "revoked":
-            s.scalar(select(AlertDeskParticipantPasskey)).revoked_at = pilot.now()
+            session.scalar(select(AlertDeskParticipantPasskey)).revoked_at = pilot.now()
         if failure == "contact":
-            s.get(CRMContact, grant.contact_id).version += 1
+            session.get(CRMContact, grant.contact_id).version += 1
         if failure == "scope":
             grant.scope_key = "different"
         if failure == "invitation":
             grant.invited_at += timedelta(seconds=1)
         if failure == "counter":
-            s.scalar(select(AlertDeskParticipantPasskey)).sign_count = 2
+            session.scalar(select(AlertDeskParticipantPasskey)).sign_count = 2
     assert (
         post(
             client,
@@ -301,146 +261,216 @@ def test_passkey_refuses_wrong_identity_origin_uv_revocation_and_rebinding(
     )
 
 
-def test_fresh_proof_required_and_revoking_key_revokes_sessions(login):
-    client, factory, messages = login
-    sign_in(client, messages)
+def test_setup_expiry_failed_origin_and_session_expiry(login):
+    client, factory, _ = login
+    raw = setup_session(client, factory)
+    options = post(client, "register-options").json()
+    _, credential = registration(options, origin="https://attacker.example.test")
+    assert post(client, "register-finish", credential=credential).status_code == 403
+    assert post(client, "register-finish", credential=credential).status_code == 403
+    with factory.begin() as session:
+        session.get(AlertDeskParticipantSession, pilot.digest(raw)).expires_at = (
+            pilot.now() - timedelta(seconds=1)
+        )
+    assert client.get("/alerts/auth/account").status_code == 404
+    assert post(client, "register-options").status_code == 404
+
+
+def test_last_key_cannot_be_revoked_and_freshness_is_enforced(login):
+    client, factory, _ = login
+    setup_session(client, factory)
     register(client)
-    with factory.begin() as s:
-        row = s.get(
+    key = client.get("/alerts/auth/account").json()["keys"][0]["id"]
+    assert post(client, "revoke", key=key).status_code == 409
+    register(client)
+    with factory.begin() as session:
+        row = session.get(
             AlertDeskParticipantSession, pilot.digest(client.cookies.get(ACCESS_COOKIE))
         )
         row.created_at = pilot.now() - timedelta(minutes=11)
     assert post(client, "register-options").status_code == 403
-    key = client.get("/alerts/auth/account").json()["keys"][0]["id"]
     assert post(client, "revoke", key=key).status_code == 403
-    sign_in(client, messages)
+    with factory.begin() as session:
+        row = session.get(
+            AlertDeskParticipantSession, pilot.digest(client.cookies.get(ACCESS_COOKIE))
+        )
+        row.created_at = pilot.now()
     assert post(client, "revoke", key=key).status_code == 200
-    assert "Sign in to Alert Desk" in client.get("/alerts").text
-    with factory() as s:
+    assert client.get("/alerts/auth/account").status_code == 404
+
+
+def test_recovery_rotates_all_proofs_and_requires_explicit_reset(login):
+    from app.domain.investigations import access
+
+    client, factory, _ = login
+    setup_session(client, factory)
+    private, credential, handle = register(client)
+    options = post(client, "options", email="mah@example.test").json()
+    old = client.cookies.get(ACCESS_COOKIE)
+    with factory.begin() as session:
+        grant = session.scalar(
+            select(AlertDeskAccess).where(AlertDeskAccess.role == "mah")
+        )
+        with pytest.raises(ValueError, match="Passkeys already exist"):
+            access.restart_onboarding(
+                session, grant, SECRET, 1, "Identity checked by telephone"
+            )
+        token, email = access.restart_onboarding(
+            session, grant, SECRET, 1, "Identity checked by telephone", reset=True
+        )
+        grant.sent_at = pilot.now()
+    assert email == "mah@example.test" and old != token
+    assert client.get("/alerts/auth/account").status_code == 404
+    assert (
+        post(
+            client, "finish", credential=assertion(private, credential, options, handle)
+        ).status_code
+        == 403
+    )
+    with factory() as session:
         assert all(
-            row.revoked_at for row in s.scalars(select(AlertDeskParticipantSession))
+            key.revoked_at
+            for key in session.scalars(select(AlertDeskParticipantPasskey))
+        )
+        assert (
+            session.scalar(
+                select(AlertDeskAuthEvent).where(
+                    AlertDeskAuthEvent.kind == "Access reset"
+                )
+            ).data["reason"]
+            == "Identity checked by telephone"
         )
 
 
-def test_authentication_csrf_limits_unknown_options_and_scope_selection(login):
-    client, factory, messages = login
+def test_csrf_unknown_options_and_account_navigation(login):
+    client, factory, _ = login
     assert (
         client.post(
-            "/alerts/auth/magic",
+            "/alerts/auth/options",
             json={"email": "mah@example.test"},
             headers={"Origin": "https://attacker.test"},
         ).status_code
         == 403
-    )
-    assert (
-        client.post(
-            "/alerts/auth/options",
-            content="x" * 66000,
-            headers={**HEADERS, "Content-Type": "application/json"},
-        ).status_code
-        == 413
     )
     unknown = post(client, "options", email="unknown@example.test").json()
     known = post(client, "options", email="mah@example.test").json()
     assert set(unknown) == set(known) and unknown.get("allowCredentials") == known.get(
         "allowCredentials"
     )
-    # A mailbox may have multiple approved roles: proof does not arbitrarily pick one.
-    with factory.begin() as s:
-        contact = s.get(CRMContact, 1)
-        contact.profile = {**contact.profile, "email": "mah@example.test"}
-        grant = s.scalar(
-            select(AlertDeskAccess).where(AlertDeskAccess.role == "end_user")
-        )
-        s.flush()
-        grant.contact_version = contact.version
-    token = magic(client, messages)
-    result = post(client, "consume", token=token)
-    assert result.status_code == 200 and len(result.json()["scopes"]) == 2
-    assert client.cookies.get(ACCESS_COOKIE) is None
-    scope = next(row for row in result.json()["scopes"] if "MAH" in row["label"])
-    assert post(client, "scope", scope=scope["id"]).status_code == 200
-    assert "MAH" in client.get("/alerts").text
-
-
-def test_registration_origin_replay_and_fresh_signin_does_not_refresh_old_sessions(login):
-    client, factory, messages = login
-    old = secrets.token_urlsafe(32)
-    with factory.begin() as s:
-        grant = s.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == 'mah'))
-        grant.session_hash = pilot.digest(old)
-        grant.accepted_at = pilot.now() - timedelta(hours=1)
-        grant.session_expires_at = pilot.now() + timedelta(hours=1)
-    sign_in(client, messages)
-    # A new device's mailbox proof must not turn an old legacy cookie into fresh proof.
-    new = client.cookies.get(ACCESS_COOKIE)
-    client.cookies.set(ACCESS_COOKIE, old, path='/alerts')
-    assert post(client, 'register-options').status_code == 403
-    client.cookies.set(ACCESS_COOKIE, new, path='/alerts')
-    options = post(client, 'register-options').json()
-    _, credential = registration(options, origin='https://attacker.example.test')
-    assert post(client, 'register-finish', credential=credential).status_code == 403
-    assert post(client, 'register-finish', credential=credential).status_code == 403
-    with factory() as s:
-        assert not s.scalar(select(AlertDeskParticipantPasskey))
-        assert s.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == 'mah')).session_hash == pilot.digest(old)
-
-
-def test_new_session_expiry_and_assignment_changes_are_rechecked(login):
-    client, factory, messages = login
-    sign_in(client, messages)
-    raw = client.cookies.get(ACCESS_COOKIE)
-    with factory.begin() as s:
-        s.get(AlertDeskParticipantSession, pilot.digest(raw)).expires_at = pilot.now() - timedelta(seconds=1)
-    assert 'Sign in to Alert Desk' in client.get('/alerts').text
-    sign_in(client, messages)
-    with factory.begin() as s:
-        grant = s.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == 'mah'))
-        contact = s.get(CRMContact, grant.contact_id)
-        contact.profile = {**contact.profile, 'email': 'changed@example.test'}
-    assert 'Sign in to Alert Desk' in client.get('/alerts').text
-    assert client.get('/alerts/6').status_code == 404
-
-
-def test_my_account_is_a_tab_and_setup_is_optional_without_freshness_warning(login):
-    client, factory, messages = login
-    sign_in(client,messages)
-    page=client.get('/alerts')
-    assert 'My account' in page.text and 'Sign in faster next time.' in page.text
-    assert 'passkey-later' in page.text
-    account=client.get('/alerts/account')
-    assert 'aria-current="page">My account' in account.text
-    assert 'ten minutes' not in account.text and 'Register a passkey to sign in' not in account.text
-    assert 'mah@example.test' in account.text and 'Email sign-in link available' in account.text
-    assert 'Add passkey' in account.text
+    setup_session(client, factory)
     register(client)
-    page=client.get('/alerts?notice=passkey-added')
-    assert 'Passkey added.' in page.text and 'passkey-onboarding' not in page.text
-    assert 'Add another passkey' in client.get('/alerts/account').text
-    with factory.begin() as s:
-        session=s.get(AlertDeskParticipantSession,pilot.digest(client.cookies.get(ACCESS_COOKIE)))
-        session.created_at=pilot.now()-timedelta(minutes=11)
-    data=client.get('/alerts/auth/account').json()
-    assert data['can_manage'] is False
-    assert 'ten minutes' not in client.get('/alerts/account').text
-    assert post(client,'register-options').status_code==403
+    page = client.get("/alerts/account").text
+    assert 'aria-current="page">My account' in page and "Access recovery" in page
+    assert "Email sign-in link available" not in page
 
 
-def test_reauthentication_returns_only_to_account_not_an_arbitrary_url(login):
-    client,_,messages=login
-    page=client.get('/alerts/login?next=account')
-    assert page.status_code==200
-    token=magic(client,messages)
-    assert post(client,'consume',token=token).json()['next']=='/alerts/account'
-    client.get('/alerts/login?next=https://attacker.example.test')
-    token=magic(client,messages)
-    assert post(client,'consume',token=token).json()['next']=='/alerts'
+def test_scan_entry_requires_signin_and_preserves_only_a_scoped_return(login):
+    client, factory, _ = login
+    response = client.get("/alerts/from-scan?alert_id=DEMO-A3-1")
+    assert "Sign in to Alert Desk" in response.text
+    setup_session(client, factory, role="end_user")
+    register(client)
+    assert (
+        "Your investigation" in client.get("/alerts/from-scan?alert_id=DEMO-A3-1").text
+    )
+    for reference in ("unknown", "DEMO-A24-FOREIGN"):
+        assert (
+            "Alert not available yet"
+            in client.get("/alerts/from-scan", params={"alert_id": reference}).text
+        )
+    assert (
+        client.get(
+            "/alerts/from-scan", params={"alert_id": "https://attacker.test"}
+        ).status_code
+        == 422
+    )
 
 
-def test_unknown_addresses_cannot_exhaust_valid_participant_delivery_budget(login):
-    client, _factory, messages = login
-    for index in range(65):
-        assert post(client, "magic", email=f"unknown-{index}@example.test").status_code == 200
-    assert messages == []
-    assert magic(client, messages)
-    assert len(messages) == 1
+def test_hosted_legacy_mailbox_sessions_are_refused(login, monkeypatch):
+    _client, factory, _ = login
+    raw = secrets.token_urlsafe(32)
+    with factory.begin() as session:
+        grant = session.scalar(
+            select(AlertDeskAccess).where(AlertDeskAccess.role == "mah")
+        )
+        grant.session_hash, grant.session_expires_at = (
+            pilot.digest(raw),
+            pilot.now() + timedelta(hours=8),
+        )
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    with factory() as session:
+        assert auth.resolve_session(session, raw, SECRET) is None
+
+
+def test_retired_single_case_mailbox_routes_cannot_bypass_passkeys(login):
+    client, _, _ = login
+    token = "x" * 43
+    assert (
+        client.post(
+            "/alerts/exchange", json={"token": token}, headers=HEADERS
+        ).status_code
+        == 403
+    )
+    assert client.post("/alerts/findings", json={}, headers=HEADERS).status_code == 403
+    from app.alert_desk.schema import COOKIE
+
+    client.cookies.set(COOKIE, token, path="/alerts", domain="localhost.local")
+    assert "Sign in to Alert Desk" in client.get("/alerts").text
+
+
+def test_operations_recovery_route_is_stale_guarded_and_reports_delivery_failure(
+    login, monkeypatch
+):
+    client, factory, _ = login
+    setup_session(client, factory)
+    register(client)
+    monkeypatch.setenv("ALERT_DESK_PILOT_SECRET", SECRET)
+    app = create_workspace(factory)
+    from app.portal import collaboration_routes
+    from app.portal.collaboration_routes import router
+    config = collaboration_routes.get_settings().model_copy(update={"portal_auth_origin": ORIGIN, "environment": "development"})
+    monkeypatch.setattr(collaboration_routes, "get_settings", lambda: config)
+    app.include_router(router)
+    with factory() as session:
+        grant = session.scalar(
+            select(AlertDeskAccess).where(AlertDeskAccess.role == "mah")
+        )
+        identifier, basis = grant.id, grant.invited_at.isoformat()
+    path = f"/workflows/alert-desk/{identifier}/onboarding"
+
+    def failed(*args):
+        raise ValueError("Synthetic delivery unavailable")
+
+    monkeypatch.setattr(pilot_mail, "send_access", failed)
+    with TestClient(app, base_url=ORIGIN, client=("127.0.0.1", 4321)) as staff:
+        data = {
+            "basis": basis,
+            "mode": "resend",
+            "reason": "Identity checked by telephone",
+        }
+        assert staff.post(path, data=data, headers=HEADERS).status_code == 409
+        response = staff.post(path, data={**data, "mode": "reset"}, headers=HEADERS)
+        assert (
+            response.status_code == 200
+            and "delivery was not confirmed" in response.text
+        )
+        assert (
+            staff.post(
+                path, data={**data, "mode": "reset"}, headers=HEADERS
+            ).status_code
+            == 409
+        )
+        with factory() as session:
+            grant = session.get(AlertDeskAccess, identifier)
+            assert grant.sent_at is None
+            new_basis = grant.invited_at.isoformat()
+            assert all(
+                key.revoked_at
+                for key in session.scalars(select(AlertDeskParticipantPasskey))
+            )
+        sent = []
+        monkeypatch.setattr(
+            pilot_mail, "send_access", lambda email, token: sent.append(email)
+        )
+        response = staff.post(path, data={**data, "basis": new_basis}, headers=HEADERS)
+        assert response.status_code == 200 and sent == ["mah@example.test"]

@@ -15,8 +15,13 @@ def main():
     if config["ENVIRONMENT"] != "test" or config["DB_NAME"] != "smvs_operations":
         raise RuntimeError("Refuse a non-TEST configuration.")
     role = sys.argv[1]
-    if role not in {"portal", "api", "gateway", "mail"}:
+    if role not in {"portal", "api", "gateway", "mail", "hub"}:
         raise RuntimeError("Unknown TEST service.")
+    if role == "hub":
+        config = {k: v for k, v in config.items() if k == "ENVIRONMENT" or k.startswith(("DB_", "AMS_"))}
+        for name in list(os.environ):
+            if name.startswith("ALERT_DESK_"):
+                del os.environ[name]
     if role in {"gateway", "mail"}:
         # Public-facing gateway and capture SMTP receive no database/source keys.
         allowed = {
@@ -37,6 +42,11 @@ def main():
         from app.alert_desk.capture_mail import run
 
         run(root / "private/mail")
+        return
+    if role == "hub":
+        from app.domain.investigations.hub_sync import main as hub_main
+        sys.argv = [sys.argv[0], "--serve"]
+        hub_main()
         return
     import uvicorn
 

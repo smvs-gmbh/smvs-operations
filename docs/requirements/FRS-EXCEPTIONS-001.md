@@ -1,6 +1,6 @@
 # FRS-EXCEPTIONS-001 — Exceptions and Alert Desk
 
-Status **Draft v0.10**, 2026-11-27. Owner SMVS GmbH. The
+Status **Draft v0.11**, 2026-11-29. Owner SMVS GmbH. The
 [traceability matrix](../validation/RTM-001.md) records implementation and test coverage.
 
 Revision 0.2 specifies the implemented local URS-122 template behaviour and the
@@ -275,3 +275,46 @@ participants see current-source files; staff can retrieve all retained versions
 from RCA with explicit earlier-version labels. No public links, deletion, automatic
 batch copying or Hub write. Populated attachment downgrade must refuse evidence
 loss. Existing passkeys/sessions/CRM/mail configuration remain preserved.
+
+
+## FRS-EXC-019
+
+CHG-040 supersedes the email-sign-in alternative in FRS-EXC-016. Email invitation
+and mailbox code shall authorise setup only, with a 15-minute session restricted
+to account display, passkey enrolment and logout. Registration shall require user
+verification, rotate the session and only then permit normal participant access.
+Returning sign-in shall require a passkey; old single-case email capabilities,
+magic-link consumption, legacy sessions and context tokens shall not bypass it.
+Retain enrolled keys when upgrading; invalidate pre-policy sessions/challenges.
+
+Operations NMVO/admin staff shall be able to reissue setup without removing an
+enrolled key, or explicitly reset access after recording the identity-check reason.
+Reset shall revoke scoped sessions/keys and previous invitations, reject stale
+forms, retain operator attribution and make unconfirmed mail delivery visible.
+Recovery shall not grant a role or change CRM membership. Refuse last-key removal
+until a replacement is enrolled. Use the existing flexible SendGrid template.
+
+## FRS-EXC-020
+
+CHG-041: VerifyIt history shall navigate by exact Alert ID to the correct environment.
+No person is authenticated and no permission granted by this URL. The browser shall
+require independent Alert Desk sign-in and enforce current End User requesting-
+location and source-namespace scope. Unknown, ambiguous, unavailable and delayed
+cases shall share a neutral retry response. Preserve only a bounded internal return
+route through sign-in/setup; exclude patient data and device/NMVS credentials.
+This requirement does not implement VerifyIt-based authentication or a third-party API.
+
+## FRS-EXC-021
+
+CHG-042 implements the closure portion of FRS-EXC-009/CHG-002. Provide persisted,
+audited administrator opt-in and bounded background polling, with network work
+outside business transactions. Match each local exception's exact source Alert ID;
+only a confirmed overall Hub Closed state may close it. Do not infer closure from
+party findings/status, a missing alert or an error. Do not close similar/batch peers,
+write to Hub/NMVS or release packs. Reject stale source/review/policy decisions.
+
+Retain source/environment/time and available external attribution/reason/history,
+link the local action to its observation, and make closure idempotent. Monitor
+locally auto-closed cases: a confirmed later non-Closed status shall create a local
+To do review task with prior closure retained in history. Missing status shall not
+reopen. Full change-feed synchronisation remains outside this requirement.

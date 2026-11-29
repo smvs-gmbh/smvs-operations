@@ -1078,6 +1078,10 @@ class AlertDeskSettings(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     response_days: Mapped[int] = mapped_column(Integer)
+    hub_close_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    hub_poll_seconds: Mapped[int] = mapped_column(Integer, default=300, server_default="300")
+    hub_policy_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    hub_lease_until: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class AlertDeskResponseRequest(Base):
@@ -1256,6 +1260,7 @@ class AlertDeskParticipantSession(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     access_id: Mapped[int] = mapped_column(ForeignKey("alert_desk_access.id"), index=True)
     binding: Mapped[str] = mapped_column(String(64))
+    purpose: Mapped[str] = mapped_column(String(12), default="legacy", server_default="legacy")
     created_at: Mapped[datetime] = mapped_column(DateTime)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
@@ -1311,3 +1316,17 @@ class AlertDeskAttachment(Base):
     sha256: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime)
     content: Mapped[bytes] = mapped_column(LargeBinary().with_variant(MEDIUMBLOB(), "mysql"), deferred=True)
+
+
+DOMAIN_TABLES.add("ams_hub_observations")
+
+
+class AMSHubObservation(Base):
+    __tablename__ = "ams_hub_observations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exception_id: Mapped[int | None] = mapped_column(ForeignKey("nmvs_exceptions.id"), index=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    source_version: Mapped[str] = mapped_column(String(64))
+    environment: Mapped[str] = mapped_column(String(12))
+    state: Mapped[str] = mapped_column(String(20))
+    data: Mapped[dict[str, Any]] = mapped_column(JSON)

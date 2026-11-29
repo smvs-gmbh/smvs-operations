@@ -116,7 +116,7 @@
     <p class="notice">Source data changed since the last review.</p>
     {% endif %}
     {% if resolved %}
-      <p><strong>{{ 'SMVS support complete' if foreign else 'Closed by SMVS' if decision.basis == 'shared_investigation' else 'Resolved locally' }}</strong>{% if decision.origin %} · {{ origins.get(decision.origin, decision.origin) }}{% endif %}</p>
+      <p><strong>{{ 'Local support completed following AMS Hub confirmation' if decision.origin == 'ams_hub' and (foreign or scope == 'liechtenstein') else 'Closed following AMS Hub confirmation' if decision.origin == 'ams_hub' else 'SMVS support complete' if foreign else 'Closed by SMVS' if decision.basis == 'shared_investigation' else 'Resolved locally' }}</strong>{% if decision.origin and decision.origin != 'ams_hub' %} · {{ origins.get(decision.origin, decision.origin) }}{% endif %}</p>
       {% if decision.reason or review.review_reason %}<p class="rca-note">{{ decision.reason or review.review_reason }}</p>{% endif %}
       <details><summary>Reopen exception</summary>
         <form method="post" action="/exceptions/{{ record.id }}/review" class="review-form">

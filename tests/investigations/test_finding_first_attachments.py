@@ -5,7 +5,7 @@ import httpx
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.alert_desk.test_workspace import create_workspace, fixture_database
+from app.alert_desk.test_workspace import bind_fixture_sessions, create_workspace, fixture_database
 from app.alert_desk.web import ACCESS_COOKIE
 from app.alert_desk.web import create_app as gateway
 from app.domain.investigations import pilot
@@ -27,6 +27,7 @@ def setup(tmp_path):
         for grant in s.scalars(select(AlertDeskAccess)):
             grant.session_hash = pilot.digest(tokens[grant.role])
     secret = 'finding-first-tests-' * 3
+    bind_fixture_sessions(factory, secret)
     api = create_app(factory, secret)
     return engine, factory, tokens, secret, api
 

@@ -8,7 +8,7 @@ from datetime import timedelta
 from hashlib import sha256
 from urllib.parse import urlsplit
 
-from fastapi import BackgroundTasks, HTTPException, Request
+from fastapi import HTTPException, Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from webauthn import (
@@ -29,7 +29,7 @@ from webauthn.helpers.structs import (
 
 from app.alert_desk.schema import LoginCommand
 from app.alert_desk.settings import mail_origin
-from app.domain.investigations import access, audience, pilot, pilot_mail
+from app.domain.investigations import access, pilot
 from app.domain.models import (
     AlertDeskAccess,
     AlertDeskAuthEvent,
@@ -69,25 +69,32 @@ def eligible(session, identifier, secret, expected=None, *, lock=False):
     return grant, *linked
 
 
-def resolve_session(session, raw, secret, *, lock=False):
+def resolve_session(session, raw, secret, *, lock=False, allow_setup=False):
     if not isinstance(raw, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", raw):
         return None
     row = session.get(
-        AlertDeskParticipantSession,
-        pilot.digest(raw),
-        with_for_update=lock,
-        populate_existing=True,
+        AlertDeskParticipantSession, pilot.digest(raw), populate_existing=True
     )
-    if row:
-        if row.revoked_at or row.expires_at <= pilot.now():
-            return None
-        return eligible(session, row.access_id, secret, row.binding, lock=lock)
-    old = access.lookup(session, AlertDeskAccess.session_hash, raw, lock=lock)
-    return (
-        old
-        if old and old[0].session_expires_at and old[0].session_expires_at > pilot.now()
-        else None
-    )
+    if not row:
+        return None
+    # Use the same grant -> session lock order as Operations recovery.
+    linked = eligible(session, row.access_id, secret, row.binding, lock=lock)
+    if lock:
+        row = session.get(
+            AlertDeskParticipantSession,
+            pilot.digest(raw),
+            with_for_update=True,
+            populate_existing=True,
+        )
+    if (
+        not linked
+        or not row
+        or row.revoked_at
+        or row.expires_at <= pilot.now()
+        or row.purpose not in ({"passkey", "setup"} if allow_setup else {"passkey"})
+    ):
+        return None
+    return linked
 
 
 def audit(session, kind, grant=None, **data):
@@ -102,15 +109,24 @@ def audit(session, kind, grant=None, **data):
 
 
 def has_passkey(session, grant, secret):
-    return session.scalar(select(AlertDeskParticipantPasskey.id).where(
-        AlertDeskParticipantPasskey.access_id == grant.id,
-        AlertDeskParticipantPasskey.binding == binding(secret, grant),
-        AlertDeskParticipantPasskey.revoked_at.is_(None),
-    ).limit(1)) is not None
+    return (
+        session.scalar(
+            select(AlertDeskParticipantPasskey.id)
+            .where(
+                AlertDeskParticipantPasskey.access_id == grant.id,
+                AlertDeskParticipantPasskey.binding == binding(secret, grant),
+                AlertDeskParticipantPasskey.revoked_at.is_(None),
+            )
+            .limit(1)
+        )
+        is not None
+    )
 
 
 def recently_verified(session, raw, grant):
     row = session.get(AlertDeskParticipantSession, pilot.digest(raw))
+    if row and row.purpose == "setup":
+        return row.expires_at > pilot.now() and not row.revoked_at
     since = row.created_at if row else grant.accepted_at
     return bool(since and since >= pilot.now() - timedelta(minutes=10))
 
@@ -195,130 +211,52 @@ def valid_scopes(session, scopes, secret):
 
 
 def new_session(session, grant, secret, method):
+    if method not in {"setup", "passkey", "passkey-registration"}:
+        raise ValueError("Unsupported participant authentication method.")
+    setup = method == "setup"
     raw = secrets.token_urlsafe(32)
     session.add(
         AlertDeskParticipantSession(
             id=pilot.digest(raw),
             access_id=grant.id,
             binding=binding(secret, grant),
+            purpose="setup" if setup else "passkey",
             created_at=pilot.now(),
-            expires_at=pilot.now() + timedelta(hours=8),
+            expires_at=pilot.now()
+            + (timedelta(minutes=15) if setup else timedelta(hours=8)),
         )
     )
     grant.accepted_at = grant.accepted_at or pilot.now()
     audit(session, "Signed in", grant, method=method)
-    return {"token": raw, "expires": 8 * 3600}
-
-
-def finish_scopes(session, scopes, secret, method):
-    valid = valid_scopes(session, scopes, secret)
-    if len(valid) == 1:
-        return new_session(session, valid[0][1][0], secret, method)
-    if valid:
-        return {
-            "context": issue_token(
-                session,
-                "context",
-                {"scopes": [item for item, _ in valid], "method": method},
-                3,
-            ),
-            "scopes": [
-                {
-                    "id": linked[0].id,
-                    "label": f"{linked[1].name} · {'MAH' if linked[0].role == 'mah' else 'End User'}",
-                }
-                for _, linked in valid
-            ],
-        }
-    return None
-
-
-def deliver_magic(sessions, secret, raw):
-    # Secrets exist only in memory until delivery; requests remain neutral on error.
-    with sessions() as session:
-        row = session.get(AlertDeskLoginToken, pilot.digest(raw))
-        if not row or row.expires_at <= pilot.now():
-            return
-        valid = valid_scopes(session, row.data["scopes"], secret)
-        if not valid:
-            return
-        email = valid[0][1][2]
-        grant_id = valid[0][1][0].id
-    try:
-        pilot_mail.send_signin(email, raw)
-        kind = "Sign-in mail accepted"
-    except (OSError, ValueError):
-        kind = "Sign-in mail unconfirmed"
-    with sessions() as session, session.begin():
-        audit(session, kind, session.get(AlertDeskAccess, grant_id))
+    return {"token": raw, "expires": 900 if setup else 8 * 3600, "setup": setup}
 
 
 def install(app, sessions, secret):
     def current(request, session, *, lock=False):
         raw = request.headers.get("x-case-session", "")
-        linked = resolve_session(session, raw, secret, lock=lock)
+        linked = resolve_session(session, raw, secret, lock=lock, allow_setup=True)
         if not linked:
             raise HTTPException(404, "Sign in to Alert Desk.")
         return raw, linked[0]
 
     @app.post("/access/login/magic")
-    def request_magic(body: LoginCommand, background: BackgroundTasks):
-        email = body.email.casefold()
-        raw = None
-        retry_after = None
-        try:
-            with sessions() as session, session.begin():
-                prune(session)
-                allowed = budget(session, secret, "magic:" + email, limit=3, minutes=15)
-                if not allowed:
-                    # Same address budget/response for known and unknown mailboxes.
-                    # Report after committing the attempt rather than rolling it back.
-                    throttle = session.get(AlertDeskLoginThrottle, keyed(secret, "magic:" + email))
-                    retry_after = max(1, int((throttle.expires_at - pilot.now()).total_seconds()) + 1)
-                if allowed and audience.deliverable(email):
-                    scopes = scopes_for_email(session, email, secret)
-                    # Unknown addresses and repeated requests for one address
-                    # must not consume the shared delivery quota.
-                    if scopes and budget(session, secret, "magic-global", limit=60, minutes=1):
-                        raw = issue_token(session, "magic", {"scopes": scopes}, 15)
-                        audit(
-                            session,
-                            "Sign-in link requested",
-                            session.get(AlertDeskAccess, scopes[0]["id"]),
-                        )
-        except IntegrityError:
-            pass  # Concurrent first request is safe to suppress; never reveal membership.
-        if retry_after is not None:
-            raise HTTPException(429, "Too many sign-in link requests. Please wait before trying again.",
-                                headers={"Retry-After": str(retry_after)})
-        if raw:
-            background.add_task(deliver_magic, sessions, secret, raw)
-        return {"message": NEUTRAL}
+    def request_magic(body: LoginCommand):
+        # Retired endpoint: mailbox possession must never bypass an enrolled passkey.
+        # Keep a neutral response for older clients; Operations owns onboarding.
+        return {
+            "message": "Sign in with your passkey. Contact SMVS if you need an onboarding invitation."
+        }
 
     @app.post("/access/login/consume")
     def consume_magic(body: LoginCommand):
-        result = None
-        with sessions() as session, session.begin():
-            data = take_token(session, body.token, "magic")
-            if data:
-                result = finish_scopes(session, data["scopes"], secret, "magic")
-        if not result:
-            raise HTTPException(
-                403, "This sign-in link is invalid or has expired. Request a new link."
-            )
-        return result
+        raise HTTPException(
+            403,
+            "Email sign-in links are no longer supported. Sign in with your passkey or contact SMVS.",
+        )
 
     @app.post("/access/login/scope")
     def choose_scope(body: LoginCommand):
-        result = None
-        with sessions() as session, session.begin():
-            data = take_token(session, body.token, "context")
-            if data:
-                scopes = [item for item in data["scopes"] if item["id"] == body.scope]
-                result = finish_scopes(session, scopes, secret, data["method"])
-        if not result:
-            raise HTTPException(403, "Start a new sign-in request.")
-        return result
+        raise HTTPException(403, "Sign in with your passkey.")
 
     @app.post("/access/login/options")
     def signin_options(body: LoginCommand):
@@ -393,7 +331,8 @@ def install(app, sessions, secret):
                 audit(session, "Passkey sign-in refused")
         if not result:
             raise HTTPException(
-                403, "Passkey verification failed. Try again or request a sign-in link."
+                403,
+                "Passkey verification failed. Try again or contact SMVS to restore access.",
             )
         return result
 
@@ -414,8 +353,14 @@ def install(app, sessions, secret):
                 .order_by(AlertDeskParticipantPasskey.created_at)
             )
             return {
-                "email": email, "organisation": crm.name, "role": grant.role,
+                "email": email,
+                "organisation": crm.name,
+                "role": grant.role,
                 "synthetic": smoke.is_organisation(crm),
+                "setup": bool(
+                    (row := session.get(AlertDeskParticipantSession, pilot.digest(raw)))
+                    and row.purpose == "setup"
+                ),
                 "can_manage": recently_verified(session, raw, grant),
                 "keys": [
                     {
@@ -426,7 +371,7 @@ def install(app, sessions, secret):
                         else None,
                     }
                     for key in keys
-                ]
+                ],
             }
 
     @app.post("/access/login/register-options")
@@ -485,6 +430,7 @@ def install(app, sessions, secret):
     @app.post("/access/login/register-finish")
     def register_finish(request: Request, body: LoginCommand):
         okay = False
+        result = {"registered": True}
         try:
             with sessions() as session, session.begin():
                 raw, grant = current(request, session, lock=True)
@@ -529,6 +475,14 @@ def install(app, sessions, secret):
                     session.add(key)
                     session.flush()
                     audit(session, "Passkey registered", grant, passkey=key.id)
+                    active_session = session.get(
+                        AlertDeskParticipantSession, pilot.digest(raw)
+                    )
+                    if active_session.purpose == "setup":
+                        active_session.revoked_at = pilot.now()
+                        result = new_session(
+                            session, grant, secret, "passkey-registration"
+                        )
                     okay = True
                 except (WebAuthnException, ValueError, TypeError, AttributeError):
                     audit(session, "Passkey registration refused", grant)
@@ -541,7 +495,7 @@ def install(app, sessions, secret):
             raise HTTPException(
                 403, "Passkey registration failed. Start a new request."
             )
-        return {"registered": True}
+        return result
 
     @app.post("/access/login/revoke")
     def revoke(request: Request, body: LoginCommand):
@@ -560,6 +514,22 @@ def install(app, sessions, secret):
                 or key.revoked_at
             ):
                 raise HTTPException(404, "Passkey unavailable.")
+            if (
+                session.scalar(
+                    select(func.count())
+                    .select_from(AlertDeskParticipantPasskey)
+                    .where(
+                        AlertDeskParticipantPasskey.access_id == grant.id,
+                        AlertDeskParticipantPasskey.binding == binding(secret, grant),
+                        AlertDeskParticipantPasskey.revoked_at.is_(None),
+                    )
+                )
+                <= 1
+            ):
+                raise HTTPException(
+                    409,
+                    "Add a replacement passkey before revoking your last passkey. Contact SMVS if it is lost.",
+                )
             key.revoked_at = pilot.now()
             for row in session.scalars(
                 select(AlertDeskParticipantSession).where(
