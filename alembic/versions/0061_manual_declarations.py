@@ -9,8 +9,11 @@ branch_labels = depends_on = None
 
 
 def upgrade():
-    op.add_column("crm_self_declarations", sa.Column("local_data", sa.JSON(), nullable=True))
-    op.add_column("crm_self_declarations", sa.Column("version", sa.Integer(), nullable=False, server_default="1"))
+    columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("crm_self_declarations")}
+    if "local_data" not in columns:
+        op.add_column("crm_self_declarations", sa.Column("local_data", sa.JSON(), nullable=True))
+    if "version" not in columns:
+        op.add_column("crm_self_declarations", sa.Column("version", sa.Integer(), nullable=False, server_default="1"))
 
 
 def downgrade():

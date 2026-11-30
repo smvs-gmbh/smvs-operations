@@ -1750,3 +1750,27 @@ schema 0061 and all new declaration history; prefer forward repair after feature
 use. Never restore stale business/authentication data or discard local_data to
 force a downgrade. Production and production Connect were not updated. The
 following documentation checkpoint changes no installed application files.
+
+### CHG-045 authorised targeted PROD release — 2026-11-30
+
+Owner explicitly requests manual self-declarations and the fee action in PROD.
+Read-only preflight confirms installed source 1a6d2cb1, schema 0058, 612 retained
+declarations and 85 invitation drafts. Verify the current 434-file runtime manifest.
+The production candidate 7b15915 on release/prod-manual-declarations is based on
+that installed source and backports only the qualified CHG-045 implementation,
+its source/templates and regression/user documentation. All 656 candidate tests
+pass locally. The public participant gateway and existing authentication/Hub
+configuration are outside this targeted code update.
+
+Migration 0058_manual_declarations branches from installed 0058 and adds only
+local_data/version to declarations. It does not run 0059/0060 or revoke sessions.
+Development migration 0061 is idempotent when these columns already exist; merge
+0062 reconciles the targeted production and DEV/TEST migration paths. Migration
+compatibility tests cover retained values and both application orders. Adding this
+merge to development does not itself migrate DEV/TEST beyond installed 0061.
+
+Require an affected-table SQL/source/configuration backup, unchanged old-column
+CRM/authentication projections and original table counts, protected native test
+results, short-lived source-bound TLS ALTER privileges removed afterwards, runtime
+DML-only privileges and service/authentication verification. No Bexio invoice or
+external email is part of release qualification. Executed results follow.
