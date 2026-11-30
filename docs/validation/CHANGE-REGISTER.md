@@ -1399,3 +1399,20 @@ invitation and no active key/setup session for that MAH access. Historical
 accepted_at must not imply current passkey setup progress. Display Passkey setup
 required until a current scoped key exists; retain Passkey configured afterwards.
 No authentication/session/data policy change or invitation delivery.
+
+
+### Executed passkey status correction — 2026-11-30
+
+PROD Operations installs source-only `c8ddbdd9817f29e62941a8856da1bd1605121193`;
+development source is `7c47cc0`. 37 development and 36 targeted PROD regression
+tests pass locally; the 36 production-branch cases also pass isolated on the host.
+The difference is the intentionally excluded scan-entry case. 450 source hashes,
+36 protected table fingerprints and runtime configuration bytes are verified.
+Only the staff portal process is restarted; schema stays 0063_merge_passkey_manual,
+participant gateway/authentication and existing sessions are unchanged. A read-only
+check using the actual portal environment confirms Passkey setup required and no
+registered passkey for the reported MAH access. No onboarding reset or email was
+sent. Existing accepted_at/source dates remain untouched. Backup:
+`/var/lib/jelastic/vcs/smvs-operations-current/backups/passkey-status-c8ddbdd9817f-native`.
+Private results/scripts: ignored tmp/passkey-status-2026-11-30. This is technical
+pilot evidence; TEST runtime is not redeployed by this PROD label correction.

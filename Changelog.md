@@ -528,3 +528,10 @@ mail; the operator must issue setup invitations for the existing two keyless
 PROD contacts. Hub/scan/VerifyIt remain outside this release.
 See [deployment evidence](docs/deployment/PASSKEY-ONBOARDING-PRODUCTION-2026-11-30.md),
 including the recovered pre-migration attempt and forward-repair-only boundary.
+
+
+## 2026-11-30 — accurate required-passkey status on PROD
+
+Show Passkey setup required for historical mailbox acceptance without a current
+key. PROD staff UI `c8ddbdd9`; 36 hosted regressions and source/data/configuration
+checks pass. No authentication, schema, invitation or session change.
