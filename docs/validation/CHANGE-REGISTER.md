@@ -1545,3 +1545,15 @@ Intermarket and Manual entry from this summary. Operation code remains with Aler
 explanation and the allowed original fields, rather than adding a thirteenth detail.
 The original-data allowlist, values, permissions, persisted source and schema remain
 unchanged. This is a display-only refinement of CHG-043.
+
+
+Compact-details checkpoint: application a159cf4ba00d1d9f336d56ef2076bdce6371ba31
+is installed in DEV/TEST, schema 0060 unchanged. Nineteen relevant local tests and
+40 isolated hosted tests pass. The disposable authorised case renders exactly the
+12 selected dt labels in order. TEST verifies 727 archive hashes, all 81 unchanged
+table fingerprints and byte-identical runtime configuration. Five services running;
+HTTPS footer identifies a159cf4b. Protected backup:
+`/var/lib/jelastic/vcs/smvs-operations-test/backups/compact-pack-details-a159cf4ba00d`.
+No mail, data migration or production change. The initial visual probe used an
+ineligible foreign fixture and was repeated against an authorised local fixture;
+it was not treated as a display failure or a passed scope bypass.
