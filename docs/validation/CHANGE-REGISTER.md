@@ -1315,3 +1315,17 @@ guards aborted before mutation; TEST/PROD remained 7256e053. Rename the local
 helpers and restrict collection to tests/. This incident is separate from passing
 application verification; no uncommitted deployment occurred. Retain rollout and
 rollback evidence for the committed candidate on DEV/TEST/PROD.
+
+
+## 2026-11-30 — targeted PROD display package qualification
+
+Owner authorises only Alert explanation, grouped pack evidence/flags/role-scoped
+Location and PLU, Original data completeness and the shared footer. Backport the
+qualified DEV/TEST changes onto installed PROD effb4486. Authentication, sessions,
+Hub closure and VerifyIt scan entry are excluded; no schema/configuration change.
+The source-only candidate passes 670 local tests with isolated dummy database
+settings. The first local run omitted required dummy settings and was rejected;
+original-data tests were adapted to the retained PROD sign-in fixture and then
+pass for both participant roles. Chrome case/original views pass at 1440/390/320 px
+without horizontal overflow. No real mail or business write is used.
+Native hosted qualification and deployment acceptance follow separately.

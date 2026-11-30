@@ -5,7 +5,7 @@ from app.alert_desk.web import ACCESS_COOKIE
 from app.domain.models import AlertDeskAccess, NMVSException
 from tests.investigations.test_participant_login import (
     register,
-    setup_session,
+    sign_in,
 )
 
 pytest_plugins = ["tests.investigations.test_participant_login"]
@@ -30,8 +30,8 @@ def test_original_fields_are_scoped_redacted_and_keep_source_values(login, role)
             "futurePrivateField": "PRIVATE-UNKNOWN",
             "userAgent": "PRIVATE-AGENT",
         }
-    setup_session(client, factory, role=role)
     assert client.get("/alerts/1/original-data").status_code == 404
+    sign_in(client, login[2], email="mah@example.test" if role == "mah" else "end_user@example.test")
     register(client)
     case = client.get("/alerts/1")
     assert (
@@ -75,7 +75,7 @@ def test_location_names_and_plu_ids_require_own_location_and_market(login, role,
             "packLastUpdateMarket": previous_market,
             "packLastUpdateTimestamp": "2026-11-10T11:26:11+01:00",
         }
-    setup_session(client, factory, role=role)
+    sign_in(client, login[2], email="mah@example.test" if role == "mah" else "end_user@example.test")
     register(client)
     page = client.get("/alerts/1").text
     original = client.get("/alerts/1/original-data").text
@@ -99,7 +99,7 @@ def test_source_message_is_escaped_and_footer_is_on_login_and_case(login):
         }
     page = client.get("/alerts/login").text
     assert "alerts@smvs-gmbh.ch" in page and "© 2026" in page and "Version " in page
-    setup_session(client, factory)
+    sign_in(client, login[2])
     register(client)
     page = client.get("/alerts/1").text
     assert '<script>alert("source")</script>' not in page and "&lt;script&gt;" in page
@@ -125,7 +125,7 @@ def test_partial_demo_source_includes_retained_exception_fields_with_provenance(
             "productCodeScheme": record.product_code_scheme,
         }
         before = dict(record.evidence)
-    setup_session(client, factory, role=role)
+    sign_in(client, login[2], email="mah@example.test" if role == "mah" else "end_user@example.test")
     register(client)
     response = client.get("/alerts/1/original-data")
     assert response.status_code == 200

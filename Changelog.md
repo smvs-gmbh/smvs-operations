@@ -480,3 +480,17 @@ populated duplicate confirmation support existing unbilled imported invitations.
 All 44 relevant tests pass locally and natively. Source/configuration and protected
 data fingerprints are verified; Sintetica 2025 form checked read-only. No schema
 or business-data migration, invoice or email. DEV/TEST use `60f8ba0d`.
+
+
+## 2026-11-30 — targeted PROD display package qualification
+
+Owner authorises only Alert explanation, grouped pack evidence/flags/role-scoped
+Location and PLU, Original data completeness and the shared footer. Backport the
+qualified DEV/TEST changes onto installed PROD effb4486. Authentication, sessions,
+Hub closure and VerifyIt scan entry are excluded; no schema/configuration change.
+The source-only candidate passes 670 local tests with isolated dummy database
+settings. The first local run omitted required dummy settings and was rejected;
+original-data tests were adapted to the retained PROD sign-in fixture and then
+pass for both participant roles. Chrome case/original views pass at 1440/390/320 px
+without horizontal overflow. No real mail or business write is used.
+Native hosted qualification and deployment acceptance follow separately.
