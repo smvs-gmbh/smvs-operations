@@ -8,8 +8,9 @@
 {% block content %}
 <div class="record-detail-workspace" data-record-workspace><div class="record-detail-content">
 {% call record_actions(declaration.record_label) %}
-{% if manual_entry %}<a class="crm-action-row crm-action-link" href="/crm/self-declarations/{{ declaration.id }}/edit">Edit declaration →</a>{% endif %}
-<form method="post" action="/crm/self-declarations/{{ declaration.id }}/calculate"><input type="hidden" name="version" value="{{ declaration.version }}"><button class="crm-action-row crm-action-button" type="submit">Calculate annual fee <span aria-hidden="true">→</span></button></form>
+{% if manual_editable %}<a class="crm-action-row crm-action-link" href="/crm/self-declarations/{{ declaration.id }}/edit">Edit declaration →</a>{% endif %}
+{% if response_available %}<a class="crm-action-row crm-action-link" href="/crm/self-declarations/{{ declaration.id }}/response">{{ 'Edit manual response' if manual_entry else 'Record manual response' }} →</a>{% endif %}
+{% if not response_available or manual_entry %}<form method="post" action="/crm/self-declarations/{{ declaration.id }}/calculate"><input type="hidden" name="version" value="{{ declaration.version }}"><button class="crm-action-row crm-action-button" type="submit">Calculate annual fee <span aria-hidden="true">→</span></button></form>{% endif %}
 {% endcall %}
 <section class="panel review-body review-form">
 <h2>Declaration</h2>
@@ -17,18 +18,18 @@
 <div><dt>Data year</dt><dd>{{ declaration.declaration_year }}</dd></div>
 <div><dt>Invoice year (derived)</dt><dd>{{ declaration.declaration_year + 1 }}</dd></div>
 <div><dt>Assigned MAH</dt><dd>{% if mah %}<a href="/crm/mahs/{{ mah.id }}">{{ mah.name }} →</a>{% else %}Unassigned{% endif %}</dd></div>
-<div><dt>Entry source</dt><dd>{{ "Manual entry" if manual_entry else "Imported declaration" }}</dd></div>
+<div><dt>Entry source</dt><dd>{{ "Manual response · original import retained" if manual_entry and declaration.source_row_id else "Manual entry" if manual_entry else "Imported declaration" }}</dd></div>
 <div><dt>Status</dt><dd>{{ declaration.status or '—' }}</dd></div>
 <div><dt>RX packs sold</dt><dd>{{ declaration.packs_sold|number }}</dd></div>
 <div><dt>RX sales group</dt><dd>{{ source.get('RX sales group') or '—' }}</dd></div>
-<div><dt>RX quantity group</dt><dd>{{ source.get('RX quantity group') or (calculation.quantity_group if calculation else '—') }}</dd></div>
+<div><dt>RX quantity group</dt><dd>{{ (calculation.quantity_group if calculation else '—') if manual_entry else source.get('RX quantity group') or '—' }}</dd></div>
 </dl>
 </section>
-{% if not manual_entry %}<section class="panel review-body review-form">
+{% if declaration.source_row_id %}<section class="panel review-body review-form">
 <h2>Historical billing data</h2>
 <dl class="mah-values">
 {% for label in ['Invoice number', 'Base fee code', 'Base fee amount', 'Quantity related amount', 'Sales related amount'] %}
-<div><dt>{{ label }}</dt><dd>{{ source.get(label) or '—' }}</dd></div>
+<div><dt>{{ label }}</dt><dd>{{ original_source.get(label) or '—' }}</dd></div>
 {% endfor %}
 </dl>
 </section>
@@ -48,8 +49,8 @@
 <div><dt>Calculated at (UTC)</dt><dd>{{ calculation.at }}</dd></div>
 <div><dt>Tariff version</dt><dd>{{ calculation.tariff }}</dd></div>
 </dl>
-{% else %}<p>No current fee calculation. Use <strong>Actions → Calculate annual fee</strong> after recording the declaration.</p>{% endif %}
+{% else %}<p>No current fee calculation. {% if response_available and not manual_entry %}Use <strong>Actions → Record manual response</strong> to enter the received declaration, then calculate the annual fee.{% else %}Use <strong>Actions → Calculate annual fee</strong> after recording the declaration.{% endif %}</p>{% endif %}
 </section>
-{% if declaration_history %}<details class="panel review-body"><summary>Declaration history</summary><table><thead><tr><th>Timestamp (UTC)</th><th>Action</th><th>Recorded by</th><th>Annual fee (excl. VAT)</th></tr></thead><tbody>{% for event in declaration_history %}<tr><td>{{ event.at }}</td><td>{{ 'Fee calculated' if event.event == 'fee_calculated' else 'Manual entry updated' }}</td><td>{{ event.by }}</td><td>{{ 'CHF ' ~ event.total if event.event == 'fee_calculated' else '—' }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% if declaration_history %}<details class="panel review-body"><summary>Declaration history</summary><table><thead><tr><th>Timestamp (UTC)</th><th>Action</th><th>Recorded by</th><th>Annual fee (excl. VAT)</th></tr></thead><tbody>{% for event in declaration_history %}<tr><td>{{ event.at }}</td><td>{{ 'Fee calculated' if event.event == 'fee_calculated' else 'Manual response recorded' if event.event == 'response_recorded' else 'Manual response updated' if event.event == 'response_updated' else 'Manual entry updated' }}</td><td>{{ event.by }}</td><td>{{ 'CHF ' ~ event.total if event.event == 'fee_calculated' else '—' }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
 </div></div>
 {% endblock %}

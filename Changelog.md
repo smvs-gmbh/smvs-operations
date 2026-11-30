@@ -4,6 +4,14 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## 2026-11-30 — manual response to an existing declaration invitation
+
+- Add Record/Edit manual response for open imported invitations; retain original
+  source/billing evidence and protect billed records, MAH/year and stale versions.
+- Duplicate creation offers a populated confirmation form and existing-record
+  links. Saving is explicit; calculate the annual fee afterwards through Actions.
+- Source-only correction; no schema, customer-data or mail migration.
+
 ## 2026-11-30 — manual self-declarations available in PROD
 
 Targeted production application `7b159152` adds CHG-045 on the existing 0058 line,

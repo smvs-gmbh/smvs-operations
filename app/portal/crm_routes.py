@@ -1560,15 +1560,20 @@ def crm_self_declarations(
     )
 
 
-def declaration_form(request, session, declaration=None, mah_id=None):
+def declaration_form(request, session, declaration=None, mah_id=None, *, submitted=None, error=None, duplicates=None, status_code=200, response_mode=False):
     source = manual_declarations.source_values(session, declaration) if declaration else {}
+    submitted = submitted or {}
+    if submitted.get("mah_id", "").isdigit():
+        mah_id = int(submitted["mah_id"])
     return templates.TemplateResponse(request=request, name="crm_self_declaration_form.html", context={
-        "title": "Edit self-declaration" if declaration else "New self-declaration",
+        "title": "Record manual response" if response_mode else "Edit self-declaration" if declaration else "New self-declaration",
         "active": "crm", "crm_section": True, "declaration": declaration, "source": source,
         "mahs": session.scalars(select(CRMMah).where(CRMMah.archived_at.is_(None)).order_by(CRMMah.name, CRMMah.id)).all(),
         "selected_mah": declaration.mah_id if declaration else mah_id,
         "sales_groups": SALES_FEES, "current_year": utcnow().year,
-    })
+        "submitted": submitted, "error": error, "duplicate_declarations": duplicates or [],
+        "response_mode": response_mode,
+    }, status_code=status_code)
 
 
 @router.get(DECLARATIONS_PATH + "/new", include_in_schema=False)
@@ -1582,9 +1587,17 @@ async def create_self_declaration(request: Request, session: DbSession):
     try:
         declaration = manual_declarations.save_entry(session, data, manual_declarations.actor(request))
         session.commit()
+    except manual_declarations.DuplicateDeclaration as exc:
+        session.rollback()
+        duplicates = session.scalars(select(CRMSelfDeclaration).where(CRMSelfDeclaration.id.in_(exc.identifiers)).order_by(CRMSelfDeclaration.id)).all()
+        if len(duplicates) == 1 and manual_declarations.response_available(session, duplicates[0]):
+            return declaration_form(request, session, duplicates[0], submitted=data,
+                                    error="An invitation already exists for this MAH and data year. Review your entries and save the response to the existing declaration.",
+                                    duplicates=duplicates, status_code=409, response_mode=True)
+        return declaration_form(request, session, submitted=data, error=str(exc), duplicates=duplicates, status_code=409)
     except ValueError as exc:
         session.rollback()
-        raise HTTPException(409 if str(exc).startswith("A self-declaration already") else 422, str(exc)) from None
+        return declaration_form(request, session, submitted=data, error=str(exc), status_code=422)
     return RedirectResponse(f"{DECLARATIONS_PATH}/{declaration.id}", status_code=303)
 
 
@@ -1640,6 +1653,36 @@ async def calculate_declaration(request: Request, identifier: int, session: DbSe
     return RedirectResponse(f"{DECLARATIONS_PATH}/{identifier}#fees", status_code=303)
 
 
+@router.get(DECLARATIONS_PATH + "/{identifier}/response", include_in_schema=False)
+def manual_response_form(request: Request, identifier: int, session: DbSession):
+    declaration = session.get(CRMSelfDeclaration, identifier)
+    if not declaration:
+        raise HTTPException(404, "Self-declaration not found.")
+    if not manual_declarations.response_available(session, declaration):
+        raise HTTPException(409, "This declaration is not awaiting a manual response or already has billing data.")
+    return declaration_form(request, session, declaration, response_mode=True)
+
+
+@router.post(DECLARATIONS_PATH + "/{identifier}/response", include_in_schema=False)
+async def save_manual_response(request: Request, identifier: int, session: DbSession):
+    data = await review_form(request)
+    declaration = session.get(CRMSelfDeclaration, identifier, with_for_update=True)
+    if not declaration:
+        raise HTTPException(404, "Self-declaration not found.")
+    if data.get("version") != str(declaration.version):
+        raise HTTPException(409, "This declaration changed. Reload it before recording a response.")
+    try:
+        manual_declarations.record_response(session, declaration, data, manual_declarations.actor(request))
+        session.commit()
+    except ValueError as exc:
+        session.rollback()
+        return declaration_form(request, session, declaration, submitted=data, error=str(exc), status_code=422, response_mode=True)
+    except StaleDataError:
+        session.rollback()
+        raise HTTPException(409, "This declaration changed. Reload it before recording a response.") from None
+    return RedirectResponse(f"{DECLARATIONS_PATH}/{identifier}#fees", status_code=303)
+
+
 @router.get(DECLARATIONS_PATH + "/{identifier}", include_in_schema=False)
 def crm_self_declaration(
     request: Request,
@@ -1678,6 +1721,9 @@ def crm_self_declaration(
             "source": source,
             "calculation": (declaration.local_data or {}).get("calculation"),
             "manual_entry": (declaration.local_data or {}).get("entry") is not None,
+            "manual_editable": not declaration.source_row_id and (declaration.local_data or {}).get("entry") is not None,
+            "response_available": manual_declarations.response_available(session, declaration),
+            "original_source": manual_declarations.imported_values(session, declaration),
             "declaration_history": list(reversed((declaration.local_data or {}).get("history", []))),
             "mah": session.get(CRMMah, declaration.mah_id)
             if declaration.mah_id
