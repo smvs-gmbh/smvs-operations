@@ -1494,3 +1494,42 @@ rollout remain outside this executed checkpoint.
   redaction, setup/revocation and source-message escaping checks. Packagers are
   checked in isolation. No schema, auth policy, SendGrid settings or business data
   migration. Browser review and actual environment rollout are recorded separately.
+
+
+### CHG-043 executed DEV/TEST checkpoint — 2026-11-30
+
+Final application `bc75b393315d9a8c2433b6da746ab86a5c63b5dd`, schema 0060
+unchanged, is installed in DEV and TEST. The preceding source `9994c7c` introduced
+the feature; `57a80ae` supplies footer CSS in staff previews/local workspace;
+`bc75b39` retains already-validated flattened pack values when a raw field is absent.
+No original payload is reconstructed or altered by that display fallback.
+
+- 661 full local application tests passed. The footer-route adjustment passed 48
+  relevant checks and the final display fallback passed 19. Forty isolated tests
+  passed on the TEST host, including source-data scope/escaping and public Connect
+  distribution isolation. The new helper has no core/database dependency and adds
+  no templating dependency to the stateless Connect service.
+- Chrome with a native virtual authenticator again exercised onboarding/sign-in,
+  original-data navigation, mobile layout and the actual CSP stylesheet. At 1440 px
+  the footer is one row and 37 px high; at 390 px it wraps without horizontal overflow.
+  Inspected desktop/mobile screenshots are retained in ignored local QA working files.
+- TEST: 727 archive hashes and all 81 table fingerprints preserved at the source-only
+  transition. Runtime JSON is byte-identical; UAT worker, existing keys, role/contact
+  assignments, SendGrid configuration and evidence remain. Five supervised services
+  run on the final source. Protected previous manifest/config/source references:
+  `/var/lib/jelastic/vcs/smvs-operations-test/backups/footer-original-data-bc75b393315d`.
+  The earlier 57a80ae checkpoint has its own retained backup.
+- Actual HTTPS login/access/list entry renders Version bc75b393 and the contact/footer.
+  CSS bytes match the development source. Unauthenticated original-data and public
+  staff paths remain refused. TEST Operations login through localhost:8025 and DEV
+  staff login show the same version; local workspace footer CSS returns successfully.
+  No live participant email was sent. No schema, API credentials or business data
+  migration occurred. PROD and the production Connect deployment were not changed;
+  Connect footer support is implemented/packaged/tested but not published there.
+- Existing source lookup tests were not weakened: the first full run caught the
+  missing footer helper in the Connect package allowlist. The package was corrected
+  and the full isolation test then passed. A local browser render caught the need
+  for the corresponding staff-preview/workspace stylesheet routes; these were
+  corrected and qualified before the final checkpoint.
+
+This is technical pilot evidence, not QMS approval of audit protection or retention.

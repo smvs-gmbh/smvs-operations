@@ -4,13 +4,17 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
-## Unreleased — original NMVS details and shared footer
+## 2026-11-30 — original NMVS details and shared footer (DEV/TEST)
 
 - CHG-043: Show original operation-code eventMessage as Alert explanation; separate
   actual supporting evidence. Extend pack details and add role-scoped Original data.
 - Shared slim address/build-version/copyright footer on active Operations, Alert
   Desk and Connect pages. Public package isolation preserved; no schema migration.
-- 661 application tests passed. Installation/visual verification recorded separately.
+- Final app bc75b393 is installed in DEV/TEST, schema 0060 unchanged. 727 source
+  hashes and 81 unchanged table fingerprints verified; runtime configuration retained.
+  661 local / 40 hosted isolated tests pass; desktop footer 37 px, mobile checked.
+- Production unchanged. Connect footer is implemented and packaged, not published
+  to production. See the executed CHG-043 checkpoint for scope and evidence.
 
 ## 2026-11-29 — passkey onboarding, scan entry and Hub closure (DEV/TEST)
 
