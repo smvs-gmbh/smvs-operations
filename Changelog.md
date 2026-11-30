@@ -494,3 +494,15 @@ original-data tests were adapted to the retained PROD sign-in fixture and then
 pass for both participant roles. Chrome case/original views pass at 1440/390/320 px
 without horizontal overflow. No real mail or business write is used.
 Native hosted qualification and deployment acceptance follow separately.
+
+
+## 2026-11-30 — display package installed on PROD
+
+Targeted application `4d800cef` now serves Alert explanation, grouped pack data,
+country flags, permitted Location/PLU, fuller Original data and the shared footer
+on Operations, Alert Desk and Connect. Schema/authentication/Hub policy remain
+unchanged. Nginx config `b55b7cc0` allows the exact footer CSS route (development
+counterpart `963c802`). 670 local / 666 hosted tests pass with four known SQLite
+migration exclusions. Source/configuration/data preservation and actual HTTPS
+version/footer/access checks pass. Deployment/rollback evidence:
+[display package](docs/deployment/DISPLAY-PACKAGE-PRODUCTION-2026-11-30.md).
