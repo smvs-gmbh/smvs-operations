@@ -70,3 +70,20 @@ The original pre-migration backup is the adjacent directory without `-retry`.
 Source rollback may retain additive schema 0058_manual_declarations; never remove
 manual data/calculation history or restore stale production rows to force a
 schema downgrade. This is technical pilot evidence, not a QMS-approved baseline.
+
+## Pending-invitation response correction
+
+Owner reports a duplicate-MAH/year refusal for Sintetica. Read-only diagnosis
+identifies data year 2025, record 601, an imported Selfdeclaration sent without
+packs, sales group or invoice reference. Add Record manual response on that
+existing record and a populated duplicate-review form with explicit Save response.
+Preserve the immutable staging row and original billing evidence; retain a local
+response overlay and event history. MAH/year are fixed. Billing references,
+completed responses and stale versions are protected. Editing an unbilled manual
+response clears the current calculation and retains prior calculation history.
+No schema/configuration change or automatic customer update is required.
+
+44 relevant CRM/fee tests pass on the targeted production branch and development.
+The browser flow verifies duplicate-review input preservation, explicit save to
+the pending record, fee calculation and correction at 1440/390/320 px without
+overflow, using isolated synthetic data only. Native/deployment results follow.

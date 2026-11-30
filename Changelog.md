@@ -464,3 +464,10 @@ source hashes, 80 unchanged table counts and 39 protected value projections.
 612 declarations/85 drafts retained; temporary ALTER identity removed, runtime
 DML/configuration unchanged. Authenticated form and transient net-fee check pass;
 no invoice/email/test record created. Authentication/Hub upgrades remain excluded.
+
+## 2026-11-30 — record a response to an existing declaration invitation
+
+Add Record/Edit manual response for imported pending invitations. Duplicate
+creation offers a populated review/confirmation form instead of a bare JSON
+error. Preserve the original source/billing data, lock MAH/year, refuse billed
+records and retain correction/calculation history. No schema or mail change.

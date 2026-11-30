@@ -760,3 +760,12 @@ The existing API, ownership, version checks, limits and audit receipts are uncha
 There can be only one assigned declaration per MAH/data year through manual entry.
 If a record already exists, open it rather than creating a second declaration.
 Imported source rows remain read-only; their original billing values are preserved.
+
+If an invitation already exists for the selected MAH/data year, **Record manual
+response** on its Actions menu records the received values on that existing
+record. A duplicate creation attempt opens a review form with the entered values
+preserved; **Save response** explicitly confirms the update. Original Airtable
+source rows remain unchanged. The MAH/year are fixed, and records with billing
+references or completed declarations are protected. After saving, use **Calculate
+annual fee**. **Edit manual response** permits corrections before billing and
+invalidates the current calculation while retaining its history.

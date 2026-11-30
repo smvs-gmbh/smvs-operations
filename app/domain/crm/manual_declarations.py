@@ -16,11 +16,62 @@ from app.integration.artifacts.storage import utcnow
 TARIFF = "smvs-annual-fees-v1"
 
 
+class DuplicateDeclaration(ValueError):
+    def __init__(self, identifiers):
+        self.identifiers = identifiers
+        super().__init__("A self-declaration already exists for this MAH and data year. Open that record instead.")
+
+
 def source_values(session, declaration):
+    return {**imported_values(session, declaration), **(declaration.local_data or {}).get("entry", {})}
+
+
+def imported_values(session, declaration):
     if declaration.source_row_id:
         row = session.get(StagingRow, declaration.source_row_id)
         return dict(row.raw_row_json) if row else {}
-    return dict((declaration.local_data or {}).get("entry", {}))
+    return {}
+
+
+def response_available(session, declaration):
+    if not declaration.mah_id or not declaration.source_row_id:
+        return False
+    raw = imported_values(session, declaration)
+    if str(raw.get("Invoice number") or "").strip():
+        return False
+    local = declaration.local_data or {}
+    if local.get("origin") == "manual_response":
+        return declaration.status == "Selfdeclaration received"
+    return (declaration.status in (None, "", "Selfdeclaration sent")
+            and declaration.packs_sold is None
+            and not str(raw.get("RX sales group") or "").strip()
+            and "entry" not in local)
+
+
+def record_response(session, declaration, data, by):
+    if not response_available(session, declaration):
+        raise ValueError("This declaration is not awaiting a manual response or already has billing data.")
+    if data.get("mah_id") != str(declaration.mah_id) or data.get("data_year") != str(declaration.declaration_year):
+        raise ValueError("The MAH and data year of this existing declaration cannot be changed.")
+    _, packs, entry = parse_entry(data)
+    raw = imported_values(session, declaration)
+    base = raw.get("Base fee amount")
+    entry["Base fee amount"] = str(DEFAULT_BASE_FEE if base is None or base == "" else base)
+    timestamp = utcnow().isoformat() + "Z"
+    local = dict(declaration.local_data or {})
+    event = "response_updated" if local.get("origin") == "manual_response" else "response_recorded"
+    local.setdefault("created_at", timestamp)
+    local.setdefault("created_by", by)
+    local["history"] = [*local.get("history", []), {
+        "event": event, "at": timestamp, "by": by, "previous_entry": local.get("entry"),
+        "previous_packs": declaration.packs_sold, "previous_status": declaration.status,
+        "source_row_id": declaration.source_row_id,
+    }]
+    local.update(origin="manual_response", entry=entry)
+    local.pop("calculation", None)
+    declaration.packs_sold = packs
+    declaration.status = "Selfdeclaration received"
+    declaration.local_data = local
 
 
 def actor(request):
@@ -67,8 +118,9 @@ def save_entry(session, data, by, *, declaration=None):
     )
     if declaration:
         duplicate = duplicate.where(CRMSelfDeclaration.id != declaration.id)
-    if session.scalar(duplicate.with_for_update()):
-        raise ValueError("A self-declaration already exists for this MAH and data year. Open that record instead.")
+    existing = session.scalars(duplicate.order_by(CRMSelfDeclaration.id).with_for_update()).all()
+    if existing:
+        raise DuplicateDeclaration(existing)
     timestamp = utcnow().isoformat() + "Z"
     if declaration is None:
         declaration = CRMSelfDeclaration(source_key=hashlib.sha256(uuid4().bytes).hexdigest())
