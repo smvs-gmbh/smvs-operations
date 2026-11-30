@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · SMVS Alert Desk</title>
 <link rel="stylesheet" href="/alerts/design/focused.css"><link rel="stylesheet" href="/alerts/case.css">
-<script defer src="/alerts/login.js"></script></head><body>
+<script defer src="/alerts/login.js"></script><link rel="stylesheet" href="{{ site_footer_css }}"></head><body>
 {% include 'test_banner.html' %}<header>{% include 'brand.html' %}</header>
 <main class="participant-login">
 
@@ -16,4 +16,4 @@
 <section class="action" id="scope-choice" hidden><h2>Choose your organisation</h2><label for="signin-scope">Organisation and role</label><select id="signin-scope"></select><button class="button primary" type="button" id="choose-scope">Continue</button></section>
 <p class="investigation-hint">First time here, or lost your passkeys? Ask SMVS for an onboarding invitation. Email links are only used to set up access.</p>
 <p><a href="/alerts">Already signed in? Open my cases →</a></p>
-</main></body></html>
+</main>{% include 'site_footer.html' %}</body></html>

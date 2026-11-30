@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My account · SMVS Alert Desk</title>
 <link rel="stylesheet" href="/alerts/portal.css"><link rel="stylesheet" href="/alerts/case.css">
-<script defer src="/alerts/login.js"></script></head><body>
+<script defer src="/alerts/login.js"></script><link rel="stylesheet" href="{{ site_footer_css }}"></head><body>
 {% include 'test_banner.html' %}<header class="topbar alert-desk-topbar">{% include 'brand.html' %}</header>
 <main class="portal-workspace alert-desk-workspace participant-account">
 {% if not profile.setup %}{% set workspace_navigation = true %}{% set account_active = true %}{% include 'participant_navigation.html' %}{% endif %}
@@ -19,4 +19,4 @@
 <aside class="notice" id="reauth-required" hidden><strong>For this change, please sign in again.</strong><p><a href="/alerts/login?next=account" id="reauth-link">Sign in to continue →</a></p></aside>
 <p id="participant-login-status" role="status" aria-live="polite"></p>
 <button class="portal-button portal-button-secondary" type="button" id="sign-out">Sign out</button>
-</main></body></html>
+</main>{% include 'site_footer.html' %}</body></html>

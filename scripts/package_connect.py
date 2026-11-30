@@ -9,6 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "app/__init__.py",
+    "app/site.py",
+    "app/portal/templates/site_footer.html",
+    "app/portal/static/site-footer.css",
     "app/connect/__init__.py",
     "app/connect/gateway.py",
     "app/connect/settings.py",
@@ -27,6 +30,8 @@ def package(output):
     for name in ("requirements.txt", "README.md", "start-connect.sh"):
         files[name] = (ROOT / "deploy/connect" / name).read_bytes()
     files["connect.env.example"] = (ROOT / "config/connect.env.example").read_bytes()
+    build_id = hashlib.sha256(b"".join(hashlib.sha256(v).digest() for _, v in sorted(files.items()))).hexdigest()
+    files["RELEASE.json"] = json.dumps({"build_id": build_id}).encode()
     manifest = {
         name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())
     }

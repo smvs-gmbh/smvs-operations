@@ -14,6 +14,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app.registration import service
 from app.registration.crypto import cipher
+from app.site import FOOTER_CSS, decorate_html
 
 MAX_BODY = 128 * 1024
 
@@ -152,8 +153,12 @@ def create_app(settings, factory):
     @app.get("/confirm", response_class=HTMLResponse)
     def confirmation():
         return HTMLResponse(
-            (Path(__file__).parent / "templates/confirm.html").read_text()
+            decorate_html((Path(__file__).parent / "templates/confirm.html").read_text())
         )
+
+    @app.get("/assets/site-footer.css")
+    def footer_stylesheet():
+        return FileResponse(FOOTER_CSS, media_type="text/css")
 
     @app.get("/assets/confirmation.js")
     def confirmation_script():

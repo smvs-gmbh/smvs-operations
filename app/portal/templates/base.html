@@ -11,7 +11,7 @@
   {% if active == 'workflows' %}<script src="{{ request.url_for('portal_static', path='record-actions.js') }}?v=registration-workflow-1" type="module"></script>{% endif %}
   {% block table_views %}<script src="{{ request.url_for('portal_static', path='portal-list-views.js') }}?v=dates-1" type="module"></script>{% endblock %}
   <script src="{{ request.url_for('portal_static', path='table-csv.js') }}?v=crm-cutover-1" type="module"></script>
-</head>
+<link rel="stylesheet" href="{{ site_footer_css }}"></head>
 <body>
 <aside class="sidebar">
   <a class="brand brand-official" href="/" aria-label="SMVS Operations">
@@ -114,7 +114,7 @@
     {% if request.state.crm_view_config is defined and request.state.crm_view_config.retired_fields %}<p class="notice" role="alert" data-retired-view>This view uses removed fields. No records are shown. Open Configure view → Conditions and replace or remove the affected conditions or sorting.</p>{% endif %}
     {% if synthetic_smoke|default(false) or smoke_test_dataset|default(false) %}<aside class="notice" role="note"><strong>SMOKE TEST · Synthetic data only.</strong> These records do not describe real medicines or packs. No NMVS or AMS Hub retrieval is available.</aside>{% endif %}
     {% block content %}{% endblock %}
-    <footer class="page-footer">SMVS Operations <span>{% if imports_section %}Import schedules, data coverage and retrieval history.{% elif upload_section %}Product and batch context · No evidence for an individual serial number.{% elif pack_audit_section %}Technical pack history · Source evidence remains separate from investigation decisions.{% elif exception_section %}NMVS source observations · Swiss product names from SAI.{% elif activity_section %}NMVS Reporting API · Exception counts are not alert counts.{% elif participant_section %}Organisations and Locations from the NMVS snapshot · Source statuses are unchanged.{% else %}Swiss names from Refdata SAI · NMVS states remain separate.{% endif %}</span></footer>
+    {% include 'site_footer.html' %}
   </main>
 </div>
 </body>

@@ -40,6 +40,7 @@ from app.alert_desk.schema import (
 )
 from app.connect.protocol import PRIVATE_HEADERS as CONNECT_PRIVATE_HEADERS
 from app.connect.protocol import bounded_json, json_object
+from app.site import configure_templates
 
 PRIVATE_HEADERS = {
     **CONNECT_PRIVATE_HEADERS,
@@ -57,6 +58,8 @@ RETURN_COOKIE = "alert_desk_login_return"
 SCAN_COOKIE = "alert_desk_scan_return"
 DESIGN_STYLES = {"focused.css", "compact.css", "columns.css"}
 templates = Jinja2Templates(directory=str(ASSETS))
+
+configure_templates(templates, "/alerts/site-footer.css")
 
 
 def template_context(request, case, *, my_cases_url="/alerts"):
@@ -391,6 +394,11 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
             ASSETS.parent / "portal" / "static" / "portal.css", media_type="text/css"
         )
 
+    @app.get("/alerts/site-footer.css")
+    def footer_stylesheet():
+        from app.site import FOOTER_CSS
+        return FileResponse(FOOTER_CSS, media_type="text/css")
+
     @app.get("/alerts/case.css")
     def stylesheet():
         return FileResponse(ASSETS / "case.css", media_type="text/css")
@@ -474,6 +482,13 @@ def create_app(secret, *, transport=None, public_origin=PUBLIC_ORIGIN, private_o
             secure=public_origin.startswith("https://"),
         )
         return response
+
+    @app.get("/alerts/{identifier:int}/original-data")
+    async def original_data_page(request: Request, identifier: int):
+        result = await forward("GET", f"/access/alerts/{identifier}/original-data",
+                               session=request.cookies.get(ACCESS_COOKIE))
+        return templates.TemplateResponse(request=request, name="original_data.html", context={
+            "original": result, "identifier": identifier, "synthetic_smoke": result.get("synthetic", False)})
 
     @app.get("/alerts/{identifier:int}")
     async def organisation_case(request: Request, identifier: int):

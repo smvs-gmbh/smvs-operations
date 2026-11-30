@@ -14,11 +14,14 @@ from app.portal import queries
 from app.portal.crm_record_origin import related_record_url
 from app.portal.record_navigation import filter_query, list_record_navigation
 from app.portal.snapshot_fields import BATCH_FIELDS, PRODUCT_FIELDS
+from app.site import configure_templates
 
 DbSession = Annotated[Session, Depends(get_session)]
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+configure_templates(templates, "/portal-static/site-footer.css")
 
 
 def number(value):

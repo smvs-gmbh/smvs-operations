@@ -4,6 +4,14 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## Unreleased — original NMVS details and shared footer
+
+- CHG-043: Show original operation-code eventMessage as Alert explanation; separate
+  actual supporting evidence. Extend pack details and add role-scoped Original data.
+- Shared slim address/build-version/copyright footer on active Operations, Alert
+  Desk and Connect pages. Public package isolation preserved; no schema migration.
+- 661 application tests passed. Installation/visual verification recorded separately.
+
 ## 2026-11-29 — passkey onboarding, scan entry and Hub closure (DEV/TEST)
 
 - CHG-040: Email invitations grant setup-only access. Returning participants use

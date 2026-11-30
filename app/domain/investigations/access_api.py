@@ -266,6 +266,15 @@ def install(app, sessions, secret):
         )
         return requested, own
 
+    @app.get("/access/alerts/{identifier}/original-data")
+    def original_data(identifier: int, token: Annotated[str, Depends(capability)]):
+        from app.domain.investigations.source_data import original_fields
+        with sessions() as session:
+            grant, crm = active(session, token)
+            record = current_case(session, grant, crm, identifier)
+            return {"alert": record.unique_alert_id, "fields": original_fields(record, grant.role),
+                    "observed_at": utc(record.last_observed_at), "synthetic": smoke.is_record(record)}
+
     @app.get("/access/alerts/{identifier}")
     def read_case(identifier: int, token: Annotated[str, Depends(capability)]):
         with sessions() as session:

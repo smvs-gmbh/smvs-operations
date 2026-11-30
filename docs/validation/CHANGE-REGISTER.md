@@ -1459,3 +1459,38 @@ Existing business evidence and recorded recovery events must survive any repair.
 System-validation approval, manipulation-resistant archival/five-year retention,
 VerifyIt identity-based login, full Hub change-feed synchronisation and a production
 rollout remain outside this executed checkpoint.
+
+
+## CHG-043 — Source explanation, participant original data and shared footer (2026-11-30)
+
+- Owner requests more pack details, Original data, and a slim three-column footer.
+  Use NMVS `eventMessage` as the original operation-code explanation. Do not infer
+  text from alert type or relabel generic guidance as evidence. If absent, state
+  that NMVS did not supply the operation-code message. Supporting evidence is
+  separate and requires actual batch-reference or correlated Pack Audit data.
+- Add supplied/stored expiry, stored batch, pack/target state, transaction ID,
+  source market, business process, API version, intermarket/manual-entry flags.
+  Preserve original values and explicit missing data. SAI remains the displayed
+  product/MAH source; original NMVS product name is labelled only on Original data.
+- Original data is a current-CRM/location/namespace/role-checked read-only projection,
+  not a raw unfiltered payload export. Explicit allowlist excludes future unknown
+  fields, client/user-agent data and other locations' identifiers. Only the End User
+  receives their own originating organisation/location fields. Setup, revoked and
+  foreign-case access is refused; HTML in source strings remains escaped.
+- Shared footer for active Operations, Alert Desk and Connect/confirmation pages:
+  SMVS GmbH | Baarerstrasse 2 | 6300 Zug | alerts@smvs-gmbh.ch; build version;
+  copyright 2026. Three columns in one row on wide screens, responsive wrapping on
+  phones. One shared CSS/template; no inline styles or new Connect dependencies.
+  Public distribution allowlists include only the helper/footer assets and retain
+  isolation from core, models, database drivers and credentials. Connect archive
+  carries its own content-based build identifier; committed gateway/TEST releases
+  display the source commit. Unknown versions are not invented.
+- SSH read-only diagnosis of `gate.jpc.infomaniak.com:3022`: JSSHProxy selects
+  `curve25519-sha256`. The OpenSSH post-quantum warning concerns the provider SSH
+  gateway's key exchange. App/Nginx/Apache changes do not upgrade that gateway.
+  No SSH algorithm, warning suppression, firewall or provider configuration changed.
+  Reference: https://www.openssh.org/pq.html (checked 2026-11-30).
+- Local qualification: 661 application tests passed, including added source-scope,
+  redaction, setup/revocation and source-message escaping checks. Packagers are
+  checked in isolation. No schema, auth policy, SendGrid settings or business data
+  migration. Browser review and actual environment rollout are recorded separately.

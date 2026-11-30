@@ -16,6 +16,7 @@ from app.connect.protocol import (
     verify_signature,
 )
 from app.registration.schema import parse_submission, submission_shape
+from app.site import FOOTER_CSS, decorate_html
 
 ASSETS = Path(__file__).resolve().parents[1] / "registration/templates"
 
@@ -116,11 +117,15 @@ def create_app(settings, *, transport=None):
 
     @app.get("/")
     def home():
-        return HTMLResponse((ASSETS / "home.html").read_text())
+        return HTMLResponse(decorate_html((ASSETS / "home.html").read_text()))
 
     @app.get("/confirm")
     def page():
-        return HTMLResponse((ASSETS / "confirm.html").read_text())
+        return HTMLResponse(decorate_html((ASSETS / "confirm.html").read_text()))
+
+    @app.get("/assets/site-footer.css")
+    def footer_stylesheet():
+        return FileResponse(FOOTER_CSS, media_type="text/css")
 
     @app.get("/assets/confirmation.js")
     def script():
