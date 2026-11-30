@@ -550,3 +550,15 @@ CHG-039 installed on DEV/TEST/PROD from `1a6d2cb1`; source/CSP and existing data
 configuration checks pass. TEST: 35 hosted checks, 80 tables preserved. PROD:
 36 protected tables preserved. No schema, MFA/session policy or SendGrid setting
 change; no real acceptance-test mail sent.
+
+
+## 2026-11-30 — display package installed on PROD
+
+Targeted application `4d800cef` now serves Alert explanation, grouped pack data,
+country flags, permitted Location/PLU, fuller Original data and the shared footer
+on Operations, Alert Desk and Connect. Schema/authentication/Hub policy remain
+unchanged. Nginx config `b55b7cc0` allows the exact footer CSS route (development
+counterpart `963c802`). 670 local / 666 hosted tests pass with four known SQLite
+migration exclusions. Source/configuration/data preservation and actual HTTPS
+version/footer/access checks pass. Deployment/rollback evidence:
+[display package](docs/deployment/DISPLAY-PACKAGE-PRODUCTION-2026-11-30.md).

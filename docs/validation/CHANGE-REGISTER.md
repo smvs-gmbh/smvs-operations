@@ -1884,3 +1884,15 @@ an ad hoc request, not a new invoicing feature. CHG-003 manipulation-resistance,
 minimum five-year retention and restoration validation have explicit high owner
 priority. No application, database, server or customer-data change accompanies
 this requirements clarification; current deployed edit guards remain in place.
+
+
+## 2026-11-30 — display package installed on PROD
+
+Targeted application `4d800cef` now serves Alert explanation, grouped pack data,
+country flags, permitted Location/PLU, fuller Original data and the shared footer
+on Operations, Alert Desk and Connect. Schema/authentication/Hub policy remain
+unchanged. Nginx config `b55b7cc0` allows the exact footer CSS route (development
+counterpart `963c802`). 670 local / 666 hosted tests pass with four known SQLite
+migration exclusions. Source/configuration/data preservation and actual HTTPS
+version/footer/access checks pass. Deployment/rollback evidence:
+[display package](../deployment/DISPLAY-PACKAGE-PRODUCTION-2026-11-30.md).
