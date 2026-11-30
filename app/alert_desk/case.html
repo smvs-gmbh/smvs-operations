@@ -55,7 +55,7 @@
                 {% if case.mah %}<span>MAH</span><strong>{{ case.mah }}</strong>{% endif %}
               </div>
               <dl>
-                {% for label, value in [('Product code', case.product_code), ('Submitted batch', case.batch), ('Submitted serial number', case.serial), ('Attempted operation', case.operation), ('Operation code', case.operation_code)] %}
+                {% for label, value in [('Product code', case.product_code), ('Submitted batch', case.batch), ('Submitted serial number', case.serial), ('Attempted operation', case.operation)] %}
                 {% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}
                 {% endfor %}
                 {% for item in case.pack_details|default([]) %}

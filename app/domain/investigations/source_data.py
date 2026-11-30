@@ -49,7 +49,6 @@ def pack_details(record):
         for key, attribute in (
             ("productCodeScheme", "product_code_scheme"),
             ("storedBatchNumber", "stored_batch"),
-            ("transactionID", "transaction_id"),
             ("sourceMarket", "source_market"),
             ("sourceBusinessProcess", "business_process"),
         )
@@ -63,26 +62,7 @@ def pack_details(record):
             ("Stored expiry date", "storedExpiryDate"),
             ("Reported pack state", "currentPackState"),
             ("Requested target state", "requestedPackTargetState"),
-            ("Transaction ID", "transactionID"),
             ("Source market", "sourceMarket"),
             ("Business process", "sourceBusinessProcess"),
-            ("API version", "apiVersion"),
         )
-    ] + [
-        {
-            "label": "Intermarket",
-            "value": "Yes"
-            if record.is_intermarket == 1
-            else "No"
-            if record.is_intermarket == 0
-            else None,
-        },
-        {
-            "label": "Manual entry",
-            "value": "Yes"
-            if source.get("manualEntry") is True
-            else "No"
-            if source.get("manualEntry") is False
-            else None,
-        },
     ]
