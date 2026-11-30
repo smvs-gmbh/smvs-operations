@@ -128,3 +128,15 @@ through the same action. This replaces the automatic detail-page fee preview.
 Schema 0061 adds nullable local provenance/calculation history and a version counter
 to existing declarations. No Tally intake, invitation dispatch, VAT calculation,
 discount policy or Bexio invoice creation is added by this package.
+
+
+## Deferred Bexio correction workflow — owner decision 2026-11-30
+
+Invoices are created in Bexio. Remove the legacy invoice reference from the
+self-declaration workflow in a later package, retaining historical evidence.
+A declaration may need correction after invoicing; design an explicit reviewed
+workflow to compare the revised fee with the invoiced amount and initiate the
+appropriate Bexio invoice correction. Preserve original declaration/calculation
+versions and invoice history. Do not automatically overwrite an issued invoice
+or remove the current billed-record guard before that workflow is implemented.
+This is recorded for later work; no application or production behaviour changes.
