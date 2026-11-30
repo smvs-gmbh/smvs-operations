@@ -452,3 +452,23 @@ def test_operations_recovery_route_is_stale_guarded_and_reports_delivery_failure
         )
         response = staff.post(path, data={**data, "basis": new_basis}, headers=HEADERS)
         assert response.status_code == 200 and sent == ["mah@example.test"]
+
+
+def test_legacy_acceptance_requires_passkey_setup_until_a_key_is_registered(login, monkeypatch):
+    client, factory, _ = login
+    monkeypatch.setenv("ALERT_DESK_PILOT_SECRET", SECRET)
+    from app.portal.collaboration_routes import access_directory
+
+    with factory.begin() as session:
+        grant = session.scalar(select(AlertDeskAccess).where(AlertDeskAccess.role == "mah"))
+        identifier = grant.id
+        grant.accepted_at = pilot.now() - timedelta(days=2)
+        grant.invite_expires_at = pilot.now() - timedelta(days=1)
+    with factory() as session:
+        row = next(row for row in access_directory(session) if row["grant"] and row["grant"].id == identifier)
+        assert row["status"] == "Passkey setup required"
+    setup_session(client, factory)
+    register(client)
+    with factory() as session:
+        row = next(row for row in access_directory(session) if row["grant"] and row["grant"].id == identifier)
+        assert row["status"] == "Passkey configured"
