@@ -568,7 +568,10 @@ def create_workspace(factory, *, origin=ORIGIN):
 
     # Serve the participant assets without exposing application files.
     @app.get("/case-assets/{name}")
-    def asset(name: Literal["case.css", "case.js", "comment-templates.js", "attachments.js", "portal.css"]):
+    def asset(name: Literal["case.css", "case.js", "comment-templates.js", "attachments.js", "portal.css", "site-footer.css"]):
+        if name == "site-footer.css":
+            from app.site import FOOTER_CSS
+            return FileResponse(FOOTER_CSS, media_type="text/css")
         if name == "portal.css":
             return FileResponse(ASSETS.parent / "portal/static/portal.css", media_type="text/css")
         return FileResponse(ASSETS / name)
