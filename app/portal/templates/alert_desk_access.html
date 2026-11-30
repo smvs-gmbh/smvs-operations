@@ -12,7 +12,7 @@
 {{ ui.list_metrics('Invitation overview', [
   ('CRM alert assignments', rows|length|number, ''),
   ('Invitation sent', sent_count|number, ''),
-  ('Access confirmed', confirmed_count|number, '')
+  ('Email verified', confirmed_count|number, '')
 ]) }}
 <p><a class="audit-link" href="/workflows/alert-desk/review">Priority review →</a></p>
 {% if test_mailbox_url == "/workflows/alert-desk/mailbox" %}<p class="notice">{% if mail_mode == "sendgrid" %}TEST email uses SendGrid for approved recipients only.{% else %}Capture mode is active; no external email is sent.{% endif %} <a href="/workflows/alert-desk/deliveries">View email deliveries →</a></p>{% endif %}
@@ -52,6 +52,14 @@
           <td>{{ 'MAH' if row.role == 'mah' else 'End User' }}</td>
           <td>{{ row.status }}{% if row.grant and row.grant.sent_at %}<br>{{ row.grant.sent_at.strftime('%Y-%m-%d %H:%M') }} UTC{% endif %}</td>
           <td>{% if row.grant and not row.grant.revoked_at %}
+            <details><summary>Restore access</summary>
+            <p>Verify the person's identity before resetting access. Reset invalidates all passkeys, sessions and previous invitations for this organisation and role.</p>
+            <form method="post" action="/workflows/alert-desk/{{ row.grant.id }}/onboarding">
+              <input type="hidden" name="basis" value="{{ row.grant.invited_at.isoformat() }}">
+              <label>Identity check / reason<textarea name="reason" minlength="10" maxlength="1000" required></textarea></label>
+              <button type="submit" name="mode" value="resend" class="portal-button">Resend setup invitation</button>
+              <button type="submit" name="mode" value="reset" class="portal-button portal-button-secondary">Reset access and send invitation</button>
+            </form></details>
             <form method="post" action="/workflows/alert-desk/{{ row.grant.id }}/revoke">
               <input type="hidden" name="action" value="revoke">
               <button type="submit" class="portal-button">Revoke access</button>

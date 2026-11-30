@@ -41,7 +41,7 @@ async function run(button, work) {
   const feedback = document.querySelector('#signin-feedback');
   if (feedback) feedback.hidden = true;
   try { await work(); } catch (error) {
-    signInStatus(error.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. You can request an email sign-in link instead.' : error.message, 'Sign-in not completed', 'error', true);
+    signInStatus(error.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. Try again, or contact SMVS if you have lost your passkeys.' : error.message, 'Sign-in not completed', 'error', true);
   } finally { button.disabled = false; }
 }
 async function passkey(mode, body = {}) {
@@ -83,7 +83,7 @@ form?.addEventListener('submit', async event => {
     button.textContent = requested ? 'Request another link' : label;
   }
 });
-document.querySelector('#consume-magic')?.addEventListener('click', event => run(event.target, async () => completed(await post('consume', {token: magic}))));
+document.querySelector('#consume-magic')?.addEventListener('click', () => location.replace('/alerts/login'));
 document.querySelector('#choose-scope')?.addEventListener('click', event => run(event.target, async () => completed(await post('scope', {scope: Number(document.querySelector('#signin-scope').value)}))));
 async function accountData() {
   const response = await fetch('/alerts/auth/account');
@@ -107,6 +107,7 @@ async function loadKeys() {
     text.textContent = `Added ${key.created_at.slice(0, 10)}`;
     const button = document.createElement('button'); button.className = 'account-revoke'; button.textContent = 'Revoke…';
     button.setAttribute('aria-label', `Revoke passkey added ${key.created_at}`);
+    if (data.keys.length === 1) { button.disabled = true; button.title = 'Add another passkey before revoking your last passkey.'; }
     button.addEventListener('click', () => run(button, async () => {
       if (!await readyForChange()) return;
       if (confirm('Revoke this passkey and sign out all sessions for this organisation and role?')) { await post('revoke', {key: key.id}); location.replace('/alerts/login'); }
@@ -115,8 +116,8 @@ async function loadKeys() {
 }
 document.querySelector('#register-passkey')?.addEventListener('click', event => run(event.target, async () => {
   if (!await readyForChange()) return;
-  await passkey('create');
-  location.replace('/alerts?notice=passkey-added');
+  const result = await passkey('create');
+  location.replace(result.next && result.next !== '/alerts' ? result.next : '/alerts?notice=passkey-added');
 }));
 document.querySelector('#sign-out')?.addEventListener('click', event => run(event.target, async () => { await post('logout'); location.replace('/alerts/login'); }));
 if (document.querySelector('#passkey-list')) loadKeys().catch(error => { state.textContent = error.message; });

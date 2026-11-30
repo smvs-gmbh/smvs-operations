@@ -444,14 +444,15 @@ def access_directory(session):
         elif not active:
             status = "Access revoked" if grant.revoked_at else "CRM assignment changed"
         elif grant.accepted_at:
-            status = "Access confirmed"
+            from app.domain.investigations.participant_auth import has_passkey
+            status = "Passkey configured" if has_passkey(session, grant, os.environ.get("ALERT_DESK_PILOT_SECRET", "")) else "Setup started"
         elif not grant.sent_at:
             status = "Delivery unconfirmed"
         else:
             status = (
                 "Sent"
                 if grant.invite_expires_at > pilot.now()
-                else "Invited · sign-in available"
+                else "Setup invitation expired"
             )
         rows.append(
             {
@@ -537,7 +538,7 @@ def render_access_directory(request, session, notice=None):
             "sent_count": sum(
                 bool(row["grant"] and row["grant"].sent_at) for row in rows
             ),
-            "confirmed_count": sum(row["status"] == "Access confirmed" for row in rows),
+            "confirmed_count": sum(bool(row["grant"] and row["grant"].accepted_at) for row in rows),
         },
     )
 
@@ -658,6 +659,35 @@ async def send_access_invitations(request: Request, session: DbSession):
         session,
         f"{sent} of {len(selected)} selected invitations accepted by the configured mail service.",
     )
+
+
+@router.post("/workflows/alert-desk/{identifier}/onboarding", include_in_schema=False)
+async def restart_access(request: Request, identifier: int, session: DbSession):
+    actor, data = await pilot_form(request)
+    if data.get("mode") not in {"resend", "reset"}:
+        raise HTTPException(422, "Choose an onboarding action.")
+    grant = session.get(AlertDeskAccess, identifier, with_for_update=True)
+    if not grant or data.get("basis") != grant.invited_at.isoformat():
+        raise HTTPException(409, "Access changed. Reload the directory.")
+    secret = os.environ.get("ALERT_DESK_PILOT_SECRET", "")
+    if len(secret) < 32:
+        raise HTTPException(503, "Alert Desk access is not configured.")
+    try:
+        token, email = access.restart_onboarding(session, grant, secret, actor.id,
+            data.get("reason", ""), reset=data["mode"] == "reset")
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from None
+    session.commit()  # Revocation is effective even if delivery fails.
+    try:
+        await run_in_threadpool(pilot_mail.send_access, email, token)
+    except (OSError, ValueError):
+        return render_access_directory(request, session,
+            "Onboarding restarted, but email delivery was not confirmed. Review delivery history and resend.")
+    grant = session.get(AlertDeskAccess, identifier, with_for_update=True, populate_existing=True)
+    if grant.invite_hash == pilot.digest(token) and not grant.revoked_at:
+        grant.sent_at = pilot.now()
+    session.commit()
+    return render_access_directory(request, session, "Onboarding invitation accepted by the mail service.")
 
 
 @router.post("/workflows/alert-desk/{identifier}/revoke", include_in_schema=False)

@@ -724,6 +724,9 @@ def test_organisation_invitation_and_case_scope(preview_portal, monkeypatch):
             ).status_code
             == 404
         )
+        from tests.investigations.test_participant_login import register
+        assert "Sign in to Alert Desk" in end_user.get("/alerts").text
+        register(end_user, origin=PUBLIC_ORIGIN)
         listing = end_user.get("/alerts").text
         assert "CH-A52-OTHER-CASE" in listing and "DE-FOREIGN" not in listing
         assert (
@@ -826,6 +829,7 @@ def test_organisation_invitation_and_case_scope(preview_portal, monkeypatch):
                 ).status_code
                 == 200
             )
+            register(priority_mah, origin=PUBLIC_ORIGIN)
             mah_cookie = priority_mah.cookies.get(ACCESS_COOKIE)
             mah_finding = {
                 "publication": identifier,
@@ -1017,7 +1021,7 @@ def test_organisation_invitation_and_case_scope(preview_portal, monkeypatch):
             assert not latest_finding(
                 session, session.get(NMVSException, other_batch_id), "end_user"
             )
-        assert "Access confirmed" in web.get(url, headers=nmvo).text
+        assert "Passkey configured" in web.get(url, headers=nmvo).text
         assert (
             web.post(
                 f"{url}/{grant_id}/revoke",
@@ -1034,7 +1038,7 @@ def test_organisation_invitation_and_case_scope(preview_portal, monkeypatch):
         expired.revoked_at = None
         expired.session_expires_at = utcnow() - timedelta(seconds=1)
         assert expired.invite_expires_at > utcnow()
-    assert "Access confirmed" in web.get(url, headers=nmvo).text
+    assert "Passkey configured" in web.get(url, headers=nmvo).text
     previous_invite = sent["alert@example.test"]
     assert (
         "0 of 1 selected invitations accepted"

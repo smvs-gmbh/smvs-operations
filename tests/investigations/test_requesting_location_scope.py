@@ -3,7 +3,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.alert_desk.test_workspace import create_workspace, fixture_database
+from app.alert_desk.test_workspace import bind_fixture_sessions, create_workspace, fixture_database
 from app.domain.investigations import pilot
 from app.domain.investigations.pilot_api import create_app
 from app.domain.mapping import key
@@ -42,6 +42,7 @@ def test_end_user_scope_requires_current_requesting_location_for_reads_and_write
             s.flush()
             ids[label] = row.id
     headers = {"Authorization": "Bearer " + secret, "X-Case-Session": session_token}
+    bind_fixture_sessions(factory, secret)
     try:
         with TestClient(create_app(factory, secret), client=("127.0.0.1", 1234)) as client:
             listing = client.get("/access/alerts", headers=headers)

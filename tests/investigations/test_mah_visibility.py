@@ -3,7 +3,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.alert_desk.test_workspace import create_workspace, fixture_database
+from app.alert_desk.test_workspace import bind_fixture_sessions, create_workspace, fixture_database
 from app.domain.investigations import pilot
 from app.domain.investigations.pilot_api import create_app
 from app.domain.models import AlertDeskAccess, AlertDeskResponseRequest, NMVSException
@@ -26,6 +26,7 @@ def test_mah_policy_is_enforced_for_all_views_search_detail_templates_and_writes
             s.add(row);s.flush();ids[code]=row.id
         other=NMVSException(**{**columns,'alert_key':pilot.digest('other-product'),'unique_alert_id':'OTHER-PRODUCT','error_code':'A24','gtin14':'09999999999999'})
         s.add(other);s.flush();other_id=other.id
+    bind_fixture_sessions(factory, secret)
     headers={'Authorization':'Bearer '+secret,'X-Case-Session':token}
     try:
         with TestClient(create_app(factory,secret),client=('127.0.0.1',1234)) as client:

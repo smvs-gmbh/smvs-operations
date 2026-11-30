@@ -30,7 +30,7 @@ def send_access(email, token):
         email,
         "SMVS Alert Desk | Invitation",
         f"Open your organisation’s Alert Desk: {mail_origin()}/alerts/access#{token}\n\n"
-        "The invitation expires after 24 hours. You will receive a separate code to confirm access.\n\n"
+        "The invitation expires after 24 hours. You will receive a separate code to confirm your email address. Then add a passkey to complete setup. Future sign-ins require a passkey.\n\n"
         "Kind regards,\nSMVS",
     )
 

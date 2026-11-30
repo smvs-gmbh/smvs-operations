@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.alert_desk.test_workspace import create_workspace, fixture_database
+from app.alert_desk.test_workspace import bind_fixture_sessions, create_workspace, fixture_database
 from app.alert_desk.web import ACCESS_COOKIE
 from app.alert_desk.web import create_app as gateway
 from app.domain.investigations import access, audience, pilot, smoke, smoke_seed
@@ -201,6 +201,7 @@ def test_public_smoke_case_and_list_are_marked_and_cannot_read_real_case(dataset
             grant.session_hash = pilot.digest(token)
             grant.session_expires_at = pilot.now() + timedelta(hours=1)
             tokens[role] = token
+    bind_fixture_sessions(factory, SECRET)
     private = create_app(factory, SECRET)
     public = gateway(
         SECRET,
