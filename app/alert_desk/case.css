@@ -154,4 +154,5 @@ header:has(.alert-desk-brand) { gap: 1.5rem; background: #fff; }
 .pack-source-table th:first-child { width: 40%; }
 .pack-source-table tbody th,.pack-source-table tbody td { font-family: ui-monospace, monospace; font-weight: 400; font-size: .76rem; white-space: pre-wrap; }
 .pack-source-table { min-width: 0; }
+.source-provenance { display: block; margin-top: .25rem; color: #596e80; font: .7rem system-ui, sans-serif; }
 @media(max-width:500px) { .pack-pair { grid-template-columns: minmax(0,1fr); } .pack-source-table th:first-child { width: 44%; } }

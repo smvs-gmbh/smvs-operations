@@ -1,5 +1,7 @@
-<div class="pack-source-table"><table aria-label="Original NMVS data">
+<div class="pack-source-table">
+{% if source_retained_fields|default([]) %}<p class="pack-source-note">The retained original API payload is incomplete. Rows marked “Stored exception field” come from separately retained exception values. Missing values have not been reconstructed.</p>{% endif %}
+<table aria-label="Original NMVS data">
 <thead><tr><th scope="col">API field</th><th scope="col">Original value</th></tr></thead><tbody>
-{% for key, value in source_fields.items() %}<tr><th scope="row">{{ key }}</th><td>{% if value is none %}null{% elif value is sameas true %}true{% elif value is sameas false %}false{% else %}{{ value }}{% endif %}</td></tr>
+{% for key, value in source_fields.items() %}<tr><th scope="row">{{ key }}{% if key in source_retained_fields|default([]) %}<span class="source-provenance">Stored exception field</span>{% endif %}</th><td>{% if value is none %}null{% elif value is sameas true %}true{% elif value is sameas false %}false{% else %}{{ value }}{% endif %}</td></tr>
 {% else %}<tr><td colspan="2">No shareable source fields were supplied.</td></tr>{% endfor %}
 </tbody></table></div>
