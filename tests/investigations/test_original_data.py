@@ -106,3 +106,58 @@ def test_source_message_is_escaped_and_footer_is_on_login_and_case(login):
     assert client.get("/alerts/site-footer.css").status_code == 200
     client.cookies.delete(ACCESS_COOKIE)
     assert client.get("/alerts/1/original-data").status_code == 404
+
+
+@pytest.mark.parametrize("role", ["mah", "end_user"])
+def test_partial_demo_source_includes_retained_exception_fields_with_provenance(login, role):
+    client, factory, _ = login
+    with factory.begin() as session:
+        record = session.get(NMVSException, 1)
+        assert set(record.evidence) == {"attemptedOperation"}
+        expected = {
+            "uniqueAlertID": record.unique_alert_id,
+            "errorCode": record.error_code,
+            "productCode": record.product_code,
+            "serialNumber": record.serial_number,
+            "providedBatchNumber": record.provided_batch,
+            "sourceMarket": record.source_market,
+            "sourceBusinessProcess": record.business_process,
+            "productCodeScheme": record.product_code_scheme,
+        }
+        before = dict(record.evidence)
+    setup_session(client, factory, role=role)
+    register(client)
+    response = client.get("/alerts/1/original-data")
+    assert response.status_code == 200
+    assert "Stored exception field" in response.text
+    assert "original API payload is incomplete" in response.text
+    for key, value in expected.items():
+        assert key in response.text and value in response.text
+    for forbidden in ("clientID", "userAgent", "organisationID", "sourceLocationID", "packLastUpdateLocationID"):
+        assert forbidden not in response.text
+    with factory() as session:
+        assert session.get(NMVSException, 1).evidence == before
+
+
+def test_raw_values_and_explicit_nulls_override_retained_values(login):
+    from app.domain.investigations.source_data import original_projection
+
+    _, factory, _ = login
+    with factory() as session:
+        record = session.get(NMVSException, 1)
+        record.evidence = {
+            "productCode": None,
+            "serialNumber": "Raw-Case-Sensitive-Serial",
+            "isIntermarket": False,
+            "alertDateTime": "2026-11-27T11:26:11+01:00",
+            "storedBatchNumber": {"private": "not-a-scalar"},
+            "unknownPrivateField": "never publish",
+        }
+        projection = original_projection(record, "mah")
+        assert projection["fields"]["productCode"] is None
+        assert projection["fields"]["serialNumber"] == "Raw-Case-Sensitive-Serial"
+        assert projection["fields"]["isIntermarket"] is False
+        assert projection["fields"]["alertDateTime"] == "2026-11-27T11:26:11+01:00"
+        assert not {"productCode", "serialNumber", "isIntermarket", "alertDateTime"} & set(projection["retained_fields"])
+        assert "storedBatchNumber" not in projection["fields"]
+        assert "unknownPrivateField" not in projection["fields"]

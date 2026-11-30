@@ -1634,3 +1634,29 @@ No database downgrade or stale data restore is needed for this source-only chang
 
 Production/production Connect are unchanged. The documentation checkpoint commit
 adds this executed record only; DEV and TEST application files match d1a45ccf.
+
+### CHG-044 correction — complete retained demo values (2026-11-30)
+
+Owner observes that DEMO-A7-1 Original data only shows attemptedOperation. Read-only
+TEST diagnosis confirms that its synthetic evidence JSON contains exactly that one
+field and has no retained staging row. Ten other public values are retained as
+mapped exception columns. The strict raw-JSON projection omitted these values.
+
+Keep raw source values authoritative, including explicit null/false/empty values.
+For absent keys only, show the available allowlisted exception-column values and
+mark each such row Stored exception field. The source-table note identifies the
+incomplete original API payload; these are not reconstructed original values.
+Mapped timestamps use UTC ISO format with the same provenance label. Do not use
+SAI names, normalised GTINs, CRM data, observed timestamps as alert timestamps,
+private IDs or arbitrary attributes as original-value fallbacks. Foreign Location
+IDs and unknown fields remain withheld. No source JSON or persisted data is changed.
+The same shared table/notice is used by the separate page and inline disclosure.
+DEV/TEST source-only correction on unchanged schema 0060; PROD outside scope.
+
+Correction qualification: 134 Investigation tests pass, including three added
+regressions for partial demo projection, End User/MAH redaction, unchanged stored
+evidence, raw/null/false precedence and unsupported-value exclusion. Chrome's
+native virtual-authenticator flow and both separate/inline source views pass;
+the inline table now contains more than ten rows with the expected retained
+serial/batch and provenance labels. Desktop/mobile layouts have no overflow.
+Evidence is retained under ignored tmp/original-data-completeness-2026-11-30.

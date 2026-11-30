@@ -4,6 +4,13 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## 2026-11-30 — complete original-data view for partial demo payloads
+
+- Include available retained exception fields when the original JSON lacks a key.
+  Label these rows explicitly; retain raw values, nulls and role-based redaction.
+- Shared inline/separate tables; no invented data, source rewrite or migration.
+  DEV/TEST only; deployed verification follows in CHG-044.
+
 ## 2026-11-30 — grouped pack evidence and Location/PLU (CHG-044)
 
 - Group pack identity, submitted/stored values and attempted operation. Add country

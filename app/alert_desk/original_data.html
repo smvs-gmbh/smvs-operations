@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Original data · SMVS Alert Desk</title><link rel="stylesheet" href="/alerts/portal.css"><link rel="stylesheet" href="/alerts/case.css"><link rel="stylesheet" href="{{ site_footer_css }}"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Original data · SMVS Alert Desk</title><link rel="stylesheet" href="/alerts/portal.css"><link rel="stylesheet" href="/alerts/case.css?v=pack-overview-2"><link rel="stylesheet" href="{{ site_footer_css }}"></head><body>
 {% include 'test_banner.html' %}<header class="topbar alert-desk-topbar">{% include 'brand.html' %}</header>
 <main class="portal-workspace alert-desk-workspace">
 <a href="/alerts/{{ identifier }}">← Case</a>
 <h1>Original data</h1><p>{{ original.alert }} · Observed {{ original.observed_at }}</p>
 <p>NMVS source values available to your organisation and role. Identifying information about other organisations is withheld. These values are separate from Swiss SAI product matching.</p>
-<section class="panel"><div class="panel-heading"><h2>Original NMVS fields</h2></div>{% set source_fields = original.fields %}{% include 'source_table.html' %}</section>
+<section class="panel"><div class="panel-heading"><h2>Original NMVS fields</h2></div>{% set source_fields = original.fields %}{% set source_retained_fields = original.retained_fields|default([]) %}{% include 'source_table.html' %}</section>
 </main>{% include 'site_footer.html' %}</body></html>

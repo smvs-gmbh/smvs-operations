@@ -52,6 +52,50 @@ def original_fields(record, role):
     }
 
 
+def original_projection(record, role):
+    """Keep raw values authoritative; identify retained, mapped fallbacks explicitly.
+
+    Older synthetic/legacy records may only retain a partial API payload. Never
+    reconstruct that payload, use SAI/CRM values, or add private identifier fields.
+    An explicit source null (or unsupported value) must not become a mapped value.
+    """
+    from datetime import UTC
+
+    fields = original_fields(record, role)
+    source = record.evidence or {}
+    retained = []
+    for key, attribute in (
+        ("uniqueAlertID", "unique_alert_id"),
+        ("alertDateTime", "alert_at"),
+        ("transactionID", "transaction_id"),
+        ("errorCode", "error_code"),
+        ("errorMessage", "error_message"),
+        ("productCodeScheme", "product_code_scheme"),
+        ("productCode", "product_code"),
+        ("serialNumber", "serial_number"),
+        ("providedBatchNumber", "provided_batch"),
+        ("storedBatchNumber", "stored_batch"),
+        ("sourceMarket", "source_market"),
+        ("sourceBusinessProcess", "business_process"),
+        ("isIntermarket", "is_intermarket"),
+    ):
+        value = getattr(record, attribute, None)
+        if key in source or value is None:
+            continue
+        if key == "alertDateTime":
+            # Mapped timestamps are UTC; they are not the original timestamp text.
+            value = value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+            value = value.isoformat().replace("+00:00", "Z")
+        elif key == "isIntermarket":
+            value = bool(value)
+        fields[key] = value
+        retained.append(key)
+    fields = {key: fields[key] for key in COMMON_FIELDS if key in fields} | {
+        key: value for key, value in fields.items() if key not in COMMON_FIELDS
+    }
+    return {"fields": fields, "retained_fields": retained}
+
+
 def pack_details(record):
     source = record.evidence or {}
     fallback = {
