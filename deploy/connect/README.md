@@ -31,7 +31,7 @@ process supervisor. The public service has NO mail or cleanup worker.
 On the dedicated Apache host, use ProxyPreserveHost On and forward to loopback.
 Remove its conflicting WSGI alias only after taking a backup and testing the final
 configuration. On NGINX permit only /, /webhooks/tally/registrations, /confirm and the
-two confirmation assets, limit bodies to 128k, apply webhook/confirmation rate
+confirmation assets and /assets/site-footer.css, limit bodies to 128k, apply webhook/confirmation rate
 limits and disable sensitive access logs. Preserve the existing Let's Encrypt
 HTTP challenge and HTTP-to-HTTPS redirect. Reject unknown hostnames/routes.
 
