@@ -471,3 +471,12 @@ Add Record/Edit manual response for imported pending invitations. Duplicate
 creation offers a populated review/confirmation form instead of a bare JSON
 error. Preserve the original source/billing data, lock MAH/year, refuse billed
 records and retain correction/calculation history. No schema or mail change.
+
+
+## 2026-11-30 — pending-response correction deployed
+
+Targeted PROD application `effb4486` is active. Record/Edit manual response and
+populated duplicate confirmation support existing unbilled imported invitations.
+All 44 relevant tests pass locally and natively. Source/configuration and protected
+data fingerprints are verified; Sintetica 2025 form checked read-only. No schema
+or business-data migration, invoice or email. DEV/TEST use `60f8ba0d`.
