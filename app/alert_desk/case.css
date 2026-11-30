@@ -129,3 +129,29 @@ header:has(.alert-desk-brand) { gap: 1.5rem; background: #fff; }
 .attachment-camera-action { display: none; }
 @media(pointer:coarse) { .attachment-camera-action { display: inline-flex; } }
 @media(max-width:500px) { .attachment-selected { flex-wrap: wrap; } .attachment-remove { margin-left: auto; } }
+
+/* Group source evidence without inferring a successful operation or authenticity. */
+.pack-overview { min-width: 0; }
+.pack-section { border-top: 1px solid #dbe5ed; padding: 1rem 0; }
+.pack-section h3 { display: flex; gap: .5rem; align-items: baseline; font-size: .95rem; margin: 0 0 .8rem; color: #314c62; }
+.pack-section h4 { font-size: .9rem; margin: 0 0 .7rem; }
+.supporting .pack-overview dl { margin: 0; }
+.supporting .pack-overview dl > div { display: block; margin: 0; min-width: 0; }
+.pack-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.pack-overview dd { overflow-wrap: anywhere; }
+.pack-identifier { font-family: ui-monospace, monospace; }
+.pack-scheme { display: inline-block; padding: .1rem .35rem; background: #edf4f9; border-radius: 4px; color: #24628e; }
+.pack-state { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: .5rem; align-items: center; padding: .8rem; background: #f1f6fa; border-radius: 6px; }
+.pack-state dt,.pack-pair dt { font-size: .76rem; }
+.pack-state dd,.pack-pair dd { font-size: .87rem; margin: .2rem 0 0; }
+.pack-source-note { font-size: .76rem; color: #596e80; margin: .6rem 0; }
+.pack-last-update { margin-top: 1rem; border-left: 2px solid #dbe5ed; padding-left: .8rem; }
+.pack-original summary,.pack-section > summary { color: #24628e; }
+.pack-comparison,.pack-source-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .82rem; }
+.pack-comparison th,.pack-comparison td,.pack-source-table th,.pack-source-table td { text-align: left; vertical-align: top; padding: .55rem .4rem; border-bottom: 1px solid #dbe5ed; overflow-wrap: anywhere; }
+.pack-comparison th,.pack-source-table thead th { background: #f3f7fa; color: #526a7c; font-weight: 500; }
+.pack-comparison th:first-child { width: 26%; }
+.pack-source-table th:first-child { width: 40%; }
+.pack-source-table tbody th,.pack-source-table tbody td { font-family: ui-monospace, monospace; font-weight: 400; font-size: .76rem; white-space: pre-wrap; }
+.pack-source-table { min-width: 0; }
+@media(max-width:500px) { .pack-pair { grid-template-columns: minmax(0,1fr); } .pack-source-table th:first-child { width: 44%; } }

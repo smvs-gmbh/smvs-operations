@@ -160,3 +160,33 @@ if (form) {
     }
   });
 }
+
+// Load the unchanged, role-filtered source projection only on explicit disclosure.
+(() => {
+  const disclosure = document.querySelector('[data-original-url]');
+  if (!disclosure) return;
+  const status = disclosure.querySelector('[data-original-status]');
+  let loading = false;
+  let loaded = false;
+  disclosure.addEventListener('toggle', async () => {
+    if (!disclosure.open || loaded || loading) return;
+    loading = true;
+    status.textContent = 'Loading original data…';
+    try {
+      const response = await fetch(disclosure.dataset.originalUrl, {
+        credentials: 'same-origin', headers: { Accept: 'text/html' }, cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Source unavailable');
+      const source = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const table = source.querySelector('.pack-source-table');
+      if (!table) throw new Error('Source unavailable');
+      disclosure.querySelector('[data-original-content]').replaceChildren(document.importNode(table, true));
+      loaded = true;
+      status.textContent = '';
+    } catch (_) {
+      status.textContent = 'Original data could not be loaded. Close and reopen this section to retry, or use the link below.';
+    } finally {
+      loading = false;
+    }
+  });
+})();

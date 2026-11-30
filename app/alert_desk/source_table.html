@@ -1,0 +1,5 @@
+<div class="pack-source-table"><table aria-label="Original NMVS data">
+<thead><tr><th scope="col">API field</th><th scope="col">Original value</th></tr></thead><tbody>
+{% for key, value in source_fields.items() %}<tr><th scope="row">{{ key }}</th><td>{% if value is none %}null{% elif value is sameas true %}true{% elif value is sameas false %}false{% else %}{{ value }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="2">No shareable source fields were supplied.</td></tr>{% endfor %}
+</tbody></table></div>

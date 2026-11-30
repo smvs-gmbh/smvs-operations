@@ -4,7 +4,5 @@
 <a href="/alerts/{{ identifier }}">← Case</a>
 <h1>Original data</h1><p>{{ original.alert }} · Observed {{ original.observed_at }}</p>
 <p>NMVS source values available to your organisation and role. Identifying information about other organisations is withheld. These values are separate from Swiss SAI product matching.</p>
-<section class="panel"><div class="panel-heading"><h2>Original NMVS fields</h2></div><div class="table-scroll"><table><thead><tr><th scope="col">Field</th><th scope="col">Original value</th></tr></thead><tbody>
-{% for key, value in original.fields.items() %}<tr><th scope="row">{{ key }}</th><td class="source-value">{% if value is none %}null{% elif value is sameas true %}true{% elif value is sameas false %}false{% else %}{{ value }}{% endif %}</td></tr>{% else %}<tr><td colspan="2">No shareable source fields were supplied.</td></tr>{% endfor %}
-</tbody></table></div></section>
+<section class="panel"><div class="panel-heading"><h2>Original NMVS fields</h2></div>{% set source_fields = original.fields %}{% include 'source_table.html' %}</section>
 </main>{% include 'site_footer.html' %}</body></html>

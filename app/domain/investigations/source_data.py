@@ -26,6 +26,9 @@ COMMON_FIELDS = (
     "sourceBusinessProcess",
     "apiVersion",
     "numberOfDecommissionAttempts",
+    "numberOfDispenseAttempts",
+    "packLastUpdateMarket",
+    "packLastUpdateTimestamp",
 )
 
 
@@ -34,6 +37,13 @@ def original_fields(record, role):
         ("organisationID", "sourceLocationID") if role == "end_user" else ()
     )
     source = record.evidence or {}
+    if role == "end_user" and (
+        record.source_location_id
+        and source.get("packLastUpdateLocationID") == record.source_location_id
+        and record.source_market
+        and source.get("packLastUpdateMarket") == record.source_market
+    ):
+        fields += ("packLastUpdateLocationID",)
     return {
         key: source[key]
         for key in fields
@@ -66,3 +76,60 @@ def pack_details(record):
             ("Business process", "sourceBusinessProcess"),
         )
     ]
+
+
+COUNTRIES = {
+    "CH": "Switzerland", "LI": "Liechtenstein", "DE": "Germany",
+    "AT": "Austria", "FR": "France", "IT": "Italy", "GB": "United Kingdom",
+    "IE": "Ireland", "NL": "Netherlands", "BE": "Belgium", "ES": "Spain",
+    "PT": "Portugal", "PL": "Poland", "CZ": "Czechia", "SK": "Slovakia",
+    "HU": "Hungary", "DK": "Denmark", "SE": "Sweden", "NO": "Norway",
+    "FI": "Finland", "GR": "Greece", "RO": "Romania", "BG": "Bulgaria",
+    "SI": "Slovenia", "HR": "Croatia", "EE": "Estonia", "LV": "Latvia",
+    "LT": "Lithuania", "CY": "Cyprus", "MT": "Malta", "LU": "Luxembourg",
+    "IS": "Iceland",
+}
+
+
+def market(value):
+    """Display flags only for recognised markets; retain the source code."""
+    return {"code": value if isinstance(value, str) else None, "name": COUNTRIES.get(value) if isinstance(value, str) else None, "flag": (
+        "".join(chr(127397 + ord(c)) for c in value) if isinstance(value, str) and value in COUNTRIES else None
+    )}
+
+
+def pack_context(record, organisation, location, role):
+    """Project names without resolving or exposing a foreign participant."""
+    from datetime import datetime, UTC
+    from app.domain.investigations.rca import confirmed_location
+
+    source = record.evidence or {}
+    own = role == "end_user" and confirmed_location(organisation, location, record)
+    previous = source.get("packLastUpdateLocationID", record.last_update_location_id)
+    previous_market = source.get("packLastUpdateMarket")
+    same = (
+        previous == record.source_location_id and previous_market == record.source_market
+    ) if previous and record.source_location_id and previous_market and record.source_market else None
+    stamp = source.get("packLastUpdateTimestamp")
+    if isinstance(stamp, str):
+        try:
+            parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            if parsed.tzinfo:
+                stamp = parsed.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+        except ValueError:
+            pass
+    return {
+        "source_market": market(source.get("sourceMarket", record.source_market)),
+        "plu_market": market(source.get("packLastUpdateMarket")),
+        "location": None if not record.source_location_id else location.location_name if own and location.location_name else (
+            "Your location · name unavailable" if own else "End-user location · identity withheld"
+        ),
+        "plu_location": (
+            (location.location_name or "Your location · name unavailable")
+            if own and same is True else "Another location · identity withheld"
+            if own and same is False else "End-user location · identity withheld"
+            if previous else None
+        ),
+        "same_location": same,
+        "plu_timestamp": stamp,
+    }

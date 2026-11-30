@@ -1,0 +1,32 @@
+{% macro val(value) %}{{ value if value is not none and value != '' else 'Not supplied' }}{% endmacro %}
+{% macro country(market) %}{% if market.flag %}<span aria-hidden="true">{{ market.flag }}</span> {% endif %}{{ val(market.code) }}{% if market.name %} · {{ market.name }}{% endif %}{% endmacro %}
+{% set details = dict() %}{% for item in case.pack_details|default([]) %}{% set _ = details.update({item.label: item.value}) %}{% endfor %}
+{% set context = case.pack_context|default({}) %}
+<div class="pack-overview">
+  <section class="pack-section"><h3><span aria-hidden="true">▣</span> Pack identity</h3>
+    <dl class="pack-pair"><div><dt>Product code{% if details.get('Product code scheme') %} <span class="pack-scheme">{{ details.get('Product code scheme') }}</span>{% endif %}</dt><dd class="pack-identifier">{{ val(case.product_code) }}</dd></div><div><dt>Submitted serial number</dt><dd class="pack-identifier">{{ val(case.serial) }}</dd></div></dl>
+  </section>
+  <section class="pack-section"><h3><span aria-hidden="true">⇄</span> Submitted / stored</h3>
+    <table class="pack-comparison" aria-label="Submitted and stored pack data"><thead><tr><th scope="col">Field</th><th scope="col">Submitted</th><th scope="col">Stored</th></tr></thead><tbody>
+      <tr><th scope="row">Batch</th><td>{{ val(case.batch) }}</td><td>{{ val(details.get('Stored batch')) }}</td></tr>
+      <tr><th scope="row">Expiry date</th><td>{{ val(details.get('Submitted expiry date')) }}</td><td>{{ val(details.get('Stored expiry date')) }}</td></tr>
+    </tbody></table>
+  </section>
+  <section class="pack-section"><h3><span aria-hidden="true">↦</span> Attempted operation: {{ val(case.operation) }}</h3>
+    <dl class="pack-state"><div><dt>Reported pack state</dt><dd>{{ val(details.get('Reported pack state')) }}</dd></div><span aria-hidden="true">→</span><div><dt>Requested target state</dt><dd>{{ val(details.get('Requested target state')) }}</dd></div></dl>
+    <p class="pack-source-note">Values reported with the alert; the arrow represents the attempted operation.</p>
+  </section>
+  {% if context %}<section class="pack-section"><h3><span aria-hidden="true">⌖</span> Location &amp; last status change</h3>
+    <dl class="pack-pair"><div><dt>Alert location</dt><dd>{{ val(context.location) }}</dd></div><div><dt>Source market</dt><dd>{{ country(context.source_market) }}</dd></div></dl>
+    <div class="pack-last-update"><h4><span aria-hidden="true">↶</span> Pack last update (PLU)</h4>
+      <dl class="pack-pair"><div><dt>Location</dt><dd>{{ val(context.plu_location) }}</dd></div><div><dt>Market</dt><dd>{{ country(context.plu_market) }}</dd></div><div><dt>Timestamp</dt><dd>{{ val(context.plu_timestamp) }}</dd></div><div><dt>Same location as this alert?</dt><dd>{{ 'Yes · same location' if context.same_location is sameas true else 'No · different location' if context.same_location is sameas false else 'Unknown' }}</dd></div></dl>
+    </div>
+  </section>{% endif %}
+  <details class="pack-section"><summary>Transaction context</summary><dl><div><dt>Business process</dt><dd>{{ val(details.get('Business process')) }}</dd></div>{% if not details.get('Product code scheme') %}<div><dt>Product code scheme</dt><dd>Not supplied</dd></div>{% endif %}</dl></details>
+  {% if organisation_case and not preview %}<details class="pack-section pack-original" data-original-url="/alerts/{{ case.publication }}/original-data"><summary>Original data</summary>
+    <p class="pack-source-note">Original NMVS values available to your organisation and role.</p>
+    <div data-original-content><table class="pack-original-placeholder"><thead><tr><th scope="col">API field</th><th scope="col">Original value</th></tr></thead></table></div>
+    <p data-original-status role="status"></p>
+    <p><a href="/alerts/{{ case.publication }}/original-data">Original data →</a></p>
+  </details>{% endif %}
+</div>
