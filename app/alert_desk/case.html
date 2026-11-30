@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ assets }}/case.css?v=finding-first-2">
   <script defer src="{{ assets }}/case.js?v=finding-first-2"></script>
   {% if organisation_case and not preview %}<script defer src="{{ assets }}/attachments.js"></script><script defer src="{{ assets }}/comment-templates.js?v=finding-first-2"></script>{% endif %}
-</head>
+<link rel="stylesheet" href="{{ site_footer_css }}"></head>
 <body>
 {% include 'test_banner.html' %}
   <header>
@@ -34,7 +34,6 @@
     <div id="case-content">
       <div class="case-ref">{{ case.alert }}{% if case.alert_at %} · {{ case.alert_at }}{% endif %}</div>
       <div class="outcome"><span class="outcome-icon pending" aria-hidden="true">?</span><h1>{{ case.code or ("Alert" if organisation_case else "A3") }} · {{ case.label or "Pack not found" }}</h1></div>
-      {% if case.code == "A3" or (not case.code and not organisation_case) %}<p class="explanation">The system could not find this serial number.</p>{% endif %}
       {% set smvs_concluded = case.progress and (case.progress.closed or case.progress.concluded) %}
       <p class="case-status" id="case-status" {% if smvs_concluded or case.locally_resolved %}data-smvs-status{% endif %}>{{ "Closed by SMVS" if case.progress and case.progress.closed else "SMVS review complete" if smvs_concluded else "Resolved locally by SMVS" if case.locally_resolved else ("Still investigating" if latest.finding == "investigating" else "Awaiting SMVS review" if latest else "Reported" if organisation_case else "Open") }}</p>
       {% if case.progress and (case.progress.follow_up or case.progress.instruction != 'none' or case.progress.note or case.progress.concluded or case.progress.unresolved) %}
@@ -59,21 +58,30 @@
                 {% for label, value in [('Product code', case.product_code), ('Submitted batch', case.batch), ('Submitted serial number', case.serial), ('Attempted operation', case.operation), ('Operation code', case.operation_code)] %}
                 {% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}
                 {% endfor %}
+                {% for item in case.pack_details|default([]) %}
+                <div><dt>{{ item.label }}</dt><dd>{{ item.value if item.value is not none and item.value != '' else 'Not supplied' }}</dd></div>
+                {% endfor %}
               </dl>
+              {% if organisation_case and not preview %}<p><a href="/alerts/{{ case.publication }}/original-data">Original data →</a></p>{% endif %}
               <div class="contacts">
                 {% if not mah and case.location %}<section><h3>Your location</h3><p>{{ case.location }}{% if case.organisation %} · {{ case.organisation }}{% endif %}</p></section>{% endif %}
-                <section><h3>SMVS</h3><p><a href="mailto:support@smvs-gmbh.ch">Contact SMVS →</a></p></section>
+                <section><h3>SMVS</h3><p><a href="mailto:alerts@smvs-gmbh.ch">Contact SMVS →</a></p></section>
               </div>
             </div>
           </details>
         </aside>
         <div class="main-column">
-          <section class="analysis-strip" aria-label="Automatic analysis">
-            <div class="analysis-heading"><span class="intelligence">✦ Intelligence</span><span>{{ case.intelligence.summary if case.intelligence else 'No batch check was published with this invitation.' }}</span></div>
-            {% if case.intelligence and case.intelligence.detail %}
-            <details><summary>View evidence</summary><p>{{ case.intelligence.detail }}</p>{% if case.intelligence.source_date %}<p>Batch records · {{ case.intelligence.source_date }}</p>{% endif %}</details>
-            {% endif %}
+          <section class="analysis-strip" aria-label="Alert explanation">
+            <div class="analysis-heading"><strong>Alert explanation{% if case.operation_code %} · {{ case.operation_code }}{% endif %}</strong></div>
+            <p>{{ case.operation_message or 'An operation-code message was not supplied by NMVS.' }}</p>
           </section>
+          {% if case.supporting_evidence %}
+          <section class="analysis-strip" aria-label="Supporting evidence">
+            <div class="analysis-heading"><strong>Supporting evidence</strong><span>{{ case.supporting_evidence.summary }}</span></div>
+            {% if case.supporting_evidence.detail %}<p>{{ case.supporting_evidence.detail }}</p>{% endif %}
+            {% if case.supporting_evidence.source_date %}<p>Batch records · {{ case.supporting_evidence.source_date }}</p>{% endif %}
+          </section>
+          {% endif %}
           {% if case.audit or not mah_a7 %}
           <section class="pack-audit-card" aria-labelledby="audit-title">
             <div class="audit-heading"><h2 id="audit-title">Pack Audit Trail</h2></div>
@@ -242,5 +250,5 @@
     </div>
     {% endif %}
   </main>
-</body>
+{% include 'site_footer.html' %}</body>
 </html>

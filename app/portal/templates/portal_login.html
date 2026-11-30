@@ -5,7 +5,7 @@
 <title>Sign in · SMVS Operations</title>
 <link rel="stylesheet" href="{{ request.url_for('portal_static', path='portal.css') }}?v=portal-auth">
 <script src="{{ request.url_for('portal_static', path='portal-passkey.js') }}" defer></script>
-</head>
+<link rel="stylesheet" href="{{ site_footer_css }}"></head>
 <body>
 <main class="portal-login">
 <section class="panel review-body review-form">
@@ -16,5 +16,5 @@
 <p id="passkey-status" role="status"></p>
 </section>
 </main>
-</body>
+{% include 'site_footer.html' %}</body>
 </html>

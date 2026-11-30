@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/alerts/case.css">
   <script defer src="/alerts/access.js"></script>
   {% if listing %}<script defer src="/alerts/login.js"></script>{% endif %}
-</head>
+<link rel="stylesheet" href="{{ site_footer_css }}"></head>
 <body>
 {% include 'test_banner.html' %}
 <header {% if listing %}class="topbar alert-desk-topbar"{% endif %}>
@@ -77,5 +77,5 @@
   </section>
   {% endif %}
 </main>
-</body>
+{% include 'site_footer.html' %}</body>
 </html>

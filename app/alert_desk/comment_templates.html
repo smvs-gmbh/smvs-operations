@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="{{ assets }}/portal.css">
   <link rel="stylesheet" href="{{ assets }}/case.css?v=workspace-2">
   <script defer src="{{ assets }}/comment-templates.js?v=templates-page-1"></script>
-</head>
+<link rel="stylesheet" href="{{ site_footer_css }}"></head>
 <body>
 {% include 'test_banner.html' %}
 <header class="topbar alert-desk-topbar">{% include "brand.html" %}</header>
@@ -28,5 +28,5 @@
   </section>
   {% else %}<p>No authorised alerts are currently available. Open a case to manage your personal templates.</p>{% endif %}
 </main>
-</body>
+{% include 'site_footer.html' %}</body>
 </html>

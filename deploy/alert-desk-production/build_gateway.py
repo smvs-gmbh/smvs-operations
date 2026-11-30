@@ -9,6 +9,7 @@ import tarfile
 from pathlib import Path
 
 MODULES = {
+    "app/site.py", "app/portal/templates/site_footer.html", "app/portal/static/site-footer.css",
     "app/__init__.py", "app/connect/__init__.py", "app/connect/protocol.py",
     "app/alert_desk/__init__.py", "app/alert_desk/web.py",
     "app/alert_desk/settings.py", "app/alert_desk/schema.py",

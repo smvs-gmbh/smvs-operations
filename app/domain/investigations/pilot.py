@@ -188,7 +188,15 @@ def publication(
         and review.basis_payload_hash == record.payload_hash
         and (review.resolution or {}).get("basis") != "foreign_support_complete"
     )
+    from app.domain.investigations.source_data import pack_details
+    supporting_evidence = intelligence if (
+        (record.error_code == "A7" and role == "end_user" and prechecks.get("repeat"))
+        or (record.error_code not in {"A7", "A24"} and prechecks.get("snapshot_date"))
+    ) else None
     return {
+        "operation_message": evidence.get("eventMessage"),
+        "pack_details": pack_details(record),
+        "supporting_evidence": supporting_evidence,
         "audience": role,
         "alert": record.unique_alert_id,
         "product": view["name"],
