@@ -130,13 +130,33 @@ to existing declarations. No Tally intake, invitation dispatch, VAT calculation,
 discount policy or Bexio invoice creation is added by this package.
 
 
-## Deferred Bexio correction workflow — owner decision 2026-11-30
+## Target scope confirmed by owner — 2026-11-30
 
-Invoices are created in Bexio. Remove the legacy invoice reference from the
-self-declaration workflow in a later package, retaining historical evidence.
-A declaration may need correction after invoicing; design an explicit reviewed
-workflow to compare the revised fee with the invoiced amount and initiate the
-appropriate Bexio invoice correction. Preserve original declaration/calculation
-versions and invoice history. Do not automatically overwrite an issued invoice
-or remove the current billed-record guard before that workflow is implemented.
-This is recorded for later work; no application or production behaviour changes.
+This decision supersedes the earlier proposed Bexio invoice-correction workflow.
+Operations collects and manages self-declarations. It prepares a CSV for handover
+to accounting. Accounting imports that CSV into Bexio as orders and creates
+invoices there. Operations does not need to track whether an invoice was issued,
+its invoice number or invoice status, nor perform Bexio invoice corrections.
+
+- Permit corrections to every self-declaration, including historical imported
+  declarations carrying legacy invoice references. A legacy billing reference
+  must not block correction. Preserve the original source and attributable
+  before/after history; an edit must invalidate the current fee calculation.
+- Remove invoice-number and invoice-status fields from the active declaration
+  workflow without destroying retained historical source evidence.
+- Make the correct internal MAH association, MAH name and GLN explicit and
+  verifiable before CSV handover. Define the CSV contract with accounting;
+  unresolved identity must not silently produce an incorrectly assigned order.
+- Record which declaration/calculation version was exported so a later correction
+  and any subsequent handover remain explainable. Detailed CSV/re-export
+  acceptance is still to be specified; no automatic Bexio action is authorised.
+- The ad hoc Sintetica question about discount, VAT and invoice rounding is not
+  a requirement to add those functions to Operations.
+
+These are target requirements, not deployed behaviour. Current billed-record
+edit guards and retained billing display remain until the corresponding change
+is implemented and verified. VerifyIt app work is deferred by the owner.
+
+Audit manipulation-resistance and a minimum five-year retention period are
+high-priority validation requirements, including correction/export history,
+protected evidence and demonstrated isolated restoration (CHG-003).

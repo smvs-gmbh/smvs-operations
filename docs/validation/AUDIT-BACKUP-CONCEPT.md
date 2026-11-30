@@ -43,3 +43,15 @@ remains explainable when an online Hub query no longer returns an archived Alert
 - EMVO-00470 v4.0, sections 7.4 and 7.6, pp. 43–44 and 54–56.
 - [VP-001](../VP-001%20Validation%20Plan.md),
   [RA-001](RA-001.md), [RTM-001](RTM-001.md).
+
+
+## Owner priority confirmation — 2026-11-30
+
+The owner confirms manipulation-resistance and minimum five-year retention as
+high-priority validation requirements. Include original self-declaration source,
+attributable corrections, fee-calculation versions and accounting CSV handover
+history in the coverage assessment. Demonstrate protected retention, detection of
+unauthorised changes and reconstruction after isolated restoration. Existing
+source hashes and backup checks are partial technical evidence, not completed
+validation of these controls. Storage design, named owners, RPO/RTO and formal
+acceptance remain open as described above.

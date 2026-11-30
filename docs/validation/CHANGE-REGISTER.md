@@ -1864,3 +1864,23 @@ HTTP authentication remains required; Connect's public staff response path is
 612 declarations and 85 drafts retained. No invoice, external mail or business
 record was created by qualification or acceptance. DEV portal health is 200.
 This is technical pilot evidence, not a QMS-approved validation baseline.
+
+
+### Owner scope clarification — declarations, accounting handover and validation (2026-11-30)
+
+Operations collects/manages self-declarations and hands a CSV to accounting for
+Bexio order import and subsequent invoicing. Invoice issuance/status/numbers and
+Bexio invoice corrections are outside the Operations workflow. Supersede the
+previously proposed invoice-correction package: allow auditable correction of all
+declarations, including imported rows with legacy billing references; remove
+invoice status/number from the active workflow while retaining original evidence.
+Preserve explicit fee recalculation after edits. Correct internal MAH association,
+MAH name and GLN are essential CSV handover acceptance criteria. Specify export
+version traceability and corrected handover before implementing that package.
+See docs/integration/self-declaration-workflow.md for the target boundary.
+
+VerifyIt app work is deferred. The Sintetica discount/VAT/rounding calculation was
+an ad hoc request, not a new invoicing feature. CHG-003 manipulation-resistance,
+minimum five-year retention and restoration validation have explicit high owner
+priority. No application, database, server or customer-data change accompanies
+this requirements clarification; current deployed edit guards remain in place.
