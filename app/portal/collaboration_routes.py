@@ -457,7 +457,7 @@ def access_directory(session):
             status = "Access revoked" if grant.revoked_at else "CRM assignment changed"
         elif grant.accepted_at:
             from app.domain.investigations.participant_auth import has_passkey
-            status = "Passkey configured" if has_passkey(session, grant, os.environ.get("ALERT_DESK_PILOT_SECRET", "")) else "Setup started"
+            status = "Passkey configured" if has_passkey(session, grant, os.environ.get("ALERT_DESK_PILOT_SECRET", "")) else "Passkey setup required"
         elif not grant.sent_at:
             status = "Delivery unconfirmed"
         else:

@@ -1937,3 +1937,13 @@ mail; the operator must issue setup invitations for the existing two keyless
 PROD contacts. Hub/scan/VerifyIt remain outside this release.
 See [deployment evidence](../deployment/PASSKEY-ONBOARDING-PRODUCTION-2026-11-30.md),
 including the recovered pre-migration attempt and forward-repair-only boundary.
+
+
+### Passkey status clarification — 2026-11-30
+
+Owner reports QR sign-in while Operations says Setup started. Read-only PROD
+inspection confirms historical mailbox acceptance on 2026-11-28, expired
+invitation and no active key/setup session for that MAH access. Historical
+accepted_at must not imply current passkey setup progress. Display Passkey setup
+required until a current scoped key exists; retain Passkey configured afterwards.
+No authentication/session/data policy change or invitation delivery.
