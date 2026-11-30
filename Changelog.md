@@ -12,6 +12,11 @@ baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGI
   evidence. Original data shares an escaped two-column table and role allowlist.
 - DEV/TEST source-only update; schema 0060, source evidence and PROD unchanged.
 
+CHG-044 installed on DEV/TEST from `d1a45ccf`: 667 local and 46 isolated hosted
+checks pass, 729 source files verified and 81 table fingerprints preserved.
+Desktop/mobile and actual HTTPS asset/version/refusal checks pass. Configuration,
+schema and PROD are unchanged; no external mail sent.
+
 ## 2026-11-30 — compact pack details
 
 - Display the twelve owner-selected pack fields. Keep transaction/API/intermarket/

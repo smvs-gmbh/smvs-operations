@@ -1604,3 +1604,33 @@ machine-readable results are retained in ignored tmp/pack-overview-2026-11-30.
 The footer remains one row / 37 px on desktop. The first new DOM wait probe
 returned an element instead of a Boolean; after correcting that probe, the
 complete browser flow passed without an application change.
+
+### CHG-044 executed DEV/TEST checkpoint — 2026-11-30
+
+Application d1a45ccfee31dcc5a779c9f5512825542d1149d5 is installed on DEV and
+TEST; schema remains 0060_hub_closure. Restarted DEV's private API, participant
+gateway and authenticated Operations portal with their preserved process
+configuration. The separate disposable 8021 workbench was not reset. The QA-only
+8046 browser fixture was stopped after verification.
+
+TEST preflight verified the previous a159cf4b release against its retained source
+manifest. Deployment verified 729 committed archive files, 46 isolated native
+host tests and all 81 identical database table fingerprints at the service-stopped
+transition. Runtime JSON is byte-identical. Five supervised TEST services are
+running from the candidate release. Existing passkeys, invitation contacts,
+findings, attachments, UAT worker settings and SendGrid configuration are retained.
+No migration, source refresh or external email was triggered.
+
+Actual HTTPS checks confirm the TEST login/footer version d1a45ccf, exact deployed
+case.css/case.js hashes, and unauthenticated original-data refusal (404). The same
+checks pass for DEV; private Operations logins on DEV 8012 and TEST tunnel 8025
+identify the same application version. Full technical results remain under ignored
+tmp/pack-overview-2026-11-30. Protected server rollback references/config/manifest
+and pre-transition fingerprints:
+`/var/lib/jelastic/vcs/smvs-operations-test/backups/pack-overview-d1a45ccfee31`.
+To roll back, restore the preceding a159cf4b current release and retained manifest,
+then restart the TEST services; retain current business data and configuration.
+No database downgrade or stale data restore is needed for this source-only change.
+
+Production/production Connect are unchanged. The documentation checkpoint commit
+adds this executed record only; DEV and TEST application files match d1a45ccf.
