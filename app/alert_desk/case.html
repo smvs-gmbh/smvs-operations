@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="{{ assets }}/design/focused.css">
   <link rel="stylesheet" href="{{ assets }}/design/compact.css">
   <link rel="stylesheet" href="{{ assets }}/design/columns.css">
-  <link rel="stylesheet" href="{{ assets }}/case.css?v=finding-first-2">
-  <script defer src="{{ assets }}/case.js?v=finding-first-2"></script>
+  <link rel="stylesheet" href="{{ assets }}/case.css?v=pack-overview-1">
+  <script defer src="{{ assets }}/case.js?v=pack-overview-1"></script>
   {% if organisation_case and not preview %}<script defer src="{{ assets }}/attachments.js"></script><script defer src="{{ assets }}/comment-templates.js?v=finding-first-2"></script>{% endif %}
 <link rel="stylesheet" href="{{ assets }}/site-footer.css"></head>
 <body>
@@ -54,17 +54,8 @@
                 <span>Product</span><strong>{{ case.product or 'Name unavailable' }}</strong>
                 {% if case.mah %}<span>MAH</span><strong>{{ case.mah }}</strong>{% endif %}
               </div>
-              <dl>
-                {% for label, value in [('Product code', case.product_code), ('Submitted batch', case.batch), ('Submitted serial number', case.serial), ('Attempted operation', case.operation)] %}
-                {% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}
-                {% endfor %}
-                {% for item in case.pack_details|default([]) %}
-                <div><dt>{{ item.label }}</dt><dd>{{ item.value if item.value is not none and item.value != '' else 'Not supplied' }}</dd></div>
-                {% endfor %}
-              </dl>
-              {% if organisation_case and not preview %}<p><a href="/alerts/{{ case.publication }}/original-data">Original data →</a></p>{% endif %}
+              {% include 'pack_details.html' %}
               <div class="contacts">
-                {% if not mah and case.location %}<section><h3>Your location</h3><p>{{ case.location }}{% if case.organisation %} · {{ case.organisation }}{% endif %}</p></section>{% endif %}
                 <section><h3>SMVS</h3><p><a href="mailto:alerts@smvs-gmbh.ch">Contact SMVS →</a></p></section>
               </div>
             </div>

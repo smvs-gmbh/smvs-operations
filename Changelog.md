@@ -4,6 +4,14 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## 2026-11-30 — grouped pack evidence and Location/PLU (CHG-044)
+
+- Group pack identity, submitted/stored values and attempted operation. Add country
+  flags, own Location names and a privacy-preserving PLU summary.
+- Keep foreign Locations anonymous. PLU equality requires location and market
+  evidence. Original data shares an escaped two-column table and role allowlist.
+- DEV/TEST source-only update; schema 0060, source evidence and PROD unchanged.
+
 ## 2026-11-30 — compact pack details
 
 - Display the twelve owner-selected pack fields. Keep transaction/API/intermarket/

@@ -1557,3 +1557,50 @@ HTTPS footer identifies a159cf4b. Protected backup:
 No mail, data migration or production change. The initial visual probe used an
 ineligible foreign fixture and was repeated against an authorised local fixture;
 it was not treated as a display failure or a passed scope bypass.
+
+## CHG-044 — Grouped pack evidence and role-safe Location/PLU (2026-11-30)
+
+Owner approves the final visual proposal for DEV and TEST only. Group pack
+identity, submitted/stored values, attempted operation and Location/PLU; retain
+transaction context as a disclosure. Add country flags alongside source codes
+and recognised country names. Flags do not replace source codes. Missing values
+remain explicit; no authenticity or successful state change is inferred.
+
+Names are projected only for the End User's confirmed own Location, using the
+existing observed organisation/location/namespace checks. MAHs never receive
+End User names or source/PLU location IDs. PLU equality additionally requires a
+known matching market; missing context remains Unknown, not a match. Foreign
+locations stay anonymous. No directory lookup of another participant is added.
+Existing Operations source details and staff authorisation remain unchanged.
+
+Original data uses a shared two-column API field / Original value table, inline
+and on its existing protected route. Preserve original values and escaping. Add
+PLU market/timestamp to the scalar allowlist; expose a PLU ID only to the End User
+when it is their own source location in the same market. Client/user-agent,
+foreign location IDs and unknown fields remain excluded. SAI product matching,
+case membership, onboarding and finding/closure workflows remain unchanged.
+
+Source-only change, schema 0060 unchanged. No environment, SendGrid, source-data,
+attachment or business-record migration. Deployment must use the committed tested
+candidate, verify the existing TEST source manifest/configuration/schema, retain
+rollback references and compare data fingerprints while services are stopped.
+Production is outside this rollout. This is technical pilot evidence, not QMS
+approval. Test and executed deployment results are appended after verification.
+
+CHG-044 development qualification: 667 tests passed in the complete `tests/`
+suite; the new six role/market combinations verify own names, anonymous MAH
+views, foreign-market ID collisions, unknown PLU and original timestamp retention.
+Unknown/private fields and foreign location IDs remain absent from both views.
+Original values load on disclosure through the existing protected route, retaining
+its source-message boundary and a visible error/retry state. No unfiltered source
+payload is embedded in the initial case HTML. Browser results and rollout follow.
+
+Chrome qualification passed against a disposable synthetic SQLite workspace with
+no live email: native virtual-authenticator setup/passkey sign-in, protected
+original-data navigation and on-demand inline source-table loading. Desktop
+1440 px and mobile 320/390 px have no horizontal overflow; flags, own Location,
+PLU timestamp and same-location label are present. Inspected screenshots and
+machine-readable results are retained in ignored tmp/pack-overview-2026-11-30.
+The footer remains one row / 37 px on desktop. The first new DOM wait probe
+returned an element instead of a Boolean; after correcting that probe, the
+complete browser flow passed without an application change.
