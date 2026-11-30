@@ -1774,3 +1774,38 @@ CRM/authentication projections and original table counts, protected native test
 results, short-lived source-bound TLS ALTER privileges removed afterwards, runtime
 DML-only privileges and service/authentication verification. No Bexio invoice or
 external email is part of release qualification. Executed results follow.
+
+### CHG-045 executed targeted PROD checkpoint — 2026-11-30
+
+PROD now runs release/prod-manual-declarations application 7b1591527f9ae23a2be121a594b4e6466aa87176,
+based on installed 1a6d2cb1 plus only CHG-045. Schema is 0058_manual_declarations;
+no 0059/0060 authentication/Hub migration or participant-gateway deployment occurred.
+Future merge 0062 is prepared in development; DEV/TEST remain on their previously
+installed schema 0061 until a subsequent authorised upgrade.
+
+Qualification: 656 local candidate tests; 652 isolated hosted passes and four
+known SQLite 3.34.1 downgrade exclusions. Verify 440 installed source/document
+hashes, all 80 original table counts and 39 protected old-column fingerprints.
+All 612 original declarations and 85 drafts remain; new columns initialise to
+NULL/1. Runtime .env/Supervisor bytes and DML-only privileges are retained. Temporary
+TLS migration identities, source-bound and limited to SELECT plus declaration ALTER
+and Alembic-marker DML, were removed after both attempts.
+
+A status-command exit code caused the first activation to restore the previous
+source after the successful additive migration. Required services/data remained
+available; the check was corrected to ignore intentionally stopped ancillary
+services. The same qualified candidate was reactivated successfully. The original
+and retry protected source/configuration/affected-table SQL backups remain under
+`/var/lib/jelastic/vcs/smvs-operations-current/backups/manual-declarations-7b1591527f9a`
+and its `-retry` sibling. Gzip was read-verified; no restore qualification is claimed.
+Code rollback must retain additive schema/evidence and current production data.
+
+Actual create-form rendering, staff-route sign-in enforcement and health checks
+pass. All four required services run; duplicate portal/cleanup remain stopped.
+A transient, unattached domain object verifies net CHF 38,600.00 without database
+writes. No test declaration/customer, invoice, invitation or email was created
+by acceptance checks. Public registration/participant entry remain available;
+public staff creation is refused. Executed records are in the linked production
+deployment document; private evidence is under ignored
+`tmp/manual-declarations-production-2026-11-30`. Production branch documentation
+checkpoint c99ce71 adds executed evidence without changing application files.

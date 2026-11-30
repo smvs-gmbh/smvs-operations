@@ -30,3 +30,43 @@ CSRF/stale-version/duplicate guards, calculation snapshots, edit invalidation an
 historical-source preservation. The candidate intentionally excludes every
 unrelated post-production application change. Native hosted qualification and
 executed activation evidence follow after installation checks.
+
+## Executed production checkpoint
+
+Installed application 7b1591527f9ae23a2be121a594b4e6466aa87176 on schema
+0058_manual_declarations. All 656 targeted-candidate tests pass locally. The
+production host passes 652 isolated tests with four previously recorded SQLite
+3.34.1 DROP COLUMN exclusions; these are not claimed as hosted passes. Tests use
+unreachable synthetic DB settings. No production data is used by that suite.
+
+Verified 440 installed source/document hashes. All 80 original table counts and
+39 CRM/portal/registration/participant old-column fingerprints match across the
+quiescent migration. The 612 declarations and 85 invitation drafts are retained;
+local_data starts NULL and version 1 for existing records. Source/configuration
+and affected declaration/schema SQL backups are retained and gzip-checked. This
+is backup verification, not a restore rehearsal. Runtime environment/Supervisor
+files are byte-identical; runtime database privileges remain DML-only. Each
+short-lived source-bound TLS migration account was removed after use.
+
+The first activation's final status command treated Supervisor's exit 3 for two
+intentionally stopped services as an installation failure and restored the prior
+source. The additive schema and all data were retained. The orchestration check
+was corrected to inspect the four required running services; reactivation passed
+without changing the qualified application. Both attempts retain protected backups.
+All four required services now run and health is 200. Inactive duplicate portal
+and cleanup remain stopped, as before. No public participant gateway files changed.
+
+Read-only installed-form rendering and actual HTTP authentication refusal pass.
+A transient, unattached domain object verifies CHF 38,600.00 excluding VAT for
+1,000,000 packs/JG-70, without SQL writes or a production test customer/declaration.
+Connect registration and participant login return 200; its public staff creation
+path returns 404. No invoice, external email, invitation or business record was
+created during acceptance. Production authentication/Hub migrations 0059/0060 were
+not executed. Human authenticated entry remains available to the owner.
+
+Protected final backup:
+`/var/lib/jelastic/vcs/smvs-operations-current/backups/manual-declarations-7b1591527f9a-retry`.
+The original pre-migration backup is the adjacent directory without `-retry`.
+Source rollback may retain additive schema 0058_manual_declarations; never remove
+manual data/calculation history or restore stale production rows to force a
+schema downgrade. This is technical pilot evidence, not a QMS-approved baseline.
