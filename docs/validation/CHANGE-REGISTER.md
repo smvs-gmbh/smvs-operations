@@ -1374,3 +1374,18 @@ configuration. Initial migration-model tests omitted the added purpose column;
 the test migration chain was corrected and the full suite then passes. Chrome
 virtual-authenticator checks cover setup-only case refusal, registration and
 subsequent passkey sign-in, and mobile account layout. No external mail.
+
+
+## 2026-11-30 — passkey onboarding installed on PROD
+
+Targeted application `45074a7c` and schema `0063_merge_passkey_manual` now provide
+setup-only invitations, passkey-only return sign-in and audited Operations
+recovery. Old proofs are invalidated; 37 table fingerprints, business row counts,
+612 declarations and 85 drafts are preserved. Temporary TLS migration accounts
+are removed and runtime configuration/grants retained. 671 local / 666 hosted
+checks pass (five SQLite-platform cases excluded on the host). Actual public
+retired-link refusal and protected staff recovery rendering pass. No external
+mail; the operator must issue setup invitations for the existing two keyless
+PROD contacts. Hub/scan/VerifyIt remain outside this release.
+See [deployment evidence](../deployment/PASSKEY-ONBOARDING-PRODUCTION-2026-11-30.md),
+including the recovered pre-migration attempt and forward-repair-only boundary.
