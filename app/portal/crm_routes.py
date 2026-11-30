@@ -3,7 +3,6 @@ import io
 import re
 from collections import Counter, defaultdict
 from datetime import date
-from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from typing import Literal
 from urllib.parse import parse_qsl, quote, unquote, urlencode
@@ -38,7 +37,8 @@ from app.domain.crm.agreements import REPORT_TYPE as AGREEMENT_PDF
 from app.domain.crm.company_research import draft_company_summary
 from app.domain.crm.contact_assignments import spoc_ids
 from app.domain.crm.contacts import MAILBOX_TYPES
-from app.domain.crm.declaration_fees import DEFAULT_BASE_FEE, calculate_fees
+from app.domain.crm import manual_declarations
+from app.domain.crm.declaration_fees import SALES_FEES
 from app.domain.crm.declaration_lookup import declaration_values
 from app.domain.crm.end_users import (
     contact_reference_index,
@@ -1560,6 +1560,86 @@ def crm_self_declarations(
     )
 
 
+def declaration_form(request, session, declaration=None, mah_id=None):
+    source = manual_declarations.source_values(session, declaration) if declaration else {}
+    return templates.TemplateResponse(request=request, name="crm_self_declaration_form.html", context={
+        "title": "Edit self-declaration" if declaration else "New self-declaration",
+        "active": "crm", "crm_section": True, "declaration": declaration, "source": source,
+        "mahs": session.scalars(select(CRMMah).where(CRMMah.archived_at.is_(None)).order_by(CRMMah.name, CRMMah.id)).all(),
+        "selected_mah": declaration.mah_id if declaration else mah_id,
+        "sales_groups": SALES_FEES, "current_year": utcnow().year,
+    })
+
+
+@router.get(DECLARATIONS_PATH + "/new", include_in_schema=False)
+def new_self_declaration(request: Request, session: DbSession, mah_id: int | None = None):
+    return declaration_form(request, session, mah_id=mah_id)
+
+
+@router.post(DECLARATIONS_PATH, include_in_schema=False)
+async def create_self_declaration(request: Request, session: DbSession):
+    data = await review_form(request)
+    try:
+        declaration = manual_declarations.save_entry(session, data, manual_declarations.actor(request))
+        session.commit()
+    except ValueError as exc:
+        session.rollback()
+        raise HTTPException(409 if str(exc).startswith("A self-declaration already") else 422, str(exc)) from None
+    return RedirectResponse(f"{DECLARATIONS_PATH}/{declaration.id}", status_code=303)
+
+
+def manual_declaration_record(session, identifier):
+    declaration = session.get(CRMSelfDeclaration, identifier)
+    if not declaration:
+        raise HTTPException(404, "Self-declaration not found.")
+    if declaration.source_row_id or "entry" not in (declaration.local_data or {}):
+        raise HTTPException(409, "Imported source values cannot be edited as a manual declaration.")
+    return declaration
+
+
+@router.get(DECLARATIONS_PATH + "/{identifier}/edit", include_in_schema=False)
+def edit_self_declaration(request: Request, identifier: int, session: DbSession):
+    return declaration_form(request, session, manual_declaration_record(session, identifier))
+
+
+@router.post(DECLARATIONS_PATH + "/{identifier}/edit", include_in_schema=False)
+async def save_self_declaration(request: Request, identifier: int, session: DbSession):
+    data = await review_form(request)
+    declaration = manual_declaration_record(session, identifier)
+    if data.get("version") != str(declaration.version):
+        raise HTTPException(409, "This declaration changed. Reload it before continuing.")
+    try:
+        manual_declarations.save_entry(session, data, manual_declarations.actor(request), declaration=declaration)
+        session.commit()
+    except ValueError as exc:
+        session.rollback()
+        raise HTTPException(422, str(exc)) from None
+    except StaleDataError:
+        session.rollback()
+        raise HTTPException(409, "This declaration changed. Reload it before continuing.") from None
+    return RedirectResponse(f"{DECLARATIONS_PATH}/{identifier}", status_code=303)
+
+
+@router.post(DECLARATIONS_PATH + "/{identifier}/calculate", include_in_schema=False)
+async def calculate_declaration(request: Request, identifier: int, session: DbSession):
+    data = await review_form(request)
+    declaration = session.get(CRMSelfDeclaration, identifier, with_for_update=True)
+    if not declaration:
+        raise HTTPException(404, "Self-declaration not found.")
+    if data.get("version") != str(declaration.version):
+        raise HTTPException(409, "This declaration changed. Reload it before calculating.")
+    try:
+        manual_declarations.calculate(session, declaration, manual_declarations.actor(request))
+        session.commit()
+    except ValueError as exc:
+        session.rollback()
+        raise HTTPException(422, str(exc)) from None
+    except StaleDataError:
+        session.rollback()
+        raise HTTPException(409, "This declaration changed. Reload it before calculating.") from None
+    return RedirectResponse(f"{DECLARATIONS_PATH}/{identifier}#fees", status_code=303)
+
+
 @router.get(DECLARATIONS_PATH + "/{identifier}", include_in_schema=False)
 def crm_self_declaration(
     request: Request,
@@ -1574,22 +1654,7 @@ def crm_self_declaration(
     declaration = session.get(CRMSelfDeclaration, identifier)
     if declaration is None:
         raise HTTPException(404, "Self-declaration not found.")
-    row = (
-        session.get(StagingRow, declaration.source_row_id)
-        if declaration.source_row_id
-        else None
-    )
-    source = row.raw_row_json if row else {}
-    base_value = (source.get("Base fee amount") or "").strip()
-    preview = None
-    try:
-        preview = calculate_fees(
-            declaration.packs_sold,
-            (source.get("RX sales group") or "").strip(),
-            Decimal(base_value.replace(",", ".")) if base_value else DEFAULT_BASE_FEE,
-        )
-    except (ValueError, InvalidOperation):
-        pass
+    source = manual_declarations.source_values(session, declaration)
     navigation = crm_navigation(
         request,
         session,
@@ -1611,8 +1676,9 @@ def crm_self_declaration(
             "crm_section": True,
             "declaration": declaration,
             "source": source,
-            "fee_preview": preview,
-            "uses_default_base_fee": not base_value,
+            "calculation": (declaration.local_data or {}).get("calculation"),
+            "manual_entry": (declaration.local_data or {}).get("entry") is not None,
+            "declaration_history": list(reversed((declaration.local_data or {}).get("history", []))),
             "mah": session.get(CRMMah, declaration.mah_id)
             if declaration.mah_id
             else None,

@@ -845,6 +845,10 @@ class CRMSelfDeclaration(Base):
     declaration_year: Mapped[int] = mapped_column(Integer)
     packs_sold: Mapped[int | None] = mapped_column(BigInteger)
     status: Mapped[str | None] = mapped_column(String(80))
+    local_data: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+
+    __mapper_args__: ClassVar[dict] = {"version_id_col": version}
 
 
 DOMAIN_TABLES.add("crm_declaration_drafts")

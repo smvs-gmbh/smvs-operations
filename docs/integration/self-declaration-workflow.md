@@ -107,3 +107,24 @@ Repeating the submission for the same invitation returns the original receipt.
 Use this local simulation for workflow acceptance. For the live smoke test,
 use a controlled test invitation to verify the real Tally submission, signed
 webhook and receipt redirect once those endpoints are available.
+
+## Manual declarations and explicit calculation
+
+Operations → CRM → Self-declarations → **New self-declaration** records an MAH,
+data year, RX packs and sales group. Received date, PO number and source reference
+are optional. Manual entries retain the recording operator/time separately from
+historical CSV source rows. The standard base fee is CHF 1,500; this form does not
+introduce a manual fee exception policy. Duplicate MAH/data-year records are refused.
+
+Open **Actions → Calculate annual fee** on the detail page to store the configured
+fee calculation, its inputs, tariff version, operator and UTC timestamp. This is a
+net annual-fee snapshot, not an issued invoice. The data year determines the invoice
+year (N + 1). An unchanged calculation is idempotent. **Actions → Edit declaration**
+changes manual entries only, retains history and clears the current calculation
+so the operator must explicitly recalculate. Historical imported source rows and
+invoice numbers/amounts are preserved; their available inputs can also be calculated
+through the same action. This replaces the automatic detail-page fee preview.
+
+Schema 0061 adds nullable local provenance/calculation history and a version counter
+to existing declarations. No Tally intake, invitation dispatch, VAT calculation,
+discount policy or Bexio invoice creation is added by this package.

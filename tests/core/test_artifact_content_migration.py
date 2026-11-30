@@ -302,7 +302,11 @@ def test_upgrade_matches_models_and_preserves_all_ids_and_provenance(migration_d
     attachment_migration = load_migration("0058_alert_desk_attachments")
     attachment_migration.op = Operations(MigrationContext.configure(connection))
     attachment_migration.upgrade()
+    manual_declarations_migration = load_migration("0058_manual_declarations")
+    manual_declarations_migration.op = Operations(MigrationContext.configure(connection))
+    manual_declarations_migration.upgrade()
     assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+    manual_declarations_migration.downgrade()
     attachment_migration.downgrade()
     login_migration.downgrade()
     mail_migration.downgrade()

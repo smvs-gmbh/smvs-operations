@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as ui %}
+{% block heading %}<a href="{{ '/crm/self-declarations/' ~ declaration.id if declaration else '/crm/self-declarations' }}">← {{ 'Self-declaration' if declaration else 'Self-declarations' }}</a>{{ ui.list_heading('CRM · ANNUAL DECLARATION', title, 'Record a declaration received outside the online form. The annual fee is calculated separately through Actions.') }}{% endblock %}
+{% block content %}
+<section class="panel review-body review-form">
+<form class="review-form" method="post" action="{{ '/crm/self-declarations/' ~ declaration.id ~ '/edit' if declaration else '/crm/self-declarations' }}">
+{% if declaration %}<input type="hidden" name="version" value="{{ declaration.version }}">{% endif %}
+<div class="review-controls">
+<label>MAH<select name="mah_id" required><option value="">Choose an MAH</option>{% for mah in mahs %}<option value="{{ mah.id }}" {% if selected_mah == mah.id %}selected{% endif %}>{{ mah.name }}</option>{% endfor %}</select></label>
+<label>Data year<input type="number" name="data_year" min="1900" max="{{ current_year }}" value="{{ declaration.declaration_year if declaration else current_year - 1 }}" required></label>
+<label>RX packs sold<input type="number" name="packs" min="0" max="999999999999" step="1" value="{{ declaration.packs_sold if declaration else '' }}" required></label>
+<label>RX sales group<select name="sales_group" required><option value="">Choose a sales group</option>{% for group, fee in sales_groups.items() %}<option value="{{ group }}" {% if source.get('RX sales group') == group %}selected{% endif %}>{{ group }} · annual sales fee CHF {{ fee|number }}</option>{% endfor %}</select></label>
+<label>Received on (optional)<input type="date" name="received_on" value="{{ source.get('Received on', '') }}"></label>
+<label>Purchase order number (optional)<input name="po_number" maxlength="100" value="{{ source.get('Purchase Order Number', '') }}"></label>
+</div>
+<label>Source reference (optional)<textarea name="reference" maxlength="1000" rows="3">{{ source.get('Source reference', '') }}</textarea></label>
+<p class="subtle">Data year {{ declaration.declaration_year if declaration else 'N' }} is used for invoice year {{ declaration.declaration_year + 1 if declaration else 'N + 1' }}. Standard annual base fee: CHF 1,500 excluding VAT. Saving does not calculate a fee or create an invoice.</p>
+<button class="portal-button" type="submit">{{ 'Save changes' if declaration else 'Create self-declaration' }}</button>
+<a class="portal-button portal-button-secondary" href="{{ '/crm/self-declarations/' ~ declaration.id if declaration else '/crm/self-declarations' }}">Cancel</a>
+</form>
+</section>
+{% endblock %}

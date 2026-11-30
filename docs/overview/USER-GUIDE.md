@@ -744,3 +744,19 @@ templates remain on the server across cases and renewed access, while unsent dra
 restoration is limited to the same tab/session. Library access still requires an
 authorised Alert context; with no accessible Alerts the entry explains that limit.
 The existing API, ownership, version checks, limits and audit receipts are unchanged.
+
+### Record a self-declaration received outside Tally
+
+1. Open **CRM → Self-declarations → New self-declaration**.
+2. Select the MAH and data year, then enter RX packs sold and the declared RX sales
+   group. Optionally record the received date, purchase order and source reference.
+   The invoice year is the data year plus one. Create the record.
+3. Open **Actions → Calculate annual fee**. The detail page retains the base,
+   quantity and sales components and the total in CHF excluding VAT, with the
+   calculation time and operator. This action does not create or send an invoice.
+4. Use **Actions → Edit declaration** to correct manual inputs. Saving changed
+   inputs requires a new explicit calculation; earlier calculation history remains.
+
+There can be only one assigned declaration per MAH/data year through manual entry.
+If a record already exists, open it rather than creating a second declaration.
+Imported source rows remain read-only; their original billing values are preserved.

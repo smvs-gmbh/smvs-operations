@@ -449,3 +449,11 @@ and mail instruction to Open Alert Desk; MFA/session policy is unchanged.
 checks pass. Chrome desktop/mobile verifies real local uploads, clipboard/drop,
 size/count boundaries and idempotent retry after a lost acknowledgement. No real
 mail or hosted participant sessions created by these checks.
+
+## 2026-11-30 — targeted PROD manual self-declarations (CHG-045)
+
+Add manual creation/editing and Actions → Calculate annual fee from the qualified
+DEV/TEST implementation, retaining provenance, net CHF components, operator/time,
+version checks and calculation history. Keep original imports unchanged. Apply
+only additive migration 0058_manual_declarations; retain existing production
+participant authentication/Connect/Hub configuration. No invoices or mail sent.
