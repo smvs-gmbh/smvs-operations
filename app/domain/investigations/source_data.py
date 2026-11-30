@@ -44,8 +44,18 @@ def original_fields(record, role):
 
 def pack_details(record):
     source = record.evidence or {}
+    fallback = {
+        key: getattr(record, attribute, None)
+        for key, attribute in (
+            ("productCodeScheme", "product_code_scheme"),
+            ("storedBatchNumber", "stored_batch"),
+            ("transactionID", "transaction_id"),
+            ("sourceMarket", "source_market"),
+            ("sourceBusinessProcess", "business_process"),
+        )
+    }
     return [
-        {"label": label, "value": source.get(key)}
+        {"label": label, "value": source.get(key, fallback.get(key))}
         for label, key in (
             ("Product code scheme", "productCodeScheme"),
             ("Submitted expiry date", "providedExpiryDate"),
