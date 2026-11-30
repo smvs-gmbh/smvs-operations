@@ -4,6 +4,12 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## 2026-11-30 — compact pack details
+
+- Display the twelve owner-selected pack fields. Keep transaction/API/intermarket/
+  manual-entry data in Original data; operation code accompanies Alert explanation.
+  Display only; no source, scope, configuration or schema changes.
+
 ## 2026-11-30 — original NMVS details and shared footer (DEV/TEST)
 
 - CHG-043: Show original operation-code eventMessage as Alert explanation; separate

@@ -1533,3 +1533,15 @@ No original payload is reconstructed or altered by that display fallback.
   corrected and qualified before the final checkpoint.
 
 This is technical pilot evidence, not QMS approval of audit protection or retention.
+
+
+### CHG-043 compact pack details — 2026-11-30
+
+Owner selects exactly twelve pack-detail fields: Product code, Submitted batch,
+Submitted serial number, Attempted operation, Product code scheme, Submitted expiry
+date, Stored batch, Stored expiry date, Reported pack state, Requested target state,
+Source market and Business process, in that order. Remove Transaction ID, API version,
+Intermarket and Manual entry from this summary. Operation code remains with Alert
+explanation and the allowed original fields, rather than adding a thirteenth detail.
+The original-data allowlist, values, permissions, persisted source and schema remain
+unchanged. This is a display-only refinement of CHG-043.
