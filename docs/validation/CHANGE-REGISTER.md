@@ -1660,3 +1660,27 @@ native virtual-authenticator flow and both separate/inline source views pass;
 the inline table now contains more than ten rows with the expected retained
 serial/batch and provenance labels. Desktop/mobile layouts have no overflow.
 Evidence is retained under ignored tmp/original-data-completeness-2026-11-30.
+
+Correction deployed to DEV/TEST from application
+492402064db78321b988fc8b0a108ac507b2a778 on schema 0060_hub_closure. TEST
+verifies 729 archive hashes, 49 isolated hosted tests, identical fingerprints for
+all 81 tables and unchanged runtime JSON. All five TEST services run from the
+candidate release. DEV private API/gateway/Operations were restarted preserving
+configuration. HTTP verifies both application versions, exact CSS/JS hashes and
+unauthenticated original-data refusal. No source refresh, external mail, schema
+change or production update occurred.
+
+Read-only verification against the exact reported TEST DEMO-A7-1 now returns 11
+shareable fields for each participant role: the one original JSON field plus ten
+explicitly labelled retained exception fields. It confirms alert ID/time/code,
+product scheme/code, serial, batch, source market/business process and intermarket
+flag, with the original attemptedOperation unchanged. Missing private Location
+identifiers are not reconstructed. Raw payload remains one field; all persisted
+evidence is unchanged. The complete table is not a claim that this demo retains
+all possible NMVS API fields.
+
+Protected rollback references/configuration/source manifests and fingerprints:
+`/var/lib/jelastic/vcs/smvs-operations-test/backups/original-completeness-492402064db7`.
+Previous application d1a45ccf is retained. Source-only rollback restores that
+release/manifest and restarts TEST services, without restoring stale data.
+The following documentation checkpoint changes no deployed application files.

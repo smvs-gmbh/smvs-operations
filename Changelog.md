@@ -11,6 +11,11 @@ baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGI
 - Shared inline/separate tables; no invented data, source rewrite or migration.
   DEV/TEST only; deployed verification follows in CHG-044.
 
+Correction installed on DEV/TEST from `49240206`: 134 local Investigation and
+49 isolated hosted tests pass; 729 source hashes, 81 unchanged table fingerprints
+and unchanged runtime configuration verified. Reported DEMO-A7-1 now has 11
+shareable rows, including ten labelled retained fields. Source JSON is unchanged.
+
 ## 2026-11-30 — grouped pack evidence and Location/PLU (CHG-044)
 
 - Group pack identity, submitted/stored values and attempted operation. Add country
