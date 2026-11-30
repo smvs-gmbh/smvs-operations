@@ -457,3 +457,10 @@ DEV/TEST implementation, retaining provenance, net CHF components, operator/time
 version checks and calculation history. Keep original imports unchanged. Apply
 only additive migration 0058_manual_declarations; retain existing production
 participant authentication/Connect/Hub configuration. No invoices or mail sent.
+
+Targeted PROD release 7b159152 is installed on 0058_manual_declarations. 656 local
+and 652 hosted tests pass (four existing SQLite platform exclusions). Verify 440
+source hashes, 80 unchanged table counts and 39 protected value projections.
+612 declarations/85 drafts retained; temporary ALTER identity removed, runtime
+DML/configuration unchanged. Authenticated form and transient net-fee check pass;
+no invoice/email/test record created. Authentication/Hub upgrades remain excluded.
