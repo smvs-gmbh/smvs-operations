@@ -562,3 +562,10 @@ counterpart `963c802`). 670 local / 666 hosted tests pass with four known SQLite
 migration exclusions. Source/configuration/data preservation and actual HTTPS
 version/footer/access checks pass. Deployment/rollback evidence:
 [display package](docs/deployment/DISPLAY-PACKAGE-PRODUCTION-2026-11-30.md).
+
+
+## 2026-11-30 — targeted PROD passkey-onboarding candidate
+
+Prepare passkey-only return sign-in, setup-only invitations and audited Operations
+recovery, excluding Hub/VerifyIt. Target schema 0063_merge_passkey_manual preserves
+the manual-declaration branch. Qualification/deployment evidence follows.

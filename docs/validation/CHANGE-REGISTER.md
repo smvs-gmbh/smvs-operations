@@ -1896,3 +1896,29 @@ counterpart `963c802`). 670 local / 666 hosted tests pass with four known SQLite
 migration exclusions. Source/configuration/data preservation and actual HTTPS
 version/footer/access checks pass. Deployment/rollback evidence:
 [display package](../deployment/DISPLAY-PACKAGE-PRODUCTION-2026-11-30.md).
+
+
+## Targeted PROD passkey onboarding — 2026-11-30
+
+Owner authorises CHG-040 only after the display package. Returning participants
+must use user-verified resident passkeys; email invitations plus mailbox code
+create setup-only sessions (15 minutes). Passkey enrolment rotates to an eight-hour
+participant session; ordinary key management requires proof within ten minutes.
+Operations NMVO/admin staff can reissue setup or reset access with a documented
+identity-check reason. Existing SendGrid sender/key/template remain unchanged.
+No actual invitation is sent by deployment qualification.
+
+Targeted PROD migration applies 0059_passkey_onboarding and joins it to the already
+installed manual-declaration branch with 0063_merge_passkey_manual. It invalidates
+old sessions, login tokens and legacy single-case capabilities, preserves passkeys
+and records policy activation. Do not roll back to mailbox authentication or
+restore old session proofs; keep participant access stopped for forward repair
+if migration/activation fails. A protected affected-table SQL/source/configuration
+backup, temporary source-bound TLS migration identity and verified cleanup are
+required. Runtime privileges remain unchanged.
+
+Hub closure and VerifyIt/scan entry are excluded. Main development adds no-op
+0064_merge_production_passkey to reconcile its later Hub/manual graph; do not
+upgrade PROD to development head. PROD's two existing access grants currently
+have no passkeys; the operator must issue setup invitations after activation.
+This records the authorised candidate; executed deployment evidence follows.
