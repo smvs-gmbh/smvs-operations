@@ -4,6 +4,13 @@ Entries distinguish deployed pilot changes from development-only increments.
 Pilot checkpoints and requirements drafts do not constitute an approved QMS
 baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGISTER.md).
 
+## 2026-11-30 — manual self-declarations and explicit calculation (CHG-045)
+
+- Add manual creation/editing with MAH/year duplicate protection and entry provenance.
+- Actions → Calculate annual fee retains the net CHF result, inputs, operator and
+  tariff version. Manual edits invalidate the current result and preserve history.
+- Preserve imported source/billing values. Schema 0061; no Tally intake or invoices.
+
 ## 2026-11-30 — complete original-data view for partial demo payloads
 
 - Include available retained exception fields when the original JSON lacks a key.

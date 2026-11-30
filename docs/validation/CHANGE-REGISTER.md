@@ -1684,3 +1684,35 @@ Protected rollback references/configuration/source manifests and fingerprints:
 Previous application d1a45ccf is retained. Source-only rollback restores that
 release/manifest and restarts TEST services, without restoring stale data.
 The following documentation checkpoint changes no deployed application files.
+
+## CHG-045 — Manual self-declarations and explicit annual-fee action (2026-11-30)
+
+Owner needs to record a retrospective self-declaration and explicitly calculate
+its annual fee. Add New self-declaration (MAH/data year/RX packs/sales group,
+optional received date/PO/source reference) and manual-only editing. Lock the MAH
+before duplicate MAH/year checks; retain original CSV records. Use the shared CRM
+form shell and Actions toolbox. The standard manual base fee remains CHF 1,500.
+No draft invitation, email or invoice is created by entry or calculation.
+
+Actions → Calculate annual fee stores inputs, CHF components/total excluding VAT,
+tariff version, data/invoice years, UTC timestamp and operator. Repeat calculations
+with unchanged inputs are idempotent. Changes to manual data invalidate the current
+calculation while retaining its history. Imported billing data/status/source rows
+are never rewritten. CSRF and current staff authentication apply; version checks
+and SQLAlchemy optimistic updates reject stale edits/actions. The detail page now
+shows a retained explicit calculation rather than recomputing one on every GET.
+
+Schema 0061_manual_declarations adds nullable local_data JSON and a version counter
+to crm_self_declarations. Migration leaves all legacy values unchanged; downgrade
+refuses to discard manual records/calculation evidence. DEV/TEST rollout must retain
+backup, old-column projections and configuration. PROD remains outside scope.
+Qualification and executed deployment results follow after verification.
+
+CHG-045 development qualification: 680 full-suite tests pass, including new
+manual-entry validation/duplicate/CSRF/stale-version, idempotent fee action,
+manual edit invalidation, imported-source preservation and migration evidence-loss
+checks. The full migration-chain comparison includes 0061. Chrome on an isolated
+SQLite fixture exercised manual creation → Actions toolbox → CHF 38,600.00 net
+calculation → manual correction → invalidated result. Desktop 1440 and mobile
+390/320 px show no horizontal overflow; operator/time and data/invoice years were
+verified. No external mail or real CRM record was created by these checks.
