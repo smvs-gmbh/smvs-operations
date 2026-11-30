@@ -12,6 +12,10 @@ baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGI
   links. Saving is explicit; calculate the annual fee afterwards through Actions.
 - Source-only correction; no schema, customer-data or mail migration.
 
+Installed in DEV/TEST (`60f8ba0d`) and targeted PROD (`effb4486`), with
+44 relevant tests passing locally and on both servers. Existing data and runtime
+configuration are preserved. Sintetica 2025 pending-response form verified read-only.
+
 ## 2026-11-30 — manual self-declarations available in PROD
 
 Targeted production application `7b159152` adds CHG-045 on the existing 0058 line,

@@ -1840,3 +1840,27 @@ and invoice guards, original staging preservation, separate fee calculation and
 correction invalidation. Chrome verifies the complete pending-invitation flow at
 1440/390/320 px with no overflow. No Sintetica values were entered or changed by
 these checks; synthetic fixtures are used. Native/deployment checks follow.
+
+
+### Executed pending-response correction — 2026-11-30
+
+DEV/TEST application `60f8ba0d351f29f2567dce3e52cd796eabf58d3e` and targeted
+PROD application `effb448601b882f56da2932ca7db00750da7d8a4` are installed.
+The application changes match across branches; PROD retains its earlier independent
+authentication/Hub baseline. This is a source-only release: schemas remain
+0061_manual_declarations in TEST and 0058_manual_declarations in PROD.
+All 44 relevant tests pass locally on both branches and natively on both servers.
+TEST verifies 737 committed source hashes and preserves all 81 data-table
+fingerprints and runtime configuration. All five TEST services run.
+PROD verifies 440 source hashes, preserves all 36 protected CRM/portal/participant
+table fingerprints and byte-identical environment/Supervisor configuration.
+All four required services run and health returns 200; intentionally inactive
+services remain stopped. Protected source/configuration backup:
+`/var/lib/jelastic/vcs/smvs-operations-current/backups/declaration-response-effb448601b8-native`.
+Read-only installed rendering verifies the response form for Sintetica SA 2025,
+record 601, still awaiting a response; no customer values have been submitted.
+HTTP authentication remains required; Connect's public staff response path is
+404 and its home/participant login return 200. Runtime remains DML-only, with
+612 declarations and 85 drafts retained. No invoice, external mail or business
+record was created by qualification or acceptance. DEV portal health is 200.
+This is technical pilot evidence, not a QMS-approved validation baseline.
