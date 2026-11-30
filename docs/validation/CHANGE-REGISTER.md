@@ -1716,3 +1716,37 @@ SQLite fixture exercised manual creation → Actions toolbox → CHF 38,600.00 n
 calculation → manual correction → invalidated result. Desktop 1440 and mobile
 390/320 px show no horizontal overflow; operator/time and data/invoice years were
 verified. No external mail or real CRM record was created by these checks.
+
+### CHG-045 executed DEV/TEST checkpoint — 2026-11-30
+
+Application fdf8b9eda0fa90f0deae2b3c10003d1f6d608469 is installed in DEV/TEST
+on schema 0061_manual_declarations. DEV migration retained a protected declaration/
+schema SQL backup and verified every pre-existing declaration value unchanged;
+local_data starts NULL and version starts 1. The first local migration invocation
+lacked the project import path and stopped before database access. It was rerun
+with the correct project path; final schema, health and authentication checks pass.
+DEV API/gateway/Operations run the committed application with preserved configuration.
+
+TEST verifies 734 source/support hashes and 68 isolated native tests. A protected
+full database SQL backup was retained before migration. All 80 data-table
+fingerprints over pre-existing columns match; only the schema marker and the two
+new declaration columns are excluded from that comparison. New columns are NULL/1
+on pre-existing rows. Runtime JSON is byte-identical; all five services run from
+the candidate. No invitation, external email, Tally or Bexio action was triggered.
+
+Actual TEST MySQL verification created, calculated and corrected a synthetic
+manual declaration inside a transaction that was fully rolled back. It verified
+CHF 38,600.00 excluding VAT, idempotent calculation, retained previous result and
+edit invalidation. All declaration row contents/counts match the before-state;
+the temporary insert may consume an auto-increment value. No business record was
+retained. Browser evidence, migration and HTTP/MySQL results are retained in ignored
+tmp/manual-declarations-2026-11-30. DEV and TEST staff routes require sign-in and
+identify the same application version; the public Operations path returns 404.
+
+Protected TEST backup/previous-release/manifest/configuration references:
+`/var/lib/jelastic/vcs/smvs-operations-test/backups/manual-declarations-fdf8b9eda0fa`.
+Previous application 49240206 is retained. For a code rollback retain additive
+schema 0061 and all new declaration history; prefer forward repair after feature
+use. Never restore stale business/authentication data or discard local_data to
+force a downgrade. Production and production Connect were not updated. The
+following documentation checkpoint changes no installed application files.

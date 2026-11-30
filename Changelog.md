@@ -11,6 +11,12 @@ baseline. Detailed scope/evidence: [change register](docs/validation/CHANGE-REGI
   tariff version. Manual edits invalidate the current result and preserve history.
 - Preserve imported source/billing values. Schema 0061; no Tally intake or invoices.
 
+CHG-045 installed in DEV/TEST from `fdf8b9ed`, schema 0061. 680 local and 68
+isolated hosted tests pass; 734 source hashes and all 80 old-column data-table
+fingerprints are verified. Browser and rolled-back TEST MySQL checks confirm
+creation, fee calculation and correction history. Existing data/configuration
+remain; no persistent test declaration, invoice or email was created. PROD unchanged.
+
 ## 2026-11-30 — complete original-data view for partial demo payloads
 
 - Include available retained exception fields when the original JSON lacks a key.
