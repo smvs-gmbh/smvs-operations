@@ -108,7 +108,7 @@ def test_ams_hub_is_read_only_scoped_and_separate_from_local_rca(
         return actor
 
     monkeypatch.setattr(exception_routes, "rca_staff", staff)
-    assert "AMS Hub" not in client.get("/exceptions/1?ams=1").text
+    assert 'id="ams-hub"' not in client.get("/exceptions/1?ams=1").text
     assert requests == []
     assert client.get("/exceptions/1/ams-hub").status_code == 403
 
@@ -156,7 +156,7 @@ def test_ams_hub_is_read_only_scoped_and_separate_from_local_rca(
 
     requests.clear()
     client.app.state.alert_desk_test_workspace = True
-    assert "AMS Hub" not in client.get("/exceptions/1?ams=1").text
+    assert 'id="ams-hub"' not in client.get("/exceptions/1?ams=1").text
     client.app.state.alert_desk_test_workspace = False
     settings.ams_uat_token_url = "https://wrong.example"
     assert "AMS Hub information is temporarily unavailable" in client.get("/exceptions/1?ams=1").text

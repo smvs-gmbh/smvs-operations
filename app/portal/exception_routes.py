@@ -348,11 +348,11 @@ def hub_context(request, record, *, load=False):
     settings = get_settings()
     if not settings.ams_hub_environment:
         return {}
+    investigation = ams.lookup(settings, record.unique_alert_id) if load or request.query_params.get("ams") == "1" else None
     return {
         "hub_environment": settings.ams_hub_environment.upper(),
-        "hub_investigation": ams.lookup(settings, record.unique_alert_id)
-        if load or request.query_params.get("ams") == "1"
-        else None,
+        "hub_investigation": investigation,
+        "hub_lookup_at": datetime.now(UTC) if investigation is not None else None,
     }
 
 
@@ -386,6 +386,7 @@ def exception_ams_history(request: Request, identifier: int, session: DbSession)
             **queries.context(session),
             **hub_context(request, record, load=True),
             "record": record,
+            "review": session.get(ExceptionReview, identifier),
             "record_nav": exception_record_navigation(request, session, record),
             "title": record.unique_alert_id,
             "active": "exceptions",

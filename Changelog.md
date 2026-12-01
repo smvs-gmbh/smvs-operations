@@ -571,3 +571,11 @@ optional versioned local Closing Notes. Exact decision/audit storage and RCA dis
 qualified in TEST first; 751 hosted PROD tests passed (five known platform cases
 deselected). Existing data/configuration preserved; no rule activated. Hub writes
 remain deferred to IQE. See [deployment evidence](docs/deployment/LOCAL-CLOSING-NOTE-PRODUCTION-2026-12-01.md).
+
+
+## 2026-12-01 — separate local and Hub completion evidence (CHG-049)
+
+Show local case completion independently from read-only Hub observations. Missing
+checks remain Not verified; show lookup time and historical evidence provenance.
+Retain local Closing Note/rule linkage and mark future Hub-reason mapping as not
+reviewed. No Hub write, rule activation or existing-decision rewrite.

@@ -16,7 +16,7 @@ from app.domain.models import (
     NMVSException,
 )
 
-EVALUATOR_VERSION = 2
+EVALUATOR_VERSION = 3
 BATCH_SIZE = 100
 MAX_RULES = 25
 
@@ -358,6 +358,8 @@ def run_one(sessions, namespace, identifier):
                         if proof["operation"] == "EXPORTED"
                         else "observed_repeat_destroy",
                         closing_note=config.get("closing_note", ""),
+                        closure_target="local",
+                        hub_reason_mapping="not_reviewed",
                         responsibility=proof["responsibility"],
                         reason=reason,
                         resolved_at=row.last_tick_at.isoformat() + "Z",

@@ -541,3 +541,42 @@ def test_note_preview_save_and_safe_rendering(database):
     with factory() as s:
         assert s.scalar(select(ExceptionRule)).configuration["closing_note"] == note
         assert s.get(ExceptionReview, 1) is None
+
+
+def test_local_and_hub_labels_and_reason_mapping_are_display_only(database):
+    app, factory, ns = database
+    note = "Keep this exact note for later Hub review."
+    save(factory, ns, configuration={**config(), "closing_note": note})
+    assert rule_engine.tick(factory) == 1
+    with factory() as s:
+        before = s.scalar(select(func.count()).select_from(ExceptionReviewEvent))
+        source = s.get(NMVSException, 1).payload_hash
+    with TestClient(
+        app, base_url="http://localhost:8021", client=("127.0.0.1", 1234)
+    ) as client:
+        for path in [
+            "/exceptions/1",
+            "/exceptions/1/analysis",
+            "/exceptions/1/work-audit",
+        ]:
+            page = client.get(path)
+            assert page.status_code == 200
+            assert (
+                "Local closing note" in page.text
+                or "Retained local closing note" in page.text
+            )
+            assert "Not reviewed — local note only" in page.text
+            assert note in page.text
+        page = client.get("/exceptions/1").text
+        assert "Completed locally" in page and "Not verified" in page
+        assert "No Hub closure request sent by this rule" in page
+    with factory() as s:
+        assert (
+            s.scalar(select(func.count()).select_from(ExceptionReviewEvent)) == before
+        )
+        assert s.get(NMVSException, 1).payload_hash == source
+        decision = s.get(ExceptionReview, 1).resolution
+        assert (
+            decision["closure_target"] == "local"
+            and decision["hub_reason_mapping"] == "not_reviewed"
+        )

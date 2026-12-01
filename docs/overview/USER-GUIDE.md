@@ -848,3 +848,23 @@ completion saves the note with the exact rule revision. Operations displays it
 in **Root cause analysis** and **Audit trail**, including line breaks. Later rule
 edits cannot change earlier closing notes. Marking a case for review cannot create
 a closing note. Notes remain local to Operations and are not sent to the AMS Hub.
+
+
+### Local completion versus Hub closure
+
+**Local case status** in Exceptions describes Operations work only. Completed
+cases show **Hub closure: Not verified** unless matching Hub evidence is retained.
+The case, RCA and Hub-history views show local completion separately from observed
+Hub status. An explicit read-only Hub lookup shows its observation time; it never
+sends a closure request. Historical/background evidence is labelled as such and
+must be refreshed before a later Hub action. Missing/failed checks do not mean
+that the Hub alert is open. A source revision or environment mismatch cannot
+confirm a closure. Existing work-status filters continue to use local status.
+
+A retained rule closing note is shown with the rule/version and an audit link.
+**Hub reason mapping: Not reviewed — local note only** means that the original
+local note still needs eligibility and reason-code review before any future IQE-
+qualified Hub script. New rule decisions explicitly record a local target and
+unreviewed Hub mapping. Earlier decisions are not rewritten; their existing note,
+configuration and source hash remain the evidence. No Hub actions or API reason
+mapping are enabled by this display.
