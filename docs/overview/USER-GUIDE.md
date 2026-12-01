@@ -769,3 +769,26 @@ source rows remain unchanged. The MAH/year are fixed, and records with billing
 references or completed declarations are protected. After saving, use **Calculate
 annual fee**. **Edit manual response** permits corrections before billing and
 invalidates the current calculation while retaining its history.
+
+
+## Automatic A7 local completion
+
+Open **Settings → Intelligence → Rules** and use **Automatic local completion ·
+A7 Export / Destroy**. Choose Export, Destroy or both; optionally restrict source
+markets, eight-digit operation codes and elapsed PLU-to-alert minutes, or require
+an additional retained Pack Audit Trail. A code filter excludes missing codes.
+The fixed core requires complete, consistent pack identifiers, the same Location
+and market, matching reported/requested state and a PLU earlier than the alert.
+
+Save a configuration reason. To activate, select **Enable automatic local
+completion** and acknowledge retained/future scope before **Save automatic rule**.
+To pause, clear Enable and save a reason. Configuration history retains actor,
+version and reason. The worker reports its last pass, evaluations and completions.
+Its 100-candidate batches run without contacting NMVS or AMS. GET preview never
+changes a case; choose **Automatic local completion rule** in the preview selector.
+
+Individual investigations, prior decisions, participant findings and shared files
+remain for manual review. Foreign-market matches complete SMVS support only.
+The case audit retains the evidence and exact rule configuration. The separate
+manual Pack Audit Trail rule remains available. A2/A3 are not processed here;
+local completion does not alter Hub status, release or change the pack.

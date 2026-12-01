@@ -95,6 +95,11 @@ def main():
                         from app.domain.uploads.service import tick as upload_tick
 
                         upload_tick(SessionFactory)
+                        from app.domain.exceptions.automatic_repeat import (
+                            tick as repeat_rule_tick,
+                        )
+
+                        repeat_rule_tick(SessionFactory)
                         from app.core.config import get_settings
                         from app.domain.investigations.hub_sync import tick as hub_tick
 

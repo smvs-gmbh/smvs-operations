@@ -15,10 +15,15 @@ def main():
     if config["ENVIRONMENT"] != "test" or config["DB_NAME"] != "smvs_operations":
         raise RuntimeError("Refuse a non-TEST configuration.")
     role = sys.argv[1]
-    if role not in {"portal", "api", "gateway", "mail", "hub"}:
+    if role not in {"portal", "api", "gateway", "mail", "hub", "rules"}:
         raise RuntimeError("Unknown TEST service.")
     if role == "hub":
         config = {k: v for k, v in config.items() if k == "ENVIRONMENT" or k.startswith(("DB_", "AMS_"))}
+        for name in list(os.environ):
+            if name.startswith("ALERT_DESK_"):
+                del os.environ[name]
+    if role == "rules":
+        config = {k: v for k, v in config.items() if k == "ENVIRONMENT" or k.startswith("DB_")}
         for name in list(os.environ):
             if name.startswith("ALERT_DESK_"):
                 del os.environ[name]
@@ -47,6 +52,10 @@ def main():
         from app.domain.investigations.hub_sync import main as hub_main
         sys.argv = [sys.argv[0], "--serve"]
         hub_main()
+        return
+    if role == "rules":
+        from app.integration.local_rule_worker import main as rules_main
+        rules_main()
         return
     import uvicorn
 

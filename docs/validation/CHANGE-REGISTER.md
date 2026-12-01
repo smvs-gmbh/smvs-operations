@@ -1964,3 +1964,49 @@ sent. Existing accepted_at/source dates remain untouched. Backup:
 `/var/lib/jelastic/vcs/smvs-operations-current/backups/passkey-status-c8ddbdd9817f-native`.
 Private results/scripts: ignored tmp/passkey-status-2026-11-30. This is technical
 pilot evidence; TEST runtime is not redeployed by this PROD label correction.
+
+
+## CHG-046 — Configurable automatic local A7 completion (2026-12-01)
+
+Owner selects automatic operation for the A7 Export/Destroy business rule, with
+optional operation-code criteria. A2/A3 remain manual; no regular AMS polling,
+Hub writes/reopening handling or pack-state changes are included.
+
+The fixed evidence core requires complete pack identity, consistent retained/raw
+identifiers, matching reported/requested Exported or Destroyed state, identical
+Location and market and an unambiguous timezone-bearing PLU before the alert.
+Optional filters: Export/Destroy/both, market list, eight-digit operation-code
+allowlist, maximum elapsed minutes and additional retained pack-audit evidence.
+Missing, corrupt, contradictory or outside-scope evidence never matches.
+
+Existing decisions, individual findings/analysis/follow-up/due dates, participant
+findings and shared attachments are excluded. Unknown market responsibility is
+excluded. Foreign-initiated cases record foreign_support_complete, never an AMS
+closure. Each local completion retains original source hash, rule revision/version,
+configuration/activating actor/reason and exact checked evidence in the existing
+transactional review audit. GET preview is read-only. Reopened/changed previously
+reviewed cases are not silently overwritten; cycles find later unreviewed records.
+
+Admin-only same-origin configuration requires a reason, version and acknowledgement
+that enabling applies to retained and future matching cases. Revisions are append-
+only in the application. Existing manual scope changes preserve automatic settings.
+Policy changes and bounded worker batches share a database lock. Each pass handles
+at most 100 candidates; source/review locks and versioned saves prevent stale writes.
+An inactive/missing/invalid policy performs no business writes. Deployment defaults
+to inactive; activation uses the explicit saved configuration in the rule form.
+
+Schema 0065_automatic_a7_rule adds nullable revision JSON and a progress table;
+0065_prod_automatic_a7 supplies the same idempotent change directly after targeted
+PROD 0063, avoiding Hub migrations. No-op 0066 reconciles the two paths in DEV/TEST.
+No policy or existing review is backfilled. Downgrade refuses configuration loss.
+The regular scheduler executes explicitly enabled local policies also in manual-
+import mode. A separate DB-only TEST rules worker avoids coupling with Hub polling.
+
+Qualification: 723 full-suite local tests pass. Targeted cases cover evidence
+mismatches, time/code/market/operation filters, policy defaults/pause/versioning,
+original evidence and actor audit, idempotency, old/new records, review protection,
+attachments, participant findings, namespace/source revisions and both migration
+paths. Chrome demonstrates save/enable, read-only page views, one local completion,
+idempotent repeats and 1440/390/320 px layouts. Source is qualified before deployment.
+This is technical pilot evidence; five-year/manipulation/restore validation remains
+CHG-003. Executed migration/server acceptance will be recorded separately.

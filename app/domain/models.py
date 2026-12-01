@@ -631,6 +631,20 @@ class IntelligenceRuleRevision(Base):
     operation: Mapped[str] = mapped_column(String(20))
     market: Mapped[str] = mapped_column(String(10))
     created_at: Mapped[datetime] = mapped_column(DateTime)
+    automatic_config: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+
+
+DOMAIN_TABLES.add("intelligence_rule_progress")
+
+
+class IntelligenceRuleProgress(Base):
+    __tablename__ = "intelligence_rule_progress"
+    source_namespace: Mapped[str] = mapped_column(String(255), primary_key=True)
+    rule_version: Mapped[int] = mapped_column(Integer, default=0)
+    cursor_id: Mapped[int] = mapped_column(Integer, default=0)
+    evaluations: Mapped[int] = mapped_column(BigInteger, default=0)
+    completions: Mapped[int] = mapped_column(BigInteger, default=0)
+    last_tick_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 DOMAIN_TABLES.update({"crm_mahs", "crm_contacts", "end_user_import_reviews", "crm_end_users"})
