@@ -1572,3 +1572,12 @@ Qualification and executed acceptance follow; IQE Hub writes remain deferred.
 
 CHG-049 qualification: 765 targeted PROD full-suite checks pass. No Hub sync
 module or schema migration is included; preserve active rules and progress on rollout.
+
+
+CHG-049 executed in DEV/TEST 0795b34 and targeted PROD 12ff0d4. Schemas unchanged.
+778 main / 765 targeted local / 760 hosted PROD checks pass (five platform cases
+excluded); 94 hosted TEST checks pass. Source/configuration/rule progress/audit
+preserved. Installed status panels verified read-only. Live PROD inventory has
+zero saved/enabled rules, already inactive before deployment; owner must be told.
+No Hub write or activation performed.
+[Executed evidence](../deployment/COMPLETION-STATUS-2026-12-01.md).

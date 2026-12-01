@@ -579,3 +579,12 @@ Show local case completion independently from read-only Hub observations. Missin
 checks remain Not verified; show lookup time and historical evidence provenance.
 Retain local Closing Note/rule linkage and mark future Hub-reason mapping as not
 reviewed. No Hub write, rule activation or existing-decision rewrite.
+
+
+## 2026-12-01 — separate completion evidence installed on PROD
+
+Operations 12ff0d4 now distinguishes local completion from observed Hub closure
+and shows pending reason mapping for retained local notes. No schema/policy change.
+765 local / 760 hosted PROD tests pass (five platform exclusions). Installed views
+and preserved data/rule progress verified; no saved PROD rule was found or activated.
+See [deployment evidence](docs/deployment/COMPLETION-STATUS-2026-12-01.md).
