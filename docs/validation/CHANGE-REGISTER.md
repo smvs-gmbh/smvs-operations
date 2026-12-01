@@ -2120,3 +2120,12 @@ checks pass. Focused status/read-only Hub/local review/rule tests: 94 passed.
 Chrome verifies independent local/Hub labels, retained note/mapping text, and
 1440/390/320 px layouts without overflow. Source-only rollout follows; active
 rule settings and cursor/counter state must compare equal while services are stopped.
+
+
+CHG-049 executed in DEV/TEST 0795b34 and targeted PROD 12ff0d4. Schemas unchanged.
+778 main / 765 targeted local / 760 hosted PROD checks pass (five platform cases
+excluded); 94 hosted TEST checks pass. Source/configuration/rule progress/audit
+preserved. Installed status panels verified read-only. Live PROD inventory has
+zero saved/enabled rules, already inactive before deployment; owner must be told.
+No Hub write or activation performed.
+[Executed evidence](../deployment/COMPLETION-STATUS-2026-12-01.md).
