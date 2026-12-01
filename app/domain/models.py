@@ -647,6 +647,39 @@ class IntelligenceRuleProgress(Base):
     last_tick_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
+DOMAIN_TABLES.update({"exception_rules", "exception_rule_revisions"})
+
+
+class ExceptionRule(Base):
+    __tablename__ = "exception_rules"
+    __table_args__ = (UniqueConstraint("source_namespace", "legacy_key", name="uq_exception_rule_legacy"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_namespace: Mapped[str] = mapped_column(String(255), index=True)
+    legacy_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    name: Mapped[str] = mapped_column(String(150))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    configuration: Mapped[dict[str, Any]] = mapped_column(JSON)
+    cursor_id: Mapped[int] = mapped_column(Integer, default=0)
+    evaluations: Mapped[int] = mapped_column(BigInteger, default=0)
+    actions: Mapped[int] = mapped_column(BigInteger, default=0)
+    last_tick_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class ExceptionRuleRevision(Base):
+    __tablename__ = "exception_rule_revisions"
+    __table_args__ = (UniqueConstraint("rule_id", "version", name="uq_exception_rule_version"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    rule_id: Mapped[int] = mapped_column(ForeignKey("exception_rules.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(150))
+    enabled: Mapped[bool] = mapped_column(Boolean)
+    configuration: Mapped[dict[str, Any]] = mapped_column(JSON)
+    actor: Mapped[str] = mapped_column(String(100))
+    reason: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 DOMAIN_TABLES.update({"crm_mahs", "crm_contacts", "end_user_import_reviews", "crm_end_users"})
 
 

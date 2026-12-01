@@ -18,7 +18,7 @@
   {% for event in events %}
   {% set before_status = event.before.get('status', 'open') %}
   {% set after_status = event.after.get('status', 'open') %}
-  {% set decision = event.after.get('resolution') or {} %}
+  {% set decision = event.after.get('resolution') or (event.after.get('analysis') or {}).get('exception_rule') or {} %}
   {% set resolved = after_status == 'resolved' and (before_status != 'resolved' or event.before.get('resolution') != decision) %}
   {% set reopened = before_status == 'resolved' and after_status == 'open' %}
   <article class="review-body review-event">
@@ -31,6 +31,7 @@
     {% if resolved and decision.get('origin') %}<p><strong>Origin</strong> {{ origin_labels.get(decision.origin, decision.origin) }}</p>{% endif %}
     {% endif %}
     {% if event.originating_exception_id != record.id %}<p><a href="/exceptions/{{ event.originating_exception_id }}/work-audit">Originating exception {{ event.originating_exception_id }} →</a></p>{% endif %}
+    {% if decision.get('rule_id') and decision.rule_id is number %}<p><a href="/intelligence/exception-rules/{{ decision.rule_id }}">Exception rule {{ decision.rule_id }} →</a></p>{% endif %}
     {% if decision.get('rule_id') %}
     <p><strong>Rule</strong> {{ decision.rule_id }} · Scope version {{ decision.rule_version }} · Evaluator version {{ decision.evaluator_version }}</p>
     {% endif %}

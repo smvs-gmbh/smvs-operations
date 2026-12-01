@@ -174,33 +174,8 @@ async def save_automatic_rule(request: Request, session: DbSession):
     actor = getattr(request.state, "portal_user", None)
     if not actor or not getattr(actor, "is_admin", False):
         raise HTTPException(403, "An administrator account is required to configure automatic completion.")
-    data = await review_form(request)
-    ns = exception_queries.namespace(session)
-    if not ns:
-        raise HTTPException(409, "Import exceptions before configuring this rule.")
-    enabled = data.get("enabled") == "yes"
-    if enabled and data.get("acknowledge") != "yes":
-        raise HTTPException(422, "Confirm that the rule applies to retained and future matching exceptions.")
-    split = lambda name: tuple(sorted({v.strip() for v in data.get(name, "").split(",") if v.strip()}))
-    try:
-        policy = automatic_repeat.Policy(enabled=enabled,
-            operations=split("operations"),
-            markets=split("markets"), operation_codes=split("operation_codes"),
-            max_minutes=int(data["max_minutes"]) if data.get("max_minutes", "").strip() else None,
-            require_audit=data.get("require_audit") == "yes",
-            actor=f"Portal user {actor.id}", reason=data.get("reason", "").strip())
-        automatic_repeat.configure(session, ns, int(data.get("version", "")), policy)
-        session.commit()
-    except automatic_repeat.PolicyChanged as error:
-        session.rollback()
-        raise HTTPException(409, str(error)) from None
-    except ValueError as error:
-        session.rollback()
-        raise HTTPException(422, str(error)) from None
-    except IntegrityError:
-        session.rollback()
-        raise HTTPException(409, "The rule changed. Reload the configuration.") from None
-    return RedirectResponse("/intelligence/rules", status_code=303)
+    await review_form(request)
+    raise HTTPException(409, "Use the Exception rules configurator; legacy automatic configuration is read-only.")
 
 
 def evaluate_rows(session, rows, scope):

@@ -95,7 +95,7 @@ def main():
                         from app.domain.uploads.service import tick as upload_tick
 
                         upload_tick(SessionFactory)
-                        from app.domain.exceptions.automatic_repeat import (
+                        from app.domain.exceptions.rule_engine import (
                             tick as repeat_rule_tick,
                         )
 

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as ui %}
+{% block heading %}{{ ui.list_heading('OPERATIONAL INTELLIGENCE', 'Configure exception rule', 'Combine typed conditions, inspect matches and save an audited rule version.') }}{% endblock %}
+{% block content %}
+<p><a href="/intelligence/exception-rules">← Exception rules</a></p>
+{% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}
+{% if request.query_params.get('saved') %}<p role="status" class="notice">Rule saved. {{ 'Enabled for retained and future matching exceptions.' if values.enabled else 'Paused; no automatic actions will run.' }}</p>{% endif %}
+<section class="panel review-body rule-configurator">
+<p>Applies to the currently published exceptions. Version {{ values.version }}. Original source values remain unchanged. Comparisons are case-sensitive.</p>
+<form method="post" action="/intelligence/exception-rules/{{ row.id if row else 'new' }}/save" id="exception-rule-form" class="review-form">
+<input type="hidden" name="version" value="{{ values.version }}">
+<input type="hidden" name="conditions" id="rule-conditions">
+<label>Rule name<input name="name" maxlength="150" required value="{{ values.name }}"></label>
+<fieldset><legend>Conditions</legend><p>Combine all (AND) or any (OR). Field comparisons require two known, valid values. Interval means alertDateTime minus packLastUpdateTimestamp, in minutes; timestamps require a timezone. Expiry dates accept ISO dates or YYMMDD in 2000–2099; ambiguous calendar values do not match.</p>
+<div id="rule-condition-editor"></div><noscript><p>Enable JavaScript to edit or submit typed rule conditions.</p></noscript>
+</fieldset>
+<label>Action<select name="action" id="rule-action"><option value="complete_a7_repeat" {{ 'selected' if values.configuration.action == 'complete_a7_repeat' }}>Complete local A7 repeat — verified Export / Destroy only</option><option value="mark_for_review" {{ 'selected' if values.configuration.action == 'mark_for_review' }}>Mark for manual review — keep case open</option></select></label>
+<p>Automatic completion always checks complete pack identity, consistent source data, matching operation/state, the same Location and market, and a PLU before the alert. Arbitrary predicates cannot bypass this A7 evidence profile. A2/A3 can only be marked for manual review.</p>
+<label class="resolve-confirm"><input type="checkbox" name="require_audit" value="yes" {{ 'checked' if values.configuration.require_audit }}> Require additional retained Pack Audit Trail (A7 completion only)</label>
+<p>Both actions protect existing decisions, investigations, participant findings, attachments, SMVS requests and instructions. Foreign-market completion ends SMVS support only.</p>
+<div><button type="submit" class="portal-button portal-button-secondary" formaction="/intelligence/exception-rules/{{ row.id if row else 'new' }}/preview" formnovalidate>Preview current conditions</button></div>
+<label>Configuration reason<textarea name="reason" minlength="10" maxlength="1000" rows="2" required>{{ values.reason }}</textarea></label>
+<label class="resolve-confirm"><input type="checkbox" name="enabled" value="yes" {{ 'checked' if values.enabled }}> Enable this rule</label>
+<label class="resolve-confirm"><input type="checkbox" name="acknowledge" value="yes"> I confirm the action and its application to retained and future matches. Rules run in ID order; earlier decisions and review marks are protected.</label>
+<div><button type="submit" class="portal-button">Save rule version</button></div>
+</form>
+</section>
+{% if preview %}<section class="panel review-body" aria-live="polite"><h2>Read-only preview</h2><p>{{ preview.total }} exceptions scanned · {{ preview.matched }} condition matches · <strong>{{ preview.eligible }} eligible for the selected action</strong>. No rules or decisions were saved. Counts describe this scan, not a reservation against concurrent changes or earlier enabled rules.</p>
+<p>First 25 condition matches; missing evidence and action guards are explained below. Source and review state are rechecked under lock during execution.</p>
+{% for sample in preview.samples %}<details><summary>{{ sample.record.unique_alert_id }} · {{ 'Eligible' if sample.eligible else 'Excluded by action guard' }}</summary><p><a href="/exceptions/{{ sample.record.id }}">Open exception →</a> · {{ sample.reason }}</p><ul>{% for leaf in sample.trace %}<li>{{ leaf.field }} / {{ leaf.operator }}: {{ leaf.explanation }} Observed: {{ leaf.actual_value if leaf.actual_value is not none else 'Not supplied' }} ({{ leaf.value_source }}).{% if leaf.comparison is not none %} Comparison: {{ leaf.comparison }}.{% endif %}</li>{% endfor %}</ul></details>{% else %}<p>No condition matches.</p>{% endfor %}
+</section>{% endif %}
+{% if history %}<section class="panel review-body"><h2>Configuration history</h2><p>Latest 20 saved configuration revisions. Pausing a rule does not undo previous decisions.</p>{% for revision in history %}<details><summary>Version {{ revision.version }} · {{ 'Enabled' if revision.enabled else 'Paused' }} · {{ revision.created_at }} UTC</summary><p>{{ revision.name }} · {{ revision.actor }} · {{ revision.reason }}</p><pre>{{ revision.configuration|tojson(indent=2) }}</pre></details>{% endfor %}</section>{% endif %}
+<script type="application/json" id="rule-catalogue">{{ {'fields': fields, 'operators': operators, 'conditions': values.configuration.conditions}|tojson }}</script>
+<script src="{{ request.url_for('portal_static', path='exception-rules.js') }}" defer></script>
+{% endblock %}

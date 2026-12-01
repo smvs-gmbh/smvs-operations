@@ -611,3 +611,11 @@ automatic local Export/Destroy rule. Existing investigations/data/configuration
 are preserved. PROD-hosted qualification: 708 passed, five known platform cases
 deselected; TEST: 74 passed. No rule activated or case completed by deployment.
 See [executed deployment evidence](docs/deployment/AUTOMATIC-A7-2026-12-01.md).
+
+## 2026-12-01 — exception-rule configurator (CHG-047)
+
+Add versioned typed exception rules with AND/OR groups, field comparisons and
+PLU-to-alert intervals, full retained-data preview and protected local actions.
+Transfer legacy A7 settings without replacing its decision/audit history. A2/A3
+remain manual. DEV/TEST qualification and rollout evidence follows; PROD remains
+a separate authorised package.

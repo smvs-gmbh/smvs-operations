@@ -314,7 +314,11 @@ def test_upgrade_matches_models_and_preserves_all_ids_and_provenance(migration_d
     auto_rule_migration = load_migration("0065_automatic_a7_rule")
     auto_rule_migration.op = Operations(MigrationContext.configure(connection))
     auto_rule_migration.upgrade()
+    exception_rule_migration = load_migration("0067_exception_rule_configurator")
+    exception_rule_migration.op = Operations(MigrationContext.configure(connection))
+    exception_rule_migration.upgrade()
     assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+    exception_rule_migration.downgrade()
     auto_rule_migration.downgrade()
     manual_declarations_migration.downgrade()
     hub_migration.downgrade()

@@ -2,6 +2,7 @@
 {% import 'macros.html' as ui %}
 {% block heading %}{{ ui.list_heading('OPERATIONAL INTELLIGENCE', 'Rules', 'Review the operations catalogue, configure rule scope and preview retained evidence.') }}{% endblock %}
 {% block content %}
+<section class="panel review-body"><h2>Exception rule configurator</h2><p>Build typed conditions, compare fields and preview PLU intervals. Rules retain their versions and local decision evidence.</p><a href="/intelligence/exception-rules">Manage exception rules →</a></section>
 {{ ui.list_metrics('Rules overview', [
   ('Catalogue operations', operations|length|number, 'Supported by the repeat-operation evaluator'),
   ('Rule scope version', scope.version|number, 'Current A7 rule configuration')
@@ -27,27 +28,13 @@
 </section>
 <section class="panel review-body">
 <h2>Automatic local completion · A7 Export / Destroy</h2>
-<p><strong>{{ 'Enabled' if automatic_policy.enabled else 'Disabled' }}</strong> · Configuration version {{ scope.version }}.
+<p>Last legacy setting: <strong>{{ 'Enabled' if automatic_policy.enabled else 'Disabled' }}</strong> · Historical configuration version {{ scope.version }}.
 This rule completes local work only. Formal AMS Hub status and pack state remain separate.</p>
 <p>Every match requires a complete pack identity, matching current and requested state, the same Location and market, and a PLU timestamp earlier than the alert.
 Missing or contradictory values do not match. Existing decisions, individual follow-up, participant findings and shared attachments require manual review.</p>
 {% if automatic_progress %}<p>Worker configuration {{ automatic_progress.rule_version }} · Evaluations: {{ automatic_progress.evaluations|number }} · Local completions: {{ automatic_progress.completions|number }}.
 Last worker pass: {% if automatic_progress.last_tick_at %}{{ automatic_progress.last_tick_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC{% else %}Not yet recorded{% endif %}.</p>{% endif %}
-<form method="post" action="/intelligence/rules/automatic" class="review-form automatic-rule-form">
-<input type="hidden" name="version" value="{{ scope.version }}">
-<label>Operations<select name="operations"><option value="DESTROYED,EXPORTED" {{ 'selected' if automatic_policy.operations|length == 2 }}>Export and Destroy</option>{% for code,item in operations.items() %}<option value="{{ code }}" {{ 'selected' if automatic_policy.operations == (code,) }}>{{ item[0] }}</option>{% endfor %}</select></label>
-<div class="review-controls">
-<label>Source markets<input name="markets" value="{{ automatic_policy.markets|join(', ') }}" placeholder="All confirmed markets"></label>
-<label>Operation codes (optional)<input name="operation_codes" value="{{ automatic_policy.operation_codes|join(', ') }}" placeholder="For example, 51320401"></label>
-<label>Maximum PLU-to-alert interval (minutes, optional)<input type="number" name="max_minutes" min="1" max="52560000" value="{{ automatic_policy.max_minutes if automatic_policy.max_minutes is not none else '' }}"></label>
-</div>
-<p>Separate market codes and operation codes with commas. If operation codes are specified, alerts without a code are excluded. An empty interval applies no upper time limit.</p>
-<label class="resolve-confirm"><input type="checkbox" name="require_audit" value="yes" {{ 'checked' if automatic_policy.require_audit }}> Require an additional retained Pack Audit Trail proving the repeated operation</label>
-<label>Configuration reason<textarea name="reason" minlength="10" maxlength="1000" required rows="2"></textarea></label>
-<label class="resolve-confirm"><input type="checkbox" name="enabled" value="yes" {{ 'checked' if automatic_policy.enabled }}> Enable automatic local completion</label>
-<label class="resolve-confirm"><input type="checkbox" name="acknowledge" value="yes"> I confirm that enabling this rule applies to retained and future matching exceptions. Foreign-market cases complete SMVS support only. A2/A3 remain manual.</label>
-<div><button type="submit" class="portal-button">Save automatic rule</button></div>
-</form>
+<p>This legacy configuration is retained for history. Current activation, conditions and configuration reasons are managed in <a href="/intelligence/exception-rules">Exception rules →</a>.</p>
 {% if automatic_history %}<details><summary>Configuration history</summary>
 <div class="table-scroll"><table><thead><tr><th>Version</th><th>Recorded at (UTC)</th><th>Actor</th><th>Mode</th><th>Reason</th></tr></thead><tbody>
 {% for revision in automatic_history %}<tr><td>{{ revision.version }}</td><td>{{ revision.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ revision.automatic_config.get('actor', 'Not supplied') }}</td><td>{{ 'Automatic' if revision.automatic_config.get('enabled') else 'Disabled' }}</td><td>{{ revision.automatic_config.get('reason', '') }}</td></tr>{% endfor %}
@@ -58,7 +45,7 @@ Last worker pass: {% if automatic_progress.last_tick_at %}{{ automatic_progress.
 <form method="get" action="/intelligence/rules" class="review-form">
 <input type="hidden" name="preview" value="true">
 <div class="review-controls">
-<label>Evaluation<select name="evaluation"><option value="audit" {{ 'selected' if evaluation=='audit' }}>Existing Pack Audit Trail rule</option><option value="automatic" {{ 'selected' if evaluation=='automatic' }}>Automatic local completion rule</option></select></label>
+<label>Evaluation<select name="evaluation"><option value="audit" {{ 'selected' if evaluation=='audit' }}>Existing Pack Audit Trail rule</option><option value="automatic" {{ 'selected' if evaluation=='automatic' }}>Legacy A7 evidence profile (historical settings)</option></select></label>
 <label>From (UTC)<input type="date" name="start" value="{{ start }}" required></label>
 <label>To (UTC)<input type="date" name="end" value="{{ end }}" required></label>
 <label>Search operation<select name="operation"><option value="">All supported operations</option>{% for code,item in operations.items() %}<option value="{{ code }}" {{ 'selected' if operation==code }}>{{ item[0] }}</option>{% endfor %}</select></label>

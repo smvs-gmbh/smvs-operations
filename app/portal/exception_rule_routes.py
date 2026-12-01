@@ -1,0 +1,211 @@
+"""Administrator-only configurator; preview is a non-mutating same-origin POST."""
+
+import json
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
+
+from app.domain.exceptions import automatic_repeat, rule_conditions, rule_engine
+from app.domain.models import ExceptionRule, ExceptionRuleRevision
+from app.portal import exception_queries
+from app.portal.exception_routes import review_form
+from app.portal.routes import DbSession, templates
+
+router = APIRouter()
+BASE = "/intelligence/exception-rules"
+
+
+def admin(request):
+    user = getattr(request.state, "portal_user", None)
+    if not user or not getattr(user, "is_admin", False):
+        raise HTTPException(
+            403, "An administrator account is required to configure exception rules."
+        )
+    return user
+
+
+def owned(session, namespace, identifier):
+    row = session.get(ExceptionRule, identifier)
+    if not row or row.source_namespace != namespace:
+        raise HTTPException(404, "Exception rule not found.")
+    return row
+
+
+def draft():
+    return {
+        "name": "A7 repeated Export / Destroy",
+        "version": 0,
+        "enabled": False,
+        "configuration": {
+            "conditions": rule_conditions.a7_conditions(),
+            "action": "complete_a7_repeat",
+            "require_audit": False,
+        },
+        "reason": "",
+    }
+
+
+def editor(
+    request,
+    session,
+    namespace,
+    row=None,
+    *,
+    values=None,
+    preview=None,
+    error=None,
+    status=200,
+):
+    values = values or (
+        {
+            "name": row.name,
+            "version": row.version,
+            "enabled": row.enabled,
+            "configuration": row.configuration,
+            "reason": "",
+        }
+        if row
+        else draft()
+    )
+    history = (
+        session.scalars(
+            select(ExceptionRuleRevision)
+            .where(ExceptionRuleRevision.rule_id == row.id)
+            .order_by(ExceptionRuleRevision.version.desc())
+            .limit(20)
+        ).all()
+        if row
+        else []
+    )
+    return templates.TemplateResponse(
+        request=request,
+        name="exception_rule_editor.html",
+        context={
+            "title": values["name"],
+            "active": "intelligence",
+            "row": row,
+            "values": values,
+            "fields": rule_conditions.FIELDS,
+            "operators": rule_conditions.OPERATORS,
+            "history": history,
+            "preview": preview,
+            "error": error,
+            "namespace": namespace,
+        },
+        status_code=status,
+    )
+
+
+@router.get(BASE, include_in_schema=False)
+def index(request: Request, session: DbSession):
+    admin(request)
+    ns = exception_queries.namespace(session)
+    rows = session.scalars(
+        select(ExceptionRule)
+        .where(ExceptionRule.source_namespace == ns)
+        .order_by(ExceptionRule.id)
+    ).all()
+    return templates.TemplateResponse(
+        request=request,
+        name="exception_rules.html",
+        context={
+            "title": "Exception rules",
+            "active": "intelligence",
+            "rows": rows,
+            "namespace": ns,
+        },
+    )
+
+
+@router.get(BASE + "/new", include_in_schema=False)
+def new(request: Request, session: DbSession):
+    admin(request)
+    return editor(request, session, exception_queries.namespace(session))
+
+
+@router.get(BASE + "/{identifier}", include_in_schema=False)
+def detail(identifier: int, request: Request, session: DbSession):
+    admin(request)
+    ns = exception_queries.namespace(session)
+    return editor(request, session, ns, owned(session, ns, identifier))
+
+
+async def submit(request, session, identifier, *, preview_only):
+    user = admin(request)
+    data = await review_form(request)
+    ns = exception_queries.namespace(session)
+    if not ns:
+        raise HTTPException(409, "Import exceptions before configuring rules.")
+    row = owned(session, ns, identifier) if identifier else None
+    values = draft()
+    try:
+        version = int(data.get("version", ""))
+        if version != (row.version if row else 0):
+            raise automatic_repeat.PolicyChanged(
+                "The rule changed. Reload before saving or previewing."
+            )
+        tree = json.loads(data.get("conditions", ""))
+        config = rule_engine.configuration(
+            {
+                "conditions": tree,
+                "action": data.get("action"),
+                "require_audit": data.get("require_audit") == "yes",
+            }
+        )
+        values = {
+            "name": data.get("name", "").strip(),
+            "version": version,
+            "enabled": data.get("enabled") == "yes",
+            "configuration": config,
+            "reason": data.get("reason", "").strip(),
+        }
+        if preview_only:
+            result = rule_engine.preview(session, ns, config)
+            return editor(request, session, ns, row, values=values, preview=result)
+        if values["enabled"] and data.get("acknowledge") != "yes":
+            raise ValueError(
+                "Confirm that enabling applies to retained and future matching exceptions. Rules run in ID order; earlier decisions and marks are protected."
+            )
+        saved = rule_engine.save(
+            session,
+            ns,
+            identifier,
+            version,
+            name=values["name"],
+            config=config,
+            enabled=values["enabled"],
+            actor=f"Portal user {user.id}",
+            reason=values["reason"],
+        )
+        session.commit()
+        return RedirectResponse(f"{BASE}/{saved.id}?saved=1", status_code=303)
+    except automatic_repeat.PolicyChanged as error:
+        session.rollback()
+        raise HTTPException(409, str(error)) from None
+    except (IntegrityError, StaleDataError):
+        session.rollback()
+        raise HTTPException(409, "The rule changed. Reload before saving.") from None
+    except (ValueError, TypeError, RecursionError) as error:
+        session.rollback()
+        return editor(
+            request, session, ns, row, values=values, error=str(error), status=422
+        )
+
+
+@router.post(BASE + "/new/{action}", include_in_schema=False)
+async def create_action(action: str, request: Request, session: DbSession):
+    if action not in {"save", "preview"}:
+        raise HTTPException(404)
+    return await submit(request, session, None, preview_only=action == "preview")
+
+
+@router.post(BASE + "/{identifier}/{action}", include_in_schema=False)
+async def update_action(
+    identifier: int, action: str, request: Request, session: DbSession
+):
+    if action not in {"save", "preview"}:
+        raise HTTPException(404)
+    return await submit(request, session, identifier, preview_only=action == "preview")
