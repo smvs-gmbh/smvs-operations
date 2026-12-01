@@ -932,3 +932,23 @@ from a name; a missing report entry does not establish inactivity.
 Product and CRM MAH pages offer related OBPs where explicit NMVS source IDs or
 a unique GLN through SAI-matched products support the connection. The MAH page
 link is a product-based reference view, not an automatic CRM relationship.
+
+
+## OBP and SMVS agreement report
+
+Open **Reports → OBP & SMVS agreements**. The report uses the current published
+NMVS products and current SAI/CRM assignment, not a historical upload log.
+Open **Configure view → Conditions**, set **SMVS agreement** to
+**No signed agreement linked** and choose **Apply** to review assigned
+CRM MAHs without an explicitly linked agreement with status Signed.
+**Assignment to review** keeps missing OBP/EMVS IDs, SAI/GLN matches and
+missing/ambiguous CRM identities separate. Archived CRM MAHs are excluded.
+Parent-company agreements need an explicit MAH link to count as coverage.
+
+Search by OBP, MAH, GLN, EMVS MAH ID or product code/name. Open **Products →**
+for the group's current product records and agreement links; use **← Report**
+to return with search and status retained. CH PMD listing means the exact
+OBP/EMVS MAH pair appears in the latest imported monthly report. Absence does
+not establish inactivity. A source EMVS MAH can differ from the Swiss SAI
+holder. Confirm any missing agreement in the CRM before drawing conclusions.
+The report does not change products, agreements, contacts, permissions or alerts.

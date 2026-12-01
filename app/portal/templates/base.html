@@ -31,9 +31,10 @@
     </details>
     {% endfor %}
     <a class="{{ 'selected' if active == 'exceptions' else '' }}" href="/exceptions"><span class="nav-icon">!</span>Exceptions <span class="nav-arrow">›</span></a>
-    <details class="sidebar-group" {{ 'open' if active == 'mah_reports' }}>
+    <details class="sidebar-group" {{ 'open' if active in ('mah_reports', 'obp_contract_report') }}>
       <summary><span class="nav-icon" aria-hidden="true">▤</span>Reports</summary>
       <a class="{{ 'selected' if active == 'mah_reports' else '' }}" href="/reports/mah">MAH</a>
+      <a class="{{ 'selected' if active == 'obp_contract_report' else '' }}" href="/reports/obp-contracts">OBP &amp; SMVS agreements</a>
     </details>
     <a class="{{ 'selected' if active == 'crm' else '' }}" href="/crm/mahs"><span class="nav-icon">▥</span>CRM <span class="nav-arrow">›</span></a>
     <a class="{{ 'selected' if active == 'workflows' else '' }}" href="/workflows"><span class="nav-icon" aria-hidden="true">✓</span>Workflows <span class="nav-arrow">›</span></a>
