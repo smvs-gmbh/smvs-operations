@@ -451,3 +451,93 @@ def test_migrated_legacy_policy_has_single_execution_owner(database):
         s.get(ExceptionRule, identifier).legacy_key = automatic_repeat.RULE_ID
     assert automatic_repeat.tick(factory) == 0
     assert rule_engine.tick(factory) == 1
+
+
+def test_closing_note_is_separate_versioned_and_not_retroactive(database):
+    _, factory, ns = database
+    note = "Same-location repeated export.\nNo additional action required."
+    rule_config = {**config(), "closing_note": note}
+    identifier = save(factory, ns, configuration=rule_config)
+    with factory() as s:
+        result = rule_engine.preview(s, ns, rule_config)
+        assert result["eligible"] == 1 and s.get(ExceptionReview, 1) is None
+    assert rule_engine.tick(factory) == 1
+    with factory() as s:
+        decision = s.get(ExceptionReview, 1).resolution
+        assert decision["closing_note"] == note
+        assert decision["reason"] != note
+        assert decision["rule_configuration"]["closing_note"] == note
+        event = s.scalar(
+            select(ExceptionReviewEvent).where(ExceptionReviewEvent.exception_id == 1)
+        )
+        assert event.after["resolution"]["closing_note"] == note
+        assert decision["hub_status_changed"] is False
+    save(
+        factory,
+        ns,
+        identifier=identifier,
+        version=1,
+        configuration={
+            **config(),
+            "closing_note": "Updated note for future decisions.",
+        },
+    )
+    assert rule_engine.tick(factory) == 0
+    with factory() as s:
+        assert s.get(ExceptionReview, 1).resolution["closing_note"] == note
+        assert (
+            s.scalar(
+                select(ExceptionRuleRevision).where(
+                    ExceptionRuleRevision.rule_id == identifier,
+                    ExceptionRuleRevision.version == 1,
+                )
+            ).configuration["closing_note"]
+            == note
+        )
+
+
+@pytest.mark.parametrize("note", [None, 17, "x" * 1001])
+def test_invalid_closing_notes_are_rejected(note):
+    with pytest.raises(ValueError, match="closing note"):
+        rule_engine.configuration({**config(), "closing_note": note})
+
+
+def test_closing_note_cannot_be_used_for_marking():
+    with pytest.raises(ValueError, match="completion only"):
+        rule_engine.configuration(
+            {**config("mark_for_review"), "closing_note": "Do not imply a closure."}
+        )
+    assert (
+        rule_engine.configuration(config()) == config()
+    )  # Old snapshots remain valid.
+
+
+def test_note_preview_save_and_safe_rendering(database):
+    app, factory, _ns = database
+    origin = "http://localhost:8021"
+    headers = {"Origin": origin}
+    note = '<script>alert("unsafe")</script>\nLocal evidence checked.'
+    data = {
+        "name": "Note test",
+        "version": "0",
+        "conditions": json.dumps(predicates.a7_conditions()),
+        "action": "complete_a7_repeat",
+        "reason": "Approved note configuration",
+        "closing_note": note,
+    }
+    with TestClient(app, base_url=origin, client=("127.0.0.1", 1234)) as client:
+        result = client.post(
+            "/intelligence/exception-rules/new/preview", data=data, headers=headers
+        )
+        assert result.status_code == 200 and "&lt;script&gt;" in result.text
+        assert note not in result.text
+        result = client.post(
+            "/intelligence/exception-rules/new/save",
+            data=data,
+            headers=headers,
+            follow_redirects=False,
+        )
+        assert result.status_code == 303
+    with factory() as s:
+        assert s.scalar(select(ExceptionRule)).configuration["closing_note"] == note
+        assert s.get(ExceptionReview, 1) is None

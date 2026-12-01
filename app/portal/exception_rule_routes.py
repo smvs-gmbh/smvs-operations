@@ -153,6 +153,7 @@ async def submit(request, session, identifier, *, preview_only):
                 "conditions": tree,
                 "action": data.get("action"),
                 "require_audit": data.get("require_audit") == "yes",
+                "closing_note": data.get("closing_note", ""),
             }
         )
         values = {

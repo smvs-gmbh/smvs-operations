@@ -17,6 +17,8 @@
 <label>Action<select name="action" id="rule-action"><option value="complete_a7_repeat" {{ 'selected' if values.configuration.action == 'complete_a7_repeat' }}>Complete local A7 repeat — verified Export / Destroy only</option><option value="mark_for_review" {{ 'selected' if values.configuration.action == 'mark_for_review' }}>Mark for manual review — keep case open</option></select></label>
 <p>Automatic completion always checks complete pack identity, consistent source data, matching operation/state, the same Location and market, and a PLU before the alert. Arbitrary predicates cannot bypass this A7 evidence profile. A2/A3 can only be marked for manual review.</p>
 <label class="resolve-confirm"><input type="checkbox" name="require_audit" value="yes" {{ 'checked' if values.configuration.require_audit }}> Require additional retained Pack Audit Trail (A7 completion only)</label>
+<label>Local closing note (optional)<textarea name="closing_note" id="rule-closing-note" maxlength="1000" rows="3">{{ values.configuration.get('closing_note', '') }}</textarea></label>
+<p>Recorded with each eligible local completion and its rule version. Up to 1,000 characters. This is separate from the configuration reason and is not sent to the AMS Hub.</p>
 <p>Both actions protect existing decisions, investigations, participant findings, attachments, SMVS requests and instructions. Foreign-market completion ends SMVS support only.</p>
 <div><button type="submit" class="portal-button portal-button-secondary" formaction="/intelligence/exception-rules/{{ row.id if row else 'new' }}/preview" formnovalidate>Preview current conditions</button></div>
 <label>Configuration reason<textarea name="reason" minlength="10" maxlength="1000" rows="2" required>{{ values.reason }}</textarea></label>
@@ -26,6 +28,7 @@
 </form>
 </section>
 {% if preview %}<section class="panel review-body" aria-live="polite"><h2>Read-only preview</h2><p>{{ preview.total }} exceptions scanned · {{ preview.matched }} condition matches · <strong>{{ preview.eligible }} eligible for the selected action</strong>. No rules or decisions were saved. Counts describe this scan, not a reservation against concurrent changes or earlier enabled rules.</p>
+{% if values.configuration.get('closing_note') %}<p><strong>Local closing note to be recorded</strong></p><p class="closing-note">{{ values.configuration.closing_note }}</p>{% endif %}
 <p>First 25 condition matches; missing evidence and action guards are explained below. Source and review state are rechecked under lock during execution.</p>
 {% for sample in preview.samples %}<details><summary>{{ sample.record.unique_alert_id }} · {{ 'Eligible' if sample.eligible else 'Excluded by action guard' }}</summary><p><a href="/exceptions/{{ sample.record.id }}">Open exception →</a> · {{ sample.reason }}</p><ul>{% for leaf in sample.trace %}<li>{{ leaf.field }} / {{ leaf.operator }}: {{ leaf.explanation }} Observed: {{ leaf.actual_value if leaf.actual_value is not none else 'Not supplied' }} ({{ leaf.value_source }}).{% if leaf.comparison is not none %} Comparison: {{ leaf.comparison }}.{% endif %}</li>{% endfor %}</ul></details>{% else %}<p>No condition matches.</p>{% endfor %}
 </section>{% endif %}

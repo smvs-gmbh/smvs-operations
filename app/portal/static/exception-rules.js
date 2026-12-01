@@ -82,6 +82,7 @@
   form.addEventListener('submit', () => {document.getElementById('rule-conditions').value = JSON.stringify(tree);});
   const action = document.getElementById('rule-action');
   const audit = form.elements.require_audit;
-  function syncAudit() {if (action.value === 'mark_for_review') audit.checked = false; audit.disabled = action.value === 'mark_for_review';}
+  const closingNote = form.elements.closing_note;
+  function syncAudit() {if (action.value === 'mark_for_review') audit.checked = false; audit.disabled = action.value === 'mark_for_review'; if (closingNote) closingNote.disabled = action.value === 'mark_for_review';}
   action.addEventListener('change', syncAudit); syncAudit(); render();
 })();

@@ -30,6 +30,7 @@
     {% if resolved and decision.get('basis') %}<p><strong>Basis</strong> {{ decision.basis|replace('_',' ')|capitalize }}</p>{% endif %}
     {% if resolved and decision.get('origin') %}<p><strong>Origin</strong> {{ origin_labels.get(decision.origin, decision.origin) }}</p>{% endif %}
     {% endif %}
+    {% if resolved and decision.get('closing_note') %}<p><strong>Local closing note</strong></p><p class="closing-note">{{ decision.closing_note }}</p>{% endif %}
     {% if event.originating_exception_id != record.id %}<p><a href="/exceptions/{{ event.originating_exception_id }}/work-audit">Originating exception {{ event.originating_exception_id }} →</a></p>{% endif %}
     {% if decision.get('rule_id') and decision.rule_id is number %}<p><a href="/intelligence/exception-rules/{{ decision.rule_id }}">Exception rule {{ decision.rule_id }} →</a></p>{% endif %}
     {% if decision.get('rule_id') %}

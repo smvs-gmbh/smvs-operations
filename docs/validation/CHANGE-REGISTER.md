@@ -2065,3 +2065,25 @@ counts preserved. Real MySQL revision/decision/audit and idempotency probe passe
 with all writes rolled back. Installed pages/source hashes/paused defaults verified.
 No policies activated; PROD unchanged.
 [Executed deployment evidence](../deployment/EXCEPTION-RULE-CONFIGURATOR-2026-12-01.md).
+
+## CHG-048 — Local rule closing note and qualified PROD configurator (2026-12-01)
+
+Owner requests a separate optional local Closing Note, qualified in DEV/TEST and
+then targeted PROD deployment of the configurator including this note. Rule JSON
+accepts up to 1,000 characters for completion only. Existing three-key snapshots
+retain their exact shape and remain executable; no backfill or rewrite of prior
+rule revisions/decisions. New completions copy the note into their resolution and
+transactional review event. Configuration reason and technical finding remain
+separate. Preview/RCA/audit render escaped text with line breaks; mark-for-review
+rejects a closing note. Editing future rule versions does not alter past notes.
+
+Targeted PROD migration 0067_prod_exception_rules follows 0065_prod_automatic_a7,
+creating only the two generic rule tables and transferring any saved legacy policy.
+DEV/TEST merge 0068 joins the identical paths without rewriting saved settings.
+Existing source/status/authentication/configuration boundaries remain protected.
+
+Deferred: AMS Hub writes must first undergo IQE qualification. Future scope includes
+National/NMVO permissions, status-transition/archive checks, accepted reason codes,
+customReason versus separate messages, limits, duplicate/timeout reconciliation,
+Hub-confirmed success and audit. No Hub write endpoint or automatic write action
+is added or called in this package. This is a backlog requirement, not qualification.

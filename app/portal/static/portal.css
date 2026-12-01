@@ -608,3 +608,5 @@ div.test-case-columns { color: var(--muted); background: #f7f9fb; font-weight: 6
 @media (max-width: 600px) { .rule-configurator .rule-condition-row { grid-template-columns: minmax(0,1fr); } .rule-configurator fieldset { padding: 10px; } }
 .rule-configurator input[type="text"], .rule-configurator input[type="number"], .rule-configurator input[name="name"] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; border: 1px solid #c8d8e6; border-radius: 8px; padding: 10px 12px; color: inherit; background: #fff; font: inherit; }
 .rule-configurator input:focus-visible, .rule-configurator select:focus-visible, .rule-configurator button:focus-visible { outline: 2px solid #2265a9; outline-offset: 2px; }
+
+.closing-note { white-space: pre-wrap; overflow-wrap: anywhere; }

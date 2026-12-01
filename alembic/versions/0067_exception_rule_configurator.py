@@ -72,6 +72,26 @@ def legacy_config(raw):
 
 
 def upgrade():
+    connection = op.get_bind()
+    existing = sa.inspect(connection)
+    if existing.has_table("exception_rules") and existing.has_table(
+        "exception_rule_revisions"
+    ):
+        # Reconcile the identical targeted PROD branch without rewriting versions.
+        missing = connection.scalar(
+            sa.text(
+                "SELECT COUNT(*) FROM intelligence_rule_revisions r WHERE r.automatic_config IS NOT NULL AND r.version=(SELECT MAX(s.version) FROM intelligence_rule_revisions s WHERE s.source_namespace=r.source_namespace) AND NOT EXISTS (SELECT 1 FROM exception_rules g WHERE g.source_namespace=r.source_namespace AND g.legacy_key='A7-repeat-operation')"
+            )
+        )
+        if missing:
+            raise RuntimeError(
+                "Incomplete legacy rule transfer; retain evidence and use forward repair."
+            )
+        return
+    if existing.has_table("exception_rules") or existing.has_table(
+        "exception_rule_revisions"
+    ):
+        raise RuntimeError("Incomplete exception-rule schema; use forward repair.")
     op.create_table(
         "exception_rules",
         sa.Column("id", sa.Integer(), primary_key=True),

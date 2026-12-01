@@ -64,6 +64,11 @@ def test_migrate_legacy_settings_without_rewriting_evidence_or_reactivating_corr
             "value": ["51320401"],
         } in config["conditions"]["all"]
         assert c.scalar(text("SELECT COUNT(*) FROM exception_rule_revisions")) == 2
+        second = runpy.run_path("alembic/versions/0067_prod_exception_rules.py")
+        second["upgrade"].__globals__["op"] = Operations(MigrationContext.configure(c))
+        second["upgrade"]()
+        module["upgrade"]()
+        assert c.scalar(text("SELECT COUNT(*) FROM exception_rule_revisions")) == 2
         module["downgrade"].__globals__["op"] = Operations(
             MigrationContext.configure(c)
         )

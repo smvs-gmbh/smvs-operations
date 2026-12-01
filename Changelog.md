@@ -627,3 +627,10 @@ Application ac2dc2f and schema 0067_exception_rules are installed. TEST qualific
 113 passed, MySQL rollback audit/idempotency passed, data/configuration unchanged.
 No saved rule enabled by installation; PROD unchanged. See
 [deployment evidence](docs/deployment/EXCEPTION-RULE-CONFIGURATOR-2026-12-01.md).
+
+## 2026-12-01 — local closing notes and PROD rule configurator candidate
+
+Add optional per-rule local Closing Notes with exact revision/decision/audit
+retention, escaped RCA/audit display and preview. Existing snapshots stay valid.
+Prepare the generic configurator for targeted PROD; Hub writes await IQE testing.
+DEV/TEST and production qualification/deployment evidence follows under CHG-048.

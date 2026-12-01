@@ -836,3 +836,14 @@ batches, without undoing previous actions. Revisions remain available in history
 each action references its exact rule revision. Legacy A7 configuration transfers
 its settings/activation once; original legacy revisions and audit remain available
 under **Intelligence rules and legacy history**.
+
+### Local closing note on exception rules
+
+For **Complete local A7 repeat**, optionally enter a **Local closing note** (up to
+1,000 characters). Preview shows the exact note that would be recorded. It is
+separate from the configuration reason: the reason explains who approved the rule
+change, while the closing note describes the resulting case completion. Each
+completion saves the note with the exact rule revision. Operations displays it
+in **Root cause analysis** and **Audit trail**, including line breaks. Later rule
+edits cannot change earlier closing notes. Marking a case for review cannot create
+a closing note. Notes remain local to Operations and are not sent to the AMS Hub.

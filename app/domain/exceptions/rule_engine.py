@@ -16,17 +16,22 @@ from app.domain.models import (
     NMVSException,
 )
 
-EVALUATOR_VERSION = 1
+EVALUATOR_VERSION = 2
 BATCH_SIZE = 100
 MAX_RULES = 25
 
 
 def configuration(value):
-    if not isinstance(value, dict) or set(value) != {
-        "conditions",
-        "action",
-        "require_audit",
-    }:
+    if (
+        not isinstance(value, dict)
+        or not {
+            "conditions",
+            "action",
+            "require_audit",
+        }
+        <= set(value)
+        or set(value) - {"conditions", "action", "require_audit", "closing_note"}
+    ):
         raise ValueError("Provide conditions, an action and the audit requirement.")
     if value["action"] not in {"mark_for_review", "complete_a7_repeat"}:
         raise ValueError("Choose a supported local action.")
@@ -34,6 +39,12 @@ def configuration(value):
         raise ValueError("Choose a valid audit requirement.")
     if value["action"] == "mark_for_review" and value["require_audit"]:
         raise ValueError("Additional Pack Audit Trail applies to A7 completion only.")
+    note = value.get("closing_note", "")
+    if not isinstance(note, str) or len(note) > 1000:
+        raise ValueError("Use a local closing note of up to 1,000 characters.")
+    if value["action"] != "complete_a7_repeat" and note.strip():
+        raise ValueError("A closing note applies to local completion only.")
+    # Old three-key snapshots retain their exact shape for revision equality.
     return {**value, "conditions": conditions.validate(value["conditions"])}
 
 
@@ -346,6 +357,7 @@ def run_one(sessions, namespace, identifier):
                         else "observed_repeat_export"
                         if proof["operation"] == "EXPORTED"
                         else "observed_repeat_destroy",
+                        closing_note=config.get("closing_note", ""),
                         responsibility=proof["responsibility"],
                         reason=reason,
                         resolved_at=row.last_tick_at.isoformat() + "Z",
