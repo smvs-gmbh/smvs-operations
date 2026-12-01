@@ -562,3 +562,12 @@ See [executed deployment evidence](docs/deployment/AUTOMATIC-A7-2026-12-01.md).
 Prepare typed rule configuration, protected A7 completion and optional versioned
 local Closing Notes. No Hub writes; IQE qualification is a later package. Target
 schema 0067_prod_exception_rules, directly after the installed automatic-A7 schema.
+
+
+## 2026-12-01 — local Closing Note and configurator installed on PROD
+
+Targeted Operations e3618f3 now provides generic exception-rule configuration and
+optional versioned local Closing Notes. Exact decision/audit storage and RCA display
+qualified in TEST first; 751 hosted PROD tests passed (five known platform cases
+deselected). Existing data/configuration preserved; no rule activated. Hub writes
+remain deferred to IQE. See [deployment evidence](docs/deployment/LOCAL-CLOSING-NOTE-PRODUCTION-2026-12-01.md).
