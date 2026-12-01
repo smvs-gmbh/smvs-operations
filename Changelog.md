@@ -673,3 +673,10 @@ DEV/TEST f07d12c and targeted PROD e4dc42d provide calendar period selection.
 PROD November figures match the original overview; historical coverage gaps stay
 visible. Data/configuration preserved; schemas unchanged. See
 [deployment evidence](docs/deployment/ACTIVITY-PERIODS-2026-12-01.md).
+
+## 2026-12-01 — production User Activity history from January
+
+Seven existing backfill jobs fill January–July 2026. Verification and IMT now have
+334/334 complete UTC days through November; previous August–November aggregates
+are unchanged. Application, schema and cadence unchanged. See
+[executed retrieval evidence](docs/deployment/ACTIVITY-BACKFILL-2026-12-01.md).
