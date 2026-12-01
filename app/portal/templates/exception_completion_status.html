@@ -1,0 +1,13 @@
+{% set completion = completion_status(record, review|default(none), environment=hub_environment|default('',true)|lower or none, investigation=hub_investigation|default(none), checked_at=hub_lookup_at|default(none), observation=hub_observation|default(none)) %}
+<section class="panel detail-card" aria-label="Local completion and Hub status">
+<div class="panel-heading"><h2>Local completion and Hub status</h2></div>
+<dl class="completion-status-grid">
+<div><dt>Local case status</dt><dd><strong>{{ completion.local_label }}</strong></dd></div>
+<div><dt>Hub closure{% if completion.hub_environment %} · {{ completion.hub_environment }}{% endif %}</dt><dd><strong>{{ completion.hub_label }}</strong>{% if completion.hub_checked_at %}<small class="activity-row-meta">Checked {{ completion.hub_checked_at|utc_label }}</small>{% endif %}</dd></div>
+{% if completion.local_completed %}<div><dt>Hub reason mapping</dt><dd>{{ completion.mapping_label }}</dd></div>{% endif %}
+</dl>
+{% if completion.transmission_label %}<p class="card-footnote">{{ completion.transmission_label }}.</p>{% endif %}
+{% if completion.hub_evidence %}<p class="card-footnote">{{ completion.hub_evidence }}</p>{% else %}<p class="card-footnote">A local completion does not establish whether the alert is closed in AMS Hub.</p>{% endif %}
+{% if completion.source_changed %}<p class="notice">Source data changed. The previous local completion is retained in the audit; reassess the current source revision.</p>{% endif %}
+{% if completion.local_completed and completion.closing_note %}<details><summary>Retained local closing note and rule evidence</summary><p class="closing-note">{{ completion.closing_note }}</p>{% if completion.rule_id %}<p>Rule {{ completion.rule_id }} · Version {{ completion.rule_version }}.</p>{% endif %}<p><a href="/exceptions/{{ record.id }}/work-audit">View exact decision and rule evidence →</a></p><p>Retained for a later Hub eligibility and reason review. This is not approval to close the alert in the Hub.</p></details>{% endif %}
+</section>

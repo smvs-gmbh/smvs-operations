@@ -12,6 +12,7 @@
 </div></div>
 {% endblock %}
 {% block content %}
+{% include 'exception_completion_status.html' %}
 {% set decision = review.resolution or {} if review else {} %}
 {% set foreign = scope == 'foreign' %}
 {% set notices = {'case_closed':'Decision recorded.', 'cases_closed':'Selected batch decisions recorded.', 'reopened':'Case reopened.', 'response_requested':'Request sent to the local test mailbox. The response deadline has started.', 'response_partially_requested':'The test mailbox accepted some of the messages. The response deadline has started.'} %}

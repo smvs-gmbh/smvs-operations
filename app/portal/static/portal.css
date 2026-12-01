@@ -610,3 +610,6 @@ div.test-case-columns { color: var(--muted); background: #f7f9fb; font-weight: 6
 .rule-configurator input:focus-visible, .rule-configurator select:focus-visible, .rule-configurator button:focus-visible { outline: 2px solid #2265a9; outline-offset: 2px; }
 
 .closing-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.completion-status-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.completion-status-grid > div { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width: 750px) { .completion-status-grid { grid-template-columns: minmax(0,1fr); } }

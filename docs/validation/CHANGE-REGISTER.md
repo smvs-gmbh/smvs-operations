@@ -2095,3 +2095,28 @@ CHG-048 executed in DEV/TEST (d2a0abd, schema 0068) and targeted PROD Operations
 Real MySQL note/revision/decision/audit/render/idempotency checks rolled back fully.
 Data/configuration/runtime grants preserved; no rule activation or Hub write.
 [Executed deployment evidence](../deployment/LOCAL-CLOSING-NOTE-PRODUCTION-2026-12-01.md).
+
+## CHG-049 — Distinguish local completion from observed Hub closure (2026-12-01)
+
+Owner confirms that local completion and Hub-confirmed closure must remain
+separate while the local rule reduces retained work. Show local status plus an
+independent Hub observation in list/detail/RCA/Hub-history and local audit scope.
+Missing/failed Hub reads mean Not verified, never an assumed open/closed state.
+Match historical/background evidence to alert ID, source revision and environment;
+label timestamps/provenance and request a fresh check before later writes. Keep
+existing local status filter semantics. Display does not make extra Hub requests:
+only the previously explicit read path gains a lookup timestamp.
+
+The optional closing note is already stored in versioned rule/decision/audit
+snapshots. Add visible pending Hub-reason mapping and exact audit linkage; new
+rule decisions add closure_target=local and hub_reason_mapping=not_reviewed
+(evaluator v3). No backfill, Hub action, reason conversion or eligibility approval.
+No schema, rule activation, cursor reset or policy change. Preserve active rule
+configuration/progress across source-only DEV/TEST/targeted PROD deployment.
+Qualification and executed acceptance follow; IQE Hub writes remain deferred.
+
+CHG-049 pre-deployment qualification: 778 main and 765 targeted PROD full-suite
+checks pass. Focused status/read-only Hub/local review/rule tests: 94 passed.
+Chrome verifies independent local/Hub labels, retained note/mapping text, and
+1440/390/320 px layouts without overflow. Source-only rollout follows; active
+rule settings and cursor/counter state must compare equal while services are stopped.

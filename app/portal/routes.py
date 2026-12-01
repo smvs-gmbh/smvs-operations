@@ -8,7 +8,10 @@ from markdown_it import MarkdownIt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.db.session import get_session
+from app.domain.exceptions.completion import summary as completion_summary
+from app.domain.exceptions.completion import utc_label
 from app.domain.models import Batch, ProductSourceRecord, ProductVersion
 from app.portal import queries
 from app.portal.crm_record_origin import related_record_url
@@ -33,6 +36,14 @@ templates.env.globals["filter_query"] = filter_query
 templates.env.globals["related_record_url"] = related_record_url
 templates.env.globals["product_snapshot_fields"] = PRODUCT_FIELDS
 templates.env.globals["batch_snapshot_fields"] = BATCH_FIELDS
+
+def completion_status(record, review=None, **kwargs):
+    kwargs.setdefault("environment", get_settings().ams_hub_environment)
+    return completion_summary(record, review, **kwargs)
+
+
+templates.env.globals["completion_status"] = completion_status
+templates.env.filters["utc_label"] = utc_label
 
 
 @router.get("/", include_in_schema=False)
