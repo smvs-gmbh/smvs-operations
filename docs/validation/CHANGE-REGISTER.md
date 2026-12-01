@@ -1598,3 +1598,10 @@ Activity checks cover leap years, boundary defaults, all calendar periods, legac
 URLs, differing month lengths, ongoing periods, gaps and invalid/future ranges.
 Chrome verifies form submission, hidden/disabled controls and 1440/390/320 px
 layouts without document overflow. Source-only rollout and acceptance follow.
+
+CHG-050 executed: DEV/TEST f07d12c, targeted PROD e4dc42d; schemas unchanged.
+34 hosted TEST checks and 773 hosted PROD tests pass (five platform exclusions).
+Source hashes, preserved data/configuration and read-only installed reporting
+acceptance verified. PROD November confirms 5’426 transactions / 537 exceptions
+with 30/30 days. Q3 and annual figures have historical gaps, visibly labelled.
+[Executed evidence](../deployment/ACTIVITY-PERIODS-2026-12-01.md).
