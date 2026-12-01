@@ -1467,3 +1467,10 @@ CHG-003. Executed migration/server acceptance will be recorded separately.
 CHG-046 guard extension: current-source SMVS response requests and case/pack
 instructions also exclude automatic completion, even before a participant has
 answered. Two additional regression cases cover these active investigations.
+
+
+CHG-046 executed in DEV, TEST and targeted PROD Operations; inactive in all three.
+Final PROD source 0c3fa9e, schema 0065_prod_automatic_a7; DEV/TEST source d87e901,
+schema 0066_merge_automatic_a7. Existing business data and runtime settings retained.
+Read-only PROD default-filter preview: 17,879 eligible, 289 protected reviews.
+[Executed deployment and qualification](../deployment/AUTOMATIC-A7-2026-12-01.md).

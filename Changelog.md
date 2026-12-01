@@ -546,3 +546,12 @@ NMVS call; foreign cases complete local support only. Add additive, idempotent
 DEV/TEST and targeted PROD migration paths. Deploy inactive; activate through
 saved configuration. 723 local tests and native browser journey pass; deployment
 results follow in the change register.
+
+
+## 2026-12-01 — automatic A7 rule installed, inactive
+
+DEV/TEST d87e901 and targeted PROD Operations 0c3fa9e now provide the configurable
+automatic local Export/Destroy rule. Existing investigations/data/configuration
+are preserved. PROD-hosted qualification: 708 passed, five known platform cases
+deselected; TEST: 74 passed. No rule activated or case completed by deployment.
+See [executed deployment evidence](docs/deployment/AUTOMATIC-A7-2026-12-01.md).
