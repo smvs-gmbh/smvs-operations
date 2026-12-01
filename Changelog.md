@@ -632,3 +632,11 @@ Schemas/configuration and annual reporting data unchanged. See
 - Add separate CH uploader, EMVS MAH–OBP and Portal views with source-labelled
   contacts, original downloads and explicit ID-based product/MAH references.
 - Preserve CRM contacts, permissions, rule configuration and Hub state.
+
+
+## 2026-12-01 — OBP and SMVS agreement report (CHG-053)
+
+- Add Reports → OBP & SMVS agreements with current ID/SAI/GLN-based product
+  assignments, agreement-status filters and product/CRM/contract links.
+- Keep unresolved identity mappings separate from missing signed agreements;
+  label current sources and exact monthly CH PMD pair evidence. Read-only.

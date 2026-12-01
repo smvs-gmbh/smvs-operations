@@ -1686,3 +1686,26 @@ only (100 CH OBPs / 161 EMVS MAH IDs / 414 Portal entries). CRM/identity tables,
 the active A7 rule and runtime configuration are preserved; the migration
 account is removed. See the deployment record for counts, limitations, source
 hashes and rollback references. No Hub write or external message was sent.
+
+
+## CHG-053 — OBP / product / SMVS agreement report (2026-12-01)
+
+Owner requests a report under Reports to identify OBPs supplying product data
+for Swiss MAHs without a signed agreement linked in CRM. Read-only current
+product snapshot with OBP ID and EMVS MAH ID, current SAI holder/GLN and unique
+non-archived CRM MAH. Classify groups as Signed agreement linked, No signed
+agreement linked or Assignment to review. Missing IDs, absent SAI/GLN or
+missing/ambiguous CRM identities cannot become a missing-contract finding.
+No name matching, contact synchronisation, inherited parent-company coverage,
+contract creation or underlying data changes.
+
+Group by OBP / source EMVS MAH / Swiss SAI holder, offer a status filter/search
+and open the associated products and linked agreement records. Show whether
+the exact OBP/EMVS MAH pair occurs in the latest CH PMD report, with its month,
+separately from the current product snapshot. No historical upload claim or
+assertion of batch/serial uploads; source EMVS MAHs and Swiss holders can be
+different entities. No signed CRM agreement is a review indication, not proof
+that no contract exists elsewhere. Metrics count groups, not legal entities.
+
+No migration or environment change. Qualification/deployment evidence:
+OBP-CONTRACT-REPORT-2026-12-01.md.
