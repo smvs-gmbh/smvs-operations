@@ -680,3 +680,10 @@ Seven existing backfill jobs fill January–July 2026. Verification and IMT now 
 334/334 complete UTC days through November; previous August–November aggregates
 are unchanged. Application, schema and cadence unchanged. See
 [executed retrieval evidence](docs/deployment/ACTIVITY-BACKFILL-2026-12-01.md).
+
+## 2026-12-01 — compact Operations display (CHG-051)
+
+Collapse Activity reporting controls initially, fix the shared footer with content
+clearance, show Locations CH/LIE and Active/Suspended snapshot metrics with explicit
+unknown countries, and remove duplicate GTIN presentation from exception context.
+Preserve distinct normalised codes and all original data. No schema/policy change.

@@ -424,3 +424,29 @@ def test_date_shortcuts_handle_leap_year_and_partial_history(exceptions_portal):
         scope = date_scope(session, NS)
         assert str(scope['date_presets'][0][2]) == '2024-03-01'
         assert str(scope['date_presets'][1][2]) == '2024-02-10'
+
+
+def test_pack_card_omits_duplicate_gtin_but_preserves_different_normalised_code(
+    exceptions_portal,
+):
+    from app.domain.models import NMVSException
+
+    client, factory = exceptions_portal
+    publish_exceptions(factory, acquire(factory, [page([alert()])]), NS)
+    with factory.begin() as s:
+        record = s.scalar(select(NMVSException))
+        identifier = record.id
+        record.product_code = "04150101927563"
+        record.product_code_scheme = "GTIN"
+        record.gtin14 = record.product_code
+    response = client.get(f"/exceptions/{identifier}")
+    assert response.status_code == 200
+    assert "<dt>GTIN14</dt>" not in response.text
+    assert "Normalised GTIN14" not in response.text
+    assert "04150101927563 / GTIN" in response.text
+    with factory.begin() as s:
+        s.get(NMVSException, identifier).product_code = "4150101927563"
+    response = client.get(f"/exceptions/{identifier}")
+    assert (
+        "Normalised GTIN14" in response.text and "4150101927563 / GTIN" in response.text
+    )

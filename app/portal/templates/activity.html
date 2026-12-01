@@ -8,8 +8,8 @@
 {{ ui.list_heading('NMVS · DAILY ACTIVITY', org_record.organisation_name if org_record else 'Activity', ('Verification by organisation' if section=='verification' else 'IMT Fulfilment by foreign market') ~ ' · ' ~ start ~ '–' ~ end) }}
 {% endblock %}
 {% block content %}
-<section class="panel activity-period-panel" aria-label="Reporting period">
-<div class="panel-heading"><h2>Reporting period</h2><span class="subtle">UTC calendar days</span></div>
+<details class="panel activity-period-panel" aria-label="Reporting period">
+<summary class="panel-heading"><strong>Reporting period</strong><span class="subtle">{{ period_label }} · {{ start }}–{{ end }} UTC{% if period_in_progress %} · In progress{% endif %}</span><span class="activity-period-chevron" aria-hidden="true">⌄</span></summary>
 <form method="get" class="list-filters activity-period-form" data-activity-period>
 <div class="activity-filter-row">
 <label>Period<select name="period" data-period-mode>{% for value,label in [('rolling','Rolling days'),('month','Month'),('quarter','Quarter'),('half','Half-year'),('year','Year'),('custom','Custom dates')] %}<option value="{{ value }}" {{ 'selected' if period_mode==value }}>{{ label }}</option>{% endfor %}</select></label>
@@ -26,7 +26,7 @@
 </form>
 <p class="activity-period-caption"><strong>{{ period_label }}</strong> · {{ start }}–{{ end }} UTC{% if period_in_progress %} · In progress; calendar period ends {{ calendar_end }}{% endif %}</p>
 {% if period_in_progress %}<p class="card-footnote">Only completed UTC days through yesterday are included. Full-period comparisons are withheld until the calendar period is complete.</p>{% endif %}
-</section>
+</details>
 
 
 

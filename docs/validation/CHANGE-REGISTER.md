@@ -2153,3 +2153,31 @@ Source hashes, preserved data/configuration and read-only installed reporting
 acceptance verified. PROD November confirms 5’426 transactions / 537 exceptions
 with 30/30 days. Q3 and annual figures have historical gaps, visibly labelled.
 [Executed evidence](../deployment/ACTIVITY-PERIODS-2026-12-01.md).
+
+## CHG-051 — Compact reporting controls and consistent footer (2026-12-01)
+
+Owner requests four display refinements. Activity Reporting period becomes a native,
+keyboard-accessible details disclosure, closed initially with the selected period
+and exact UTC dates still visible. The shared footer is fixed to the viewport
+bottom, with reserved content space and the Operations sidebar offset. Responsive
+navigation/headings/view controls wrap at narrow widths and enlarged text.
+
+Locations displays CH, LIE, Active and Suspended for the full current published
+snapshot before table filters. NMVS locations have no country field: use confirmed,
+non-archived CRM End User links, maintained country first then retained imported
+country, with explicit unknown-country count. Never infer country from IDs/postcodes.
+Suspended includes exact NMVS Location Status values Suspended and Organisation
+Suspended; keep Deleted and other records visible in the directory.
+
+Exception pack context shows original Product Code / Scheme once. A distinct
+Normalised GTIN14 remains visible when it differs; original source evidence and
+SAI matching are unchanged. No schema/configuration, import, authorisation, rule
+or Hub change. Source-only DEV/TEST and targeted Operations PROD rollout follows.
+
+CHG-051 qualification: 793 main and 780 targeted PROD full-suite tests pass;
+35 focused Activity/participant/exception tests pass. Chrome checks native keyboard
+period disclosure, submission and 18 page/viewport/text-size combinations: Activity,
+Locations and exception detail at 1440/390/320 px and 100/200% text. Fixed footer
+remains visible, final content clears it and document does not overflow. Original
+source evidence, normalised-code distinction, metric scope and source namespace
+are preserved. PROD country preview: CH 37, LI 9, unknown 4; Active 38, Suspended 3.

@@ -887,3 +887,21 @@ qualified Hub script. New rule decisions explicitly record a local target and
 unreviewed Hub mapping. Earlier decisions are not rewritten; their existing note,
 configuration and source hash remain the evidence. No Hub actions or API reason
 mapping are enabled by this display.
+
+## Compact reporting and location overview
+
+**Activity → Reporting period** is closed initially. Its summary shows the selected
+period and exact UTC dates; open it to change the range. Keyboard users can focus
+the summary and press Space or Enter. The footer stays at the bottom of the window;
+page content and final actions retain space above it.
+
+**Locations** shows CH, LIE, Active and Suspended across the published snapshot,
+independent of list filters. Countries come from linked CRM End Users because the
+NMVS location report supplies no country field. Unknown countries are stated
+separately. Suspended includes the NMVS Location Status values Suspended and
+Organisation Suspended; it is not inferred from the organisation's current status.
+Deleted locations remain in the directory. Country and status counts overlap.
+
+**Exceptions → Pack & product** shows the original Product Code / Scheme. A
+Normalised GTIN14 appears separately only if its value differs from the source
+code. Original data and SAI matching keep their existing semantics.

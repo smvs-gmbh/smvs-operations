@@ -619,3 +619,25 @@ div.test-case-columns { color: var(--muted); background: #f7f9fb; font-weight: 6
 .activity-period-caption { margin: 14px 20px; overflow-wrap: anywhere; }
 .activity-period-panel input { box-sizing: border-box; min-height: 42px; border: 1px solid #c8d8e6; border-radius: 8px; padding: 10px 12px; font: inherit; width: 100%; min-width: 0; }
 @media(max-width: 750px) { .activity-period-panel .activity-filter-row { display: grid; grid-template-columns: minmax(0,1fr); } }
+
+.activity-period-panel > summary{cursor:pointer;list-style:none;border-bottom:0;justify-content:flex-start;flex-wrap:wrap}
+.activity-period-panel > summary::-webkit-details-marker{display:none}
+.activity-period-panel > summary:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
+.activity-period-panel > summary .subtle{margin-left:auto}
+.activity-period-panel[open] > summary{border-bottom:1px solid var(--line)}
+.activity-period-panel[open] .activity-period-chevron{transform:rotate(180deg)}
+.activity-period-chevron{color:var(--blue)}
+
+@media(max-width:540px){
+ .sidebar{flex-wrap:wrap}
+ .sidebar nav{flex:1 1 100%;min-width:0;justify-content:flex-start}
+ .sidebar nav > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .topbar{height:auto;min-height:46px;flex-wrap:wrap;gap:8px;padding-block:8px}
+ .topbar-tools{min-width:0;flex-wrap:wrap}
+ .crm-toolbox-enabled .crm-view-bar > label{min-width:0;max-width:100%;flex-basis:100%}
+}
+
+@media(max-width:540px){
+ .heading{flex-wrap:wrap;gap:12px}
+ .heading > div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
