@@ -2087,3 +2087,11 @@ National/NMVO permissions, status-transition/archive checks, accepted reason cod
 customReason versus separate messages, limits, duplicate/timeout reconciliation,
 Hub-confirmed success and audit. No Hub write endpoint or automatic write action
 is added or called in this package. This is a backlog requirement, not qualification.
+
+
+CHG-048 executed in DEV/TEST (d2a0abd, schema 0068) and targeted PROD Operations
+(e3618f3, schema 0067_prod_exception_rules). 769 main/756 targeted local tests;
+751 hosted PROD passed with five known platform exclusions; 119 TEST regressions.
+Real MySQL note/revision/decision/audit/render/idempotency checks rolled back fully.
+Data/configuration/runtime grants preserved; no rule activation or Hub write.
+[Executed deployment evidence](../deployment/LOCAL-CLOSING-NOTE-PRODUCTION-2026-12-01.md).

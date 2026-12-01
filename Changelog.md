@@ -634,3 +634,12 @@ Add optional per-rule local Closing Notes with exact revision/decision/audit
 retention, escaped RCA/audit display and preview. Existing snapshots stay valid.
 Prepare the generic configurator for targeted PROD; Hub writes await IQE testing.
 DEV/TEST and production qualification/deployment evidence follows under CHG-048.
+
+
+## 2026-12-01 — local Closing Note and configurator installed on PROD
+
+Targeted Operations e3618f3 now provides generic exception-rule configuration and
+optional versioned local Closing Notes. Exact decision/audit storage and RCA display
+qualified in TEST first; 751 hosted PROD tests passed (five known platform cases
+deselected). Existing data/configuration preserved; no rule activated. Hub writes
+remain deferred to IQE. See [deployment evidence](docs/deployment/LOCAL-CLOSING-NOTE-PRODUCTION-2026-12-01.md).
