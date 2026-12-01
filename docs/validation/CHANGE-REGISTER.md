@@ -2057,3 +2057,11 @@ legacy execution remains only as a compatibility fallback where no migrated owne
 exists. Runtime rollback must keep rule workers stopped if restoring old code:
 old code cannot honour later generic pause/configuration decisions. Forward repair
 is preferred once migrated ownership or new revisions exist.
+
+
+CHG-047 executed in DEV/TEST: application ac2dc2f, schema 0067_exception_rules.
+TEST hosted regressions: 113 passed; 45 fingerprints and all 82 original table
+counts preserved. Real MySQL revision/decision/audit and idempotency probe passed
+with all writes rolled back. Installed pages/source hashes/paused defaults verified.
+No policies activated; PROD unchanged.
+[Executed deployment evidence](../deployment/EXCEPTION-RULE-CONFIGURATOR-2026-12-01.md).

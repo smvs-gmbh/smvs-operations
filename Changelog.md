@@ -619,3 +619,11 @@ PLU-to-alert intervals, full retained-data preview and protected local actions.
 Transfer legacy A7 settings without replacing its decision/audit history. A2/A3
 remain manual. DEV/TEST qualification and rollout evidence follows; PROD remains
 a separate authorised package.
+
+
+## 2026-12-01 — rule configurator installed in DEV/TEST
+
+Application ac2dc2f and schema 0067_exception_rules are installed. TEST qualification:
+113 passed, MySQL rollback audit/idempotency passed, data/configuration unchanged.
+No saved rule enabled by installation; PROD unchanged. See
+[deployment evidence](docs/deployment/EXCEPTION-RULE-CONFIGURATOR-2026-12-01.md).
