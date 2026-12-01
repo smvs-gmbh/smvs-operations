@@ -140,3 +140,74 @@ def test_empty_state_pagination_and_invalid_parameters(participants_portal):
     assert "Page 2 / 2" in client.get("/organisations?page=2").text
     assert client.get("/organisations?page=0").status_code == 422
     assert client.get("/locations?page=0").status_code == 422
+
+
+def test_location_metrics_use_current_snapshot_and_confirmed_crm_countries(
+    participants_portal,
+):
+    from sqlalchemy import select
+
+    from app.domain.models import CRMEndUser, LocalLocation, LocalOrganisation
+    from app.portal.participant_queries import context, location_metrics
+
+    client, factory = participants_portal
+    orgs = [
+        {
+            "Organisation Id": code,
+            "Organisation Name": code,
+            "Organisation Status": "Active",
+        }
+        for code in ["CH-org", "LI-org"]
+    ]
+    locs = [
+        {
+            "Location Id": str(i),
+            "Location Name": str(i),
+            "Organisation Id": org,
+            "Location Status": status,
+        }
+        for i, (org, status) in enumerate(
+            [
+                ("CH-org", "Active"),
+                ("CH-org", "Deleted"),
+                ("LI-org", "Organisation Suspended"),
+                ("LI-org", "Suspended"),
+                (None, "Active"),
+                ("CH-org", "Active"),
+                ("CH-org", "Active"),
+            ]
+        )
+    ]
+    publish_participants(factory, source(factory, orgs=orgs, locs=locs), "synthetic")
+    with factory.begin() as s:
+        for org in s.scalars(select(LocalOrganisation)):
+            s.add(
+                CRMEndUser(
+                    name=org.organisation_name,
+                    organisation_id=org.id,
+                    profile={
+                        "country": " CH "
+                        if org.source_organisation_id == "CH-org"
+                        else "Liechtenstein"
+                    },
+                )
+            )
+        rows = s.scalars(select(LocalLocation).order_by(LocalLocation.id)).all()
+        rows[5].is_observed = 0
+        rows[6].source_namespace = "another-environment"
+    with factory() as s:
+        counts = location_metrics(s, context(s)["publication"])
+        assert counts == {
+            "CH": 2,
+            "LI": 2,
+            "active": 2,
+            "suspended": 2,
+            "unknown_country": 1,
+        }
+    response = client.get("/locations?q=missing")
+    assert response.status_code == 200
+    assert (
+        response.context["location_metrics"] == counts
+    )  # Snapshot metrics ignore directory filters.
+    assert "Without an organisation link" not in response.text
+    assert "LIE" in response.text and "linked CRM country" in response.text

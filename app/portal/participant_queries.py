@@ -2,6 +2,7 @@ from sqlalchemy import func, or_, select
 
 from app.core.db.models import StagingDataset, StagingRow
 from app.domain.models import (
+    CRMEndUser,
     LocalLocation,
     LocalOrganisation,
     ParticipantMappingRun,
@@ -99,6 +100,61 @@ def locations_query(publication):
         )
     )
 
+
+def location_metrics(session, publication):
+    """Current published locations; country requires a confirmed CRM link."""
+    if not publication:
+        return {"CH": 0, "LI": 0, "active": 0, "suspended": 0, "unknown_country": 0}
+    country = func.lower(
+        func.trim(
+            func.coalesce(
+                CRMEndUser.profile["country"].as_string(),
+                StagingRow.raw_row_json["Country"].as_string(),
+            )
+        )
+    )
+    rows = session.execute(
+        select(LocalLocation.location_status, country, func.count())
+        .select_from(LocalLocation)
+        .outerjoin(
+            LocalOrganisation,
+            (LocalOrganisation.id == LocalLocation.organisation_id)
+            & (LocalOrganisation.source_namespace == publication.source_namespace),
+        )
+        .outerjoin(
+            CRMEndUser,
+            (CRMEndUser.organisation_id == LocalOrganisation.id)
+            & CRMEndUser.archived_at.is_(None),
+        )
+        .outerjoin(StagingRow, StagingRow.id == CRMEndUser.source_row_id)
+        .where(
+            LocalLocation.source_namespace == publication.source_namespace,
+            LocalLocation.is_observed == 1,
+            LocalLocation.last_participant_run_id == publication.mapping_run_id,
+        )
+        .group_by(LocalLocation.location_status, country)
+    )
+    result = {"CH": 0, "LI": 0, "active": 0, "suspended": 0, "unknown_country": 0}
+    for status, value, count in rows:
+        if value in (
+            "ch",
+            "che",
+            "schweiz",
+            "suisse",
+            "svizzera",
+            "switzerland",
+            "svizra",
+        ):
+            result["CH"] += count
+        elif value in ("li", "lie", "liechtenstein"):
+            result["LI"] += count
+        else:
+            result["unknown_country"] += count
+        if status == "Active":
+            result["active"] += count
+        elif status in ("Suspended", "Organisation Suspended"):
+            result["suspended"] += count
+    return result
 
 def location_statement(publication, *, q="", status="", organisation_id=None):
     statement = locations_query(publication)

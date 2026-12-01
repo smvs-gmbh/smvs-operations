@@ -160,6 +160,7 @@ def location_list(
         name="locations.html",
         context={
             **ctx,
+            "location_metrics": queries.location_metrics(session, ctx["publication"]),
             "title": "Locations",
             "active": "locations",
             "rows": rows,
