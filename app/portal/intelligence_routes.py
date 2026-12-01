@@ -9,9 +9,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.core.config.settings import get_settings
-from app.domain.exceptions import intelligence, repeat_evidence
+from app.domain.exceptions import automatic_repeat, intelligence, repeat_evidence
 from app.domain.exceptions import review as work
-from app.domain.models import ExceptionReview, IntelligenceRuleRevision, NMVSException
+from app.domain.models import (
+    ExceptionReview,
+    IntelligenceRuleProgress,
+    IntelligenceRuleRevision,
+    NMVSException,
+)
 from app.portal import exception_queries
 from app.portal.exception_routes import repeat_resolution_values, review_form, token
 from app.portal.routes import DbSession, templates
@@ -32,6 +37,12 @@ def context(session):
         "search_enabled": bool(
             settings.openai_api_key and settings.openai_search_model
         ),
+        "automatic_policy": automatic_repeat.policy_for(automatic_repeat.latest(session, namespace)),
+        "automatic_progress": session.get(IntelligenceRuleProgress, namespace),
+        "automatic_history": session.scalars(select(IntelligenceRuleRevision).where(
+            IntelligenceRuleRevision.source_namespace == namespace,
+            IntelligenceRuleRevision.automatic_config.is_not(None)
+        ).order_by(IntelligenceRuleRevision.version.desc()).limit(20)).all(),
     }
 
 
@@ -45,8 +56,11 @@ def rules(
     market: str = Query("", max_length=10),
     preview: bool = False,
     matched_only: bool = False,
+    evaluation: str = "audit",
 ):
     validate_scope(operation, market)
+    if evaluation not in {"audit", "automatic"}:
+        raise HTTPException(422, "Choose a supported evaluation mode.")
     today = datetime.now(UTC).date()
     end = end or today
     start = start or end - timedelta(days=29)
@@ -81,9 +95,15 @@ def rules(
             ).limit(101)
         ).all()
         limited = len(rows) > 100
-        results = evaluate_rows(session, rows[:100], ctx["scope"])
+        if evaluation == "automatic":
+            for record, review in rows[:100]:
+                proof, explanation = automatic_repeat.assess(session, record, review, ctx["automatic_policy"])
+                results.append({"record": record, "proof": proof, "eligible": bool(proof), "explanation": explanation})
+        else:
+            results = evaluate_rows(session, rows[:100], ctx["scope"])
         if matched_only:
-            results = [row for row in results if row["sequence"]]
+            field = "proof" if evaluation == "automatic" else "sequence"
+            results = [row for row in results if row[field]]
     return templates.TemplateResponse(
         request=request,
         name="intelligence_rules.html",
@@ -97,6 +117,7 @@ def rules(
             "matched_only": matched_only,
             "results": results,
             "limited": limited,
+            "evaluation": evaluation,
         },
     )
 
@@ -122,7 +143,9 @@ async def save_rule_scope(request: Request, session: DbSession):
     operation = data.get("operation", "")
     market = data.get("market", "").strip().upper()
     validate_scope(operation, market)
+    session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
     scope = intelligence.current_scope(session, namespace)
+    revision = automatic_repeat.latest(session, namespace, lock=True)
     if data.get("version") != str(scope.version):
         raise HTTPException(409, "The rule changed. Reload the configuration.")
     if (operation, market) != (scope.operation, scope.market):
@@ -133,6 +156,7 @@ async def save_rule_scope(request: Request, session: DbSession):
                 operation=operation,
                 market=market,
                 created_at=datetime.now(UTC).replace(tzinfo=None),
+                automatic_config=revision.automatic_config if revision else None,
             )
         )
         try:
@@ -142,6 +166,40 @@ async def save_rule_scope(request: Request, session: DbSession):
             raise HTTPException(
                 409, "The rule changed. Reload the configuration."
             ) from None
+    return RedirectResponse("/intelligence/rules", status_code=303)
+
+
+@router.post("/intelligence/rules/automatic", include_in_schema=False)
+async def save_automatic_rule(request: Request, session: DbSession):
+    actor = getattr(request.state, "portal_user", None)
+    if not actor or not getattr(actor, "is_admin", False):
+        raise HTTPException(403, "An administrator account is required to configure automatic completion.")
+    data = await review_form(request)
+    ns = exception_queries.namespace(session)
+    if not ns:
+        raise HTTPException(409, "Import exceptions before configuring this rule.")
+    enabled = data.get("enabled") == "yes"
+    if enabled and data.get("acknowledge") != "yes":
+        raise HTTPException(422, "Confirm that the rule applies to retained and future matching exceptions.")
+    split = lambda name: tuple(sorted({v.strip() for v in data.get(name, "").split(",") if v.strip()}))
+    try:
+        policy = automatic_repeat.Policy(enabled=enabled,
+            operations=split("operations"),
+            markets=split("markets"), operation_codes=split("operation_codes"),
+            max_minutes=int(data["max_minutes"]) if data.get("max_minutes", "").strip() else None,
+            require_audit=data.get("require_audit") == "yes",
+            actor=f"Portal user {actor.id}", reason=data.get("reason", "").strip())
+        automatic_repeat.configure(session, ns, int(data.get("version", "")), policy)
+        session.commit()
+    except automatic_repeat.PolicyChanged as error:
+        session.rollback()
+        raise HTTPException(409, str(error)) from None
+    except ValueError as error:
+        session.rollback()
+        raise HTTPException(422, str(error)) from None
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "The rule changed. Reload the configuration.") from None
     return RedirectResponse("/intelligence/rules", status_code=303)
 
 

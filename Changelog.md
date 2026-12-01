@@ -535,3 +535,14 @@ including the recovered pre-migration attempt and forward-repair-only boundary.
 Show Passkey setup required for historical mailbox acceptance without a current
 key. PROD staff UI `c8ddbdd9`; 36 hosted regressions and source/data/configuration
 checks pass. No authentication, schema, invitation or session change.
+
+
+## 2026-12-01 — configurable automatic local A7 rule (CHG-046)
+
+Add admin-configured Export/Destroy automatic local completion with optional
+market/code/time/audit filters, fixed original-event/PLU proof, manual-work
+exclusions and retained versioned decisions. Bounded local workers make no Hub/
+NMVS call; foreign cases complete local support only. Add additive, idempotent
+DEV/TEST and targeted PROD migration paths. Deploy inactive; activate through
+saved configuration. 723 local tests and native browser journey pass; deployment
+results follow in the change register.

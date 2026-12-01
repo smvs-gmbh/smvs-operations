@@ -95,6 +95,9 @@ def main():
                         from app.domain.uploads.service import tick as upload_tick
 
                         upload_tick(SessionFactory)
+                        from app.domain.exceptions.automatic_repeat import tick as repeat_rule_tick
+
+                        repeat_rule_tick(SessionFactory)
                     except Exception:  # noqa: BLE001 - retry infrastructure on next poll, without leaking driver text
                         print(
                             "Scheduler tick failed; inspect database readiness.",
