@@ -13,6 +13,8 @@ from app.domain.exceptions import review as reviews
 from app.domain.investigations import rca
 from app.domain.models import (
     AlertDeskAttachment,
+    AlertDeskCaseUpdate,
+    AlertDeskResponseRequest,
     ExceptionReview,
     IntelligenceRuleProgress,
     IntelligenceRuleRevision,
@@ -270,6 +272,20 @@ def assess(session, record, review, policy, findings=None, *, lock=False):
         findings = rca.participant_findings(session, [record.id], lock=lock)
     if findings.get(record.id):
         return None, "Participant findings require manual review."
+    for model in (AlertDeskResponseRequest, AlertDeskCaseUpdate):
+        query = (
+            select(model.id)
+            .where(
+                model.exception_id == record.id,
+                model.source_version == record.payload_hash,
+            )
+            .limit(1)
+        )
+        if session.scalar(query.with_for_update() if lock else query):
+            return (
+                None,
+                "An SMVS response request or case instruction requires manual review.",
+            )
     attachment_query = (
         select(AlertDeskAttachment.id)
         .where(

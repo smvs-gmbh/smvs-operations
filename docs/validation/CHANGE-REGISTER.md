@@ -1462,3 +1462,8 @@ paths. Chrome demonstrates save/enable, read-only page views, one local completi
 idempotent repeats and 1440/390/320 px layouts. Source is qualified before deployment.
 This is technical pilot evidence; five-year/manipulation/restore validation remains
 CHG-003. Executed migration/server acceptance will be recorded separately.
+
+
+CHG-046 guard extension: current-source SMVS response requests and case/pack
+instructions also exclude automatic completion, even before a participant has
+answered. Two additional regression cases cover these active investigations.

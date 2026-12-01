@@ -452,3 +452,52 @@ def test_conflicting_original_alert_time_and_malformed_code_are_excluded():
     for code in [42, {}, "bad-code"]:
         row.evidence["operationCode"] = code
         assert rule.evaluate(row, policy())[0] is None
+
+
+
+
+@pytest.mark.parametrize("kind", ["request", "instruction"])
+def test_smvs_requested_investigation_or_pack_instruction_is_not_overridden(
+    database, kind
+):
+    from app.domain.models import (
+        AlertDeskCaseUpdate,
+        AlertDeskResponseRequest,
+        PortalUser,
+    )
+
+    factory, ns = database
+    enable(factory, ns)
+    with factory.begin() as s:
+        source = s.get(NMVSException, 1)
+        actor = s.scalar(select(PortalUser.id))
+        if kind == "request":
+            s.add(
+                AlertDeskResponseRequest(
+                    exception_id=1,
+                    role="end_user",
+                    crm_organisation_id=1,
+                    source_version=source.payload_hash,
+                    after_event_id=0,
+                    actor_id=actor,
+                    requested_at=pilot.now(),
+                    due_on=pilot.now().date(),
+                )
+            )
+        else:
+            s.add(
+                AlertDeskCaseUpdate(
+                    exception_id=1,
+                    source_version=source.payload_hash,
+                    actor_id=actor,
+                    created_at=pilot.now(),
+                    pack_instruction="hold",
+                    follow_up=True,
+                    concluded=False,
+                    note="Awaiting supporting evidence",
+                    notification="none",
+                )
+            )
+    assert rule.tick(factory) == 0
+    with factory() as s:
+        assert s.get(ExceptionReview, 1) is None
