@@ -792,3 +792,59 @@ remain for manual review. Foreign-market matches complete SMVS support only.
 The case audit retains the evidence and exact rule configuration. The separate
 manual Pack Audit Trail rule remains available. A2/A3 are not processed here;
 local completion does not alter Hub status, release or change the pack.
+
+
+## Exception rule configurator
+
+Open **Intelligence → Manage exception rules → New exception rule**. The initial
+conditions are an editable A7 Export/Destroy template; a new rule is paused.
+Name the rule, combine **All conditions (AND)** or **Any condition (OR)** groups,
+and choose fields/operators from the typed catalogue. Up to 30 conditions and
+three nested groups are supported; a source namespace supports up to 25 rules.
+Codes and pack identifiers remain text, including leading zeroes. Text and field
+comparisons are case-sensitive. Missing/invalid values do not satisfy comparisons,
+including comparisons of two missing fields. Use **is missing** explicitly if needed.
+
+**PLU → alert interval (minutes)** is alertDateTime minus packLastUpdateTimestamp,
+not the ingestion time. Both timestamps must be unambiguous. Expiry comparisons
+accept an ISO date or YYMMDD in 2000–2099; invalid calendar values cannot match.
+Source values remain unchanged. Preview explanations distinguish original values,
+retained mappings and the derived interval.
+
+Choose **Mark for manual review** to set eligible cases To do, retaining their
+rule evidence in the local audit. This does not close a case. **Complete local A7
+repeat** additionally enforces the reviewed A7 Export/Destroy evidence profile:
+complete identity, consistent original/retained facts, matching operation/state,
+same Location/market, a prior PLU and confirmed responsibility. Its safeguards
+cannot be removed by editing predicates. A2/A3 remain manually assessed. The
+optional additional Pack Audit Trail requirement only applies to A7 completion.
+Neither action changes AMS Hub status or pack state or sends email.
+
+**Preview current conditions** scans retained exceptions in the current source
+namespace without saving configuration or decisions. It shows total condition
+matches, eligible actions after protection checks and the first 25 matching
+examples with explanations. These are counts for the scan, not a reservation
+against concurrent changes or other rules. Execution rechecks evidence and work
+under lock. Existing decisions, manual work, participant findings, shared files,
+SMVS requests and instructions are protected for both actions.
+
+Provide a reason to **Save rule version**. Enabling requires acknowledgement of
+retained and future scope. Workers run enabled rules in ID order per pass, in
+bounded batches; a prior decision or review mark protects that case from later
+rules. This is not a configurable priority or conflict-resolution system. Review
+possible overlaps before enabling. Pausing requires a reason and stops future
+batches, without undoing previous actions. Revisions remain available in history;
+each action references its exact rule revision. Legacy A7 configuration transfers
+its settings/activation once; original legacy revisions and audit remain available
+under **Intelligence rules and legacy history**.
+
+### Local closing note on exception rules
+
+For **Complete local A7 repeat**, optionally enter a **Local closing note** (up to
+1,000 characters). Preview shows the exact note that would be recorded. It is
+separate from the configuration reason: the reason explains who approved the rule
+change, while the closing note describes the resulting case completion. Each
+completion saves the note with the exact rule revision. Operations displays it
+in **Root cause analysis** and **Audit trail**, including line breaks. Later rule
+edits cannot change earlier closing notes. Marking a case for review cannot create
+a closing note. Notes remain local to Operations and are not sent to the AMS Hub.

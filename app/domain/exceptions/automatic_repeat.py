@@ -16,6 +16,7 @@ from app.domain.models import (
     AlertDeskCaseUpdate,
     AlertDeskResponseRequest,
     ExceptionReview,
+    ExceptionRule,
     IntelligenceRuleProgress,
     IntelligenceRuleRevision,
     NMVSException,
@@ -259,7 +260,7 @@ def protected_review(review):
     )
 
 
-def assess(session, record, review, policy, findings=None, *, lock=False):
+def assess(session, record, review, policy, findings=None, *, lock=False, collaboration=None):
     proof, reason = evaluate(record, policy)
     if not proof:
         return None, reason
@@ -268,37 +269,41 @@ def assess(session, record, review, policy, findings=None, *, lock=False):
             None,
             "An existing decision or individual investigation requires manual review.",
         )
-    if findings is None:
-        findings = rca.participant_findings(session, [record.id], lock=lock)
-    if findings.get(record.id):
-        return None, "Participant findings require manual review."
-    for model in (AlertDeskResponseRequest, AlertDeskCaseUpdate):
-        query = (
-            select(model.id)
+    if collaboration is not None:
+        if record.id in collaboration:
+            return None, collaboration[record.id]
+    else:
+        if findings is None:
+            findings = rca.participant_findings(session, [record.id], lock=lock)
+        if findings.get(record.id):
+            return None, "Participant findings require manual review."
+        for model in (AlertDeskResponseRequest, AlertDeskCaseUpdate):
+            query = (
+                select(model.id)
+                .where(
+                    model.exception_id == record.id,
+                    model.source_version == record.payload_hash,
+                )
+                .limit(1)
+            )
+            if session.scalar(query.with_for_update() if lock else query):
+                return (
+                    None,
+                    "An SMVS response request or case instruction requires manual review.",
+                )
+        attachment_query = (
+            select(AlertDeskAttachment.id)
             .where(
-                model.exception_id == record.id,
-                model.source_version == record.payload_hash,
+                AlertDeskAttachment.exception_id == record.id,
+                AlertDeskAttachment.source_version == record.payload_hash,
             )
             .limit(1)
         )
-        if session.scalar(query.with_for_update() if lock else query):
-            return (
-                None,
-                "An SMVS response request or case instruction requires manual review.",
-            )
-    attachment_query = (
-        select(AlertDeskAttachment.id)
-        .where(
-            AlertDeskAttachment.exception_id == record.id,
-            AlertDeskAttachment.source_version == record.payload_hash,
+        attachment = session.scalar(
+            attachment_query.with_for_update() if lock else attachment_query
         )
-        .limit(1)
-    )
-    attachment = session.scalar(
-        attachment_query.with_for_update() if lock else attachment_query
-    )
-    if attachment:
-        return None, "Shared evidence requires manual review."
+        if attachment:
+            return None, "Shared evidence requires manual review."
     scope = rca.responsibility(session, record)
     if scope == "unconfirmed":
         return None, "Market responsibility is unconfirmed."
@@ -319,6 +324,8 @@ def tick(sessions):
     try:
         with sessions() as session, session.begin():
             ns = namespace(session)
+            if session.scalar(select(ExceptionRule.id).where(ExceptionRule.source_namespace == ns, ExceptionRule.legacy_key == RULE_ID)):
+                return 0  # This policy is now owned by the generic rule engine.
             revision = latest(session, ns)
             policy = policy_for(revision)
             if not policy.enabled:

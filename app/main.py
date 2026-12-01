@@ -14,6 +14,7 @@ from app.portal.collaboration_routes import router as collaboration_router
 from app.portal.crm_routes import router as crm_router
 from app.portal.csv_routes import router as csv_router
 from app.portal.exception_routes import router as exception_router
+from app.portal.exception_rule_routes import router as exception_rule_router
 from app.portal.import_routes import router as import_router
 from app.portal.intelligence_routes import router as intelligence_router
 from app.portal.mah_report_routes import router as mah_report_router
@@ -50,6 +51,7 @@ app.include_router(pack_audit_router)
 app.include_router(upload_router)
 app.include_router(import_router)
 app.include_router(intelligence_router)
+app.include_router(exception_rule_router)
 app.include_router(mah_report_router)
 app.include_router(crm_router)
 app.include_router(workflow_router)

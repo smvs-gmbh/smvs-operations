@@ -283,81 +283,22 @@ def test_worker_is_bounded_and_processes_existing_and_new_alerts(database, monke
         )
 
 
-def test_configuration_route_requires_admin_origin_acknowledgement_and_current_version(
-    database,
-):
+def test_legacy_configuration_route_is_read_only_and_keeps_origin_protection(database):
     from fastapi.testclient import TestClient
-
     from app.portal.intelligence_routes import router
-
     factory, ns = database
     app = create_workspace(factory)
     app.include_router(router)
     origin = "http://localhost:8021"
-    headers = {"Origin": origin}
-    data = {
-        "version": "1",
-        "operations": "EXPORTED,DESTROYED",
-        "markets": "CH,DE",
-        "operation_codes": "",
-        "max_minutes": "",
-        "reason": "Approved local completion policy",
-        "enabled": "yes",
-    }
+    data = {"version": "1", "enabled": "yes", "acknowledge": "yes"}
     with TestClient(app, base_url=origin, client=("127.0.0.1", 1234)) as client:
-        assert (
-            client.post("/intelligence/rules/automatic", data=data).status_code == 403
-        )
-        assert (
-            client.post(
-                "/intelligence/rules/automatic", data=data, headers=headers
-            ).status_code
-            == 422
-        )
-        with factory() as session:
-            assert rule.latest(session, ns) is None
-        assert (
-            client.post(
-                "/intelligence/rules/automatic",
-                data={**data, "acknowledge": "yes"},
-                headers=headers,
-                follow_redirects=False,
-            ).status_code
-            == 303
-        )
-        assert (
-            client.post(
-                "/intelligence/rules/automatic",
-                data={**data, "acknowledge": "yes"},
-                headers=headers,
-            ).status_code
-            == 409
-        )
+        assert client.post("/intelligence/rules/automatic", data=data).status_code == 403
+        result = client.post("/intelligence/rules/automatic", data=data, headers={"Origin": origin})
+        assert result.status_code == 409 and "configurator" in result.text
         page = client.get("/intelligence/rules").text
-        assert "Automatic local completion" in page and "Configuration reason" in page
-        assert "Enable automatic local completion" in page
-        assert (
-            client.post(
-                "/intelligence/rules/automatic",
-                data={
-                    **data,
-                    "version": "2",
-                    "acknowledge": "yes",
-                    "operation_codes": "BAD",
-                },
-                headers=headers,
-            ).status_code
-            == 422
-        )
-        assert (
-            client.post(
-                "/intelligence/rules/automatic",
-                data={**data, "version": "2", "enabled": ""},
-                headers=headers,
-                follow_redirects=False,
-            ).status_code
-            == 303
-        )
+        assert "Manage exception rules" in page and "Save automatic rule" not in page
+    with factory() as session:
+        assert rule.latest(session, ns) is None
     assert rule.tick(factory) == 0
 
 
@@ -452,8 +393,6 @@ def test_conflicting_original_alert_time_and_malformed_code_are_excluded():
     for code in [42, {}, "bad-code"]:
         row.evidence["operationCode"] = code
         assert rule.evaluate(row, policy())[0] is None
-
-
 
 
 @pytest.mark.parametrize("kind", ["request", "instruction"])

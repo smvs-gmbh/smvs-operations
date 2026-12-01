@@ -6,7 +6,7 @@ import threading
 
 def main():
     from app.core.db.session import SessionFactory
-    from app.domain.exceptions.automatic_repeat import tick
+    from app.domain.exceptions.rule_engine import tick
 
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())

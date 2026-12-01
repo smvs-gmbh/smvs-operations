@@ -1474,3 +1474,69 @@ Final PROD source 0c3fa9e, schema 0065_prod_automatic_a7; DEV/TEST source d87e90
 schema 0066_merge_automatic_a7. Existing business data and runtime settings retained.
 Read-only PROD default-filter preview: 17,879 eligible, 289 protected reviews.
 [Executed deployment and qualification](../deployment/AUTOMATIC-A7-2026-12-01.md).
+
+
+## CHG-047 — Typed exception-rule configurator (2026-12-01)
+
+Owner approves the bounded generic configurator after reviewing the A7-specific
+implementation. Implement in DEV/TEST first; PROD is a separate package decision.
+Reuse Configure view interaction conventions, not positional column predicates.
+Provide the explicitly catalogued original API fields and derived PLU-to-alert
+minutes, typed constants/field comparisons, bounded AND/OR groups, and a streaming
+read-only full-namespace preview with actual values/provenance and action guards.
+
+Actions are restricted to marking To do or the existing fixed A7 Export/Destroy
+completion profile. Arbitrary predicates cannot close A2/A3. Original evidence,
+source namespaces, running investigations and existing decisions remain protected.
+Multiple rules use independent append-only application configuration revisions,
+row locks and bounded cursors. Workers run rules by ID per pass; existing marks/
+decisions protect cases against subsequent actions, rather than promising global
+priority semantics. No Hub, pack-state or notification change is included.
+
+Migration 0067 creates exception_rules and exception_rule_revisions, preserving
+legacy revision rows and existing review/event data. Each latest saved legacy
+policy transfers once, retaining valid activation, constraints and audit profile;
+corrupt policies transfer paused. Its generic successor suppresses legacy worker
+ownership. Previously saved decisions are not rewritten. New drafts stay paused.
+Downgrade refuses to discard saved rule history. Technical pilot qualification
+and executed DEV/TEST migration results follow; CHG-003 validation remains open.
+
+CHG-047 qualification: 763 full-suite tests pass; final targeted set after retiring
+legacy writes and adding guarded-action cases: 78 passed. Migration/schema-to-model
+comparison passes. Chrome verifies full-data preview without writes, explicit save/
+activation, one synthetic completion, idempotency and 1440/390/320 px layouts. The
+old automatic-settings POST is now read-only to prevent competing policy owners;
+legacy execution remains only as a compatibility fallback where no migrated owner
+exists. Runtime rollback must keep rule workers stopped if restoring old code:
+old code cannot honour later generic pause/configuration decisions. Forward repair
+is preferred once migrated ownership or new revisions exist.
+
+
+CHG-047 executed in DEV/TEST: application ac2dc2f, schema 0067_exception_rules.
+TEST hosted regressions: 113 passed; 45 fingerprints and all 82 original table
+counts preserved. Real MySQL revision/decision/audit and idempotency probe passed
+with all writes rolled back. Installed pages/source hashes/paused defaults verified.
+No policies activated; PROD unchanged.
+[Executed deployment evidence](../deployment/EXCEPTION-RULE-CONFIGURATOR-2026-12-01.md).
+
+## CHG-048 — Local rule closing note and qualified PROD configurator (2026-12-01)
+
+Owner requests a separate optional local Closing Note, qualified in DEV/TEST and
+then targeted PROD deployment of the configurator including this note. Rule JSON
+accepts up to 1,000 characters for completion only. Existing three-key snapshots
+retain their exact shape and remain executable; no backfill or rewrite of prior
+rule revisions/decisions. New completions copy the note into their resolution and
+transactional review event. Configuration reason and technical finding remain
+separate. Preview/RCA/audit render escaped text with line breaks; mark-for-review
+rejects a closing note. Editing future rule versions does not alter past notes.
+
+Targeted PROD migration 0067_prod_exception_rules follows 0065_prod_automatic_a7,
+creating only the two generic rule tables and transferring any saved legacy policy.
+DEV/TEST merge 0068 joins the identical paths without rewriting saved settings.
+Existing source/status/authentication/configuration boundaries remain protected.
+
+Deferred: AMS Hub writes must first undergo IQE qualification. Future scope includes
+National/NMVO permissions, status-transition/archive checks, accepted reason codes,
+customReason versus separate messages, limits, duplicate/timeout reconciliation,
+Hub-confirmed success and audit. No Hub write endpoint or automatic write action
+is added or called in this package. This is a backlog requirement, not qualification.

@@ -555,3 +555,10 @@ automatic local Export/Destroy rule. Existing investigations/data/configuration
 are preserved. PROD-hosted qualification: 708 passed, five known platform cases
 deselected; TEST: 74 passed. No rule activated or case completed by deployment.
 See [executed deployment evidence](docs/deployment/AUTOMATIC-A7-2026-12-01.md).
+
+
+## 2026-12-01 — targeted rule configurator with local Closing Note
+
+Prepare typed rule configuration, protected A7 completion and optional versioned
+local Closing Notes. No Hub writes; IQE qualification is a later package. Target
+schema 0067_prod_exception_rules, directly after the installed automatic-A7 schema.
