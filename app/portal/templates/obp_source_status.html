@@ -1,0 +1,2 @@
+<div class="source-strip"><span><i class="dot"></i>EMVO monthly reports</span>{% for kind,snapshot in snapshots.items() %}<span>{{ report_labels[kind] }} · {{ snapshot.report_month.strftime('%Y-%m') }} · Imported {{ snapshot.imported_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>{% endfor %}</div>
+{% if mixed_months %}<p class="notice">The CH PMD and OBP Portal reports have different reporting months. Each contact and source keeps its own reporting month.</p>{% endif %}

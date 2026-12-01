@@ -1363,3 +1363,8 @@ class AlertDeskAttachment(Base):
     sha256: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime)
     content: Mapped[bytes] = mapped_column(LargeBinary().with_variant(MEDIUMBLOB(), "mysql"), deferred=True)
+
+# Separate EMVO reference snapshots, with no CRM/authentication foreign keys.
+from app.domain.obp_reports.models import TABLES as OBP_REPORT_TABLES  # noqa: E402
+from app.domain.obp_reports.models import OBPReportDraft, OBPReportReceipt, OBPReportSnapshot  # noqa: E402,F401
+DOMAIN_TABLES.update(OBP_REPORT_TABLES)

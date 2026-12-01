@@ -18,6 +18,7 @@ from app.portal.exception_rule_routes import router as exception_rule_router
 from app.portal.import_routes import router as import_router
 from app.portal.intelligence_routes import router as intelligence_router
 from app.portal.mah_report_routes import router as mah_report_router
+from app.portal.obp_routes import router as obp_router
 from app.portal.pack_audit_routes import router as pack_audit_router
 from app.portal.participant_routes import router as participant_router
 from app.portal.registration_routes import router as registration_router
@@ -50,6 +51,7 @@ app.include_router(collaboration_router)
 app.include_router(pack_audit_router)
 app.include_router(upload_router)
 app.include_router(import_router)
+app.include_router(obp_router)
 app.include_router(intelligence_router)
 app.include_router(exception_rule_router)
 app.include_router(mah_report_router)

@@ -1,0 +1,10 @@
+.obp-dropzone{border:2px dashed #93b8d3;border-radius:12px;background:#f4f9fd;padding:1.5rem;text-align:center;overflow-wrap:anywhere}
+.obp-dropzone.dragging{border-color:#2261b4;background:#e2f0fb}
+.obp-dropzone:focus-within{outline:2px solid #2261b4;outline-offset:3px}
+.obp-file-picker{display:inline-flex;cursor:pointer}
+#obp-files:not([hidden]){display:block;max-width:100%;margin:.75rem auto;font:inherit}
+.obp-files-list{list-style:none;padding:0}
+.obp-files-list li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #dce5ec;flex-wrap:wrap}
+.obp-files-list span{overflow-wrap:anywhere;min-width:0}
+#obp-upload input[type=month]{max-width:18rem;min-height:42px;border:1px solid #cbd8e5;border-radius:7px;padding:.5rem;font:inherit}
+#obp-upload-status{overflow-wrap:anywhere}

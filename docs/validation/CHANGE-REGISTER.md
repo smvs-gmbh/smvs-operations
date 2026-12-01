@@ -1640,3 +1640,39 @@ exclusions). Source/data/configuration and the existing active rule progress
 preserved. Installed read-only acceptance confirms new metrics/disclosure/code
 presentation and unchanged 334/334-day annual data.
 [Executed evidence](../deployment/UI-POLISH-2026-12-01.md).
+
+
+## CHG-052 — Separate monthly EMVO OBP reference directory (2026-12-01)
+
+Owner-approved current snapshots of CH PMD MAHs and OBP Portal MAHs. Reporting
+month is supplied explicitly; the owner confirms November 2026 for the files
+received on 2026-12-01. Three additive tables hold the latest report bytes and
+parsed values, expiring previews and metadata-only import receipts. No CRM,
+Alert contacts, account permissions, findings, rule configuration or Hub state
+are modified. No automatic external messages or monthly import is enabled.
+
+Imports provides a two-file Drop-Zone, bounded validation and source preview,
+then explicit replacement confirmation. Previews expire after 30 minutes and
+are bound to the importing administrator. Publication locks a dedicated import
+mutex, checks all expected versions before any write and commits both reports
+atomically. Older reporting months cannot replace newer reports; stale previews
+must be recreated. Identical bytes/month do not increment the snapshot version.
+Expired previews are removed by the existing scheduler; source contacts are
+not copied into receipts. No monthly contact-history directory is created.
+
+NMVO staff can inspect CH uploaders, EMVS MAH-to-OBP relationships and Portal
+entries with separately labelled SPOC/assistant contacts and reporting months.
+Only explicit OBP organisation IDs join the two reports. CP numbers are separate;
+missing-ID Portal entries remain separate. Product links use the current NMVS
+OBP ID. CRM MAH links require a unique current GLN through current SAI-matched
+products, never a name comparison or a contact merge. Absence from a report is
+not proof of inactivity; a PMD listing is not evidence of a batch/serial upload.
+
+Original CSV bytes and hashes are retained unchanged for each current snapshot.
+Two exact duplicate Portal rows are collapsed only in the directory projection.
+All six multi-OBP EMVS MAH relationships remain represented. Lower environments
+use synthetic reports only; owner-supplied contact files are restricted to PROD.
+This technical checkpoint does not establish approved system validation or the
+outstanding five-year retention/manipulation-resistance controls.
+
+Qualification and deployment evidence: OBP-REPORTS-2026-12-01.md.

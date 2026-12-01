@@ -907,3 +907,30 @@ Deleted locations remain in the directory. Country and status counts overlap.
 **Exceptions → Pack & product** shows the original Product Code / Scheme. A
 Normalised GTIN14 appears separately only if its value differs from the source
 code. Original data and SAI matching keep their existing semantics.
+
+
+## Monthly EMVO OBP reports
+
+**User → OBPs** is a separate source reference directory. **CH uploaders** lists
+OBPs appearing in the CH PMD report; **MAH → OBP** shows the reported EMVS MAH IDs
+and their OBP relationships; **OBP Portal** includes Portal-only entries. Open
+an OBP for the reported MAHs and SPOC/assistant contacts, labelled by source and
+reporting month. These are not CRM Alert contacts and do not grant access.
+
+An administrator opens **Imports → EMVO MAH reports**, selects the reporting
+month and drags one or both monthly CSVs into the Drop-Zone (or uses **Choose
+CSV files**). **Review import** validates the whole selection without replacing
+current reports. Inspect the counts, warnings and original fields, tick the
+confirmation and choose **Confirm import**. Cancelling leaves the
+current reports unchanged. A preview expires after 30 minutes. If another import
+was confirmed in the meantime, upload again to obtain a current preview.
+
+Each included type replaces its previous current snapshot; an omitted type is
+unchanged. Different source months are explicitly flagged. Current originals can
+be downloaded from the import page. There is no monthly contact-history view.
+CP numbers are not OBP organisation IDs. A missing Portal ID is never inferred
+from a name; a missing report entry does not establish inactivity.
+
+Product and CRM MAH pages offer related OBPs where explicit NMVS source IDs or
+a unique GLN through SAI-matched products support the connection. The MAH page
+link is a product-based reference view, not an automatic CRM relationship.

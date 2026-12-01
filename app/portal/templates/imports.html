@@ -12,6 +12,7 @@
   ('Active workers', workers|length|number, 'With a recent scheduler heartbeat'),
   ('Queued manual requests', requests|selectattr('0.status', 'equalto', 'queued')|list|length|number, 'Among the latest 20 manual requests')
 ]) }}
+<section class="panel"><div class="panel-heading"><h2>EMVO monthly reference files</h2><a class="portal-button" href="/imports/obp-reports">Upload EMVO MAH reports →</a></div><p class="review-body">Upload CH PMD MAHs and OBP Portal MAHs with a reporting month. Review before replacing the current reference snapshots. CRM contacts remain separate.</p></section>
 <div class="import-cards">
 {% for c in cards %}{% set s=c.schedule %}
 <section class="panel import-card" id="import-{{ c.key }}"><div class="panel-heading"><h2>{{ c.name }}</h2><span class="badge {{ 'matched_sai' if s and s.enabled else 'no_sai_match' }}">{{ 'Scheduled' if s and s.enabled else 'Paused' if s else 'Not configured' }}</span></div>
