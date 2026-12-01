@@ -29,6 +29,27 @@ non-archived CRM match by GLN. **Unassigned** indicates that the link could not
 be established. **No signed agreement** indicates that the linked record has
 no agreement marked Signed.
 
+## Activity reporting periods
+
+Open **User → Activity** and choose **Reporting period**: Month, Quarter,
+Half-year, Year, Rolling days or Custom dates. Calendar periods use UTC boundaries.
+The default is the last 30 complete UTC days, ending yesterday; on 2026-12-01 this
+is 2026-11-01–2026-11-30. The exact dates are displayed beside the period name and
+in Data coverage. This applies to Verification, IMT Fulfilment and organisation
+activity history. Filters and section links preserve the reporting period.
+
+Completed calendar periods compare with the preceding complete calendar period,
+including its actual day count (September compares with all 31 days of August).
+Rolling/custom ranges compare with an immediately preceding equal-length range.
+An ongoing calendar period ends yesterday and is labelled In progress; comparison
+with the full preceding period is withheld. Missing imports are gaps, not zero
+activity. Compare figures only when Data coverage includes every selected date.
+Exceptions here are reported exceptions, not alert cases.
+
+Catalogue Products/Batches and participant Organisation counts describe the
+published snapshot. They are stock figures, not transaction totals to add across
+months; Activity period selection does not change those snapshot views.
+
 ## Alert Trends
 
 Open **Exceptions → Alert Trends** for monthly alert counts, grouped by alert

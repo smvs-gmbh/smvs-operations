@@ -659,3 +659,10 @@ and shows pending reason mapping for retained local notes. No schema/policy chan
 765 local / 760 hosted PROD tests pass (five platform exclusions). Installed views
 and preserved data/rule progress verified; no saved PROD rule was found or activated.
 See [deployment evidence](docs/deployment/COMPLETION-STATUS-2026-12-01.md).
+
+## 2026-12-01 — explicit Activity reporting periods (CHG-050)
+
+Add Month, Quarter, Half-year and Year selection alongside rolling/custom ranges.
+Display exact UTC dates; compare completed periods with the actual previous calendar
+period. Label ongoing periods and preserve missing-import coverage. Snapshot stock
+counts remain separate. No schema, policy or configuration change.

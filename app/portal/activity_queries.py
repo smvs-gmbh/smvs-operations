@@ -36,13 +36,17 @@ def activity(
     org_type="",
     sort="count",
     day=None,
+    previous_start=None,
+    previous_end=None,
+    allow_comparison=True,
 ):
     ns = namespace(session)
     length = (end - start).days + 1
-    previous_start, previous_end = (
-        start - timedelta(days=length),
-        start - timedelta(days=1),
-    )
+    previous_start = previous_start or start - timedelta(days=length)
+    previous_end = previous_end or start - timedelta(days=1)
+    previous_length = (previous_end - previous_start).days + 1
+    if previous_length < 1 or previous_end >= start:
+        raise ValueError("The comparison period must precede the selected period.")
     base = [ActivityFact.source_namespace == ns, ActivityFact.section == section]
     if organisation:
         base.append(ActivityFact.source_organisation_id == organisation)
@@ -141,16 +145,16 @@ def activity(
     covered = sum(d["count"] is not None for d in days)
     complete = covered == length
     previous_complete = all(
-        previous_start + timedelta(days=i) in coverage for i in range(length)
+        previous_start + timedelta(days=i) in coverage for i in range(previous_length)
     )
     total = sum(d["count"] or 0 for d in days)
     exceptions = sum(d["exceptions"] or 0 for d in days)
     previous_total = sum(
-        daily[previous_start + timedelta(days=i)][0] for i in range(length)
+        daily[previous_start + timedelta(days=i)][0] for i in range(previous_length)
     )
     comparison = (
         (total / previous_total - 1) * 100
-        if complete and previous_complete and previous_total
+        if allow_comparison and complete and previous_complete and previous_total
         else None
     )
     if complete and day is None:
@@ -161,7 +165,11 @@ def activity(
         before = previous.get(row["key"], {}).get("count", 0)
         row["delta"] = (
             (row["count"] / before - 1) * 100
-            if complete and previous_complete and before and day is None
+            if allow_comparison
+            and complete
+            and previous_complete
+            and before
+            and day is None
             else None
         )
         row["rate"] = row["exceptions"] / row["count"] * 100 if row["count"] else None
@@ -224,6 +232,7 @@ def activity(
         "complete": complete,
         "previous_complete": previous_complete,
         "comparison": comparison,
+        "comparison_allowed": allow_comparison,
         "previous_start": previous_start,
         "previous_end": previous_end,
         "maxima": maxima,

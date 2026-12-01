@@ -2129,3 +2129,20 @@ preserved. Installed status panels verified read-only. Live PROD inventory has
 zero saved/enabled rules, already inactive before deployment; owner must be told.
 No Hub write or activation performed.
 [Executed evidence](../deployment/COMPLETION-STATUS-2026-12-01.md).
+
+## CHG-050 — Explicit Activity calendar reporting periods (2026-12-01)
+
+Owner requests presentation-ready month, quarter, half-year and year reporting.
+Preserve the default last 30 complete UTC days and explicit legacy date URLs.
+Add a shared pure date resolver and period selector to Verification/IMT and
+organisation activity. Display exact dates with metrics. Calendar comparisons use
+the preceding actual calendar period, including unequal month lengths. Ongoing
+periods end yesterday, are labelled and suppress full prior-period comparisons.
+Import gaps remain gaps; no invented zero coverage or summed stock snapshots.
+No schema/configuration/source import, authentication, Hub or rule-policy change.
+
+Qualification: 791 main / 778 targeted PROD full-suite checks pass. 34 focused
+Activity checks cover leap years, boundary defaults, all calendar periods, legacy
+URLs, differing month lengths, ongoing periods, gaps and invalid/future ranges.
+Chrome verifies form submission, hidden/disabled controls and 1440/390/320 px
+layouts without document overflow. Source-only rollout and acceptance follow.

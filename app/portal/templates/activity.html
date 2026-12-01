@@ -1,31 +1,50 @@
 {% extends 'base.html' %}
 {% block module_navigation %}<nav class="detail-tabs" aria-label="Activity views">
-<a class="{{ 'active' if section=='verification' }}" href="/activity/verification?start={{ start }}&end={{ end }}">Verification</a>
-<a class="{{ 'active' if section=='imt' }}" href="/activity/imt?start={{ start }}&end={{ end }}">IMT Fulfilment</a>
+<a class="{{ 'active' if section=='verification' }}" href="/activity/verification?{{ period_query }}">Verification</a>
+<a class="{{ 'active' if section=='imt' }}" href="/activity/imt?{{ period_query }}">IMT Fulfilment</a>
 </nav>{% endblock %}{% import 'macros.html' as ui %}
 {% block heading %}
 {% if org_record %}<a class="back-link" href="/organisations/{{ org_record.id }}">← Organisation details</a>{% endif %}
 {{ ui.list_heading('NMVS · DAILY ACTIVITY', org_record.organisation_name if org_record else 'Activity', ('Verification by organisation' if section=='verification' else 'IMT Fulfilment by foreign market') ~ ' · ' ~ start ~ '–' ~ end) }}
 {% endblock %}
 {% block content %}
+<section class="panel activity-period-panel" aria-label="Reporting period">
+<div class="panel-heading"><h2>Reporting period</h2><span class="subtle">UTC calendar days</span></div>
+<form method="get" class="list-filters activity-period-form" data-activity-period>
+<div class="activity-filter-row">
+<label>Period<select name="period" data-period-mode>{% for value,label in [('rolling','Rolling days'),('month','Month'),('quarter','Quarter'),('half','Half-year'),('year','Year'),('custom','Custom dates')] %}<option value="{{ value }}" {{ 'selected' if period_mode==value }}>{{ label }}</option>{% endfor %}</select></label>
+<label data-period-for="rolling" {{ 'hidden' if period_mode!='rolling' }}>Complete days<input type="number" name="days" value="{{ rolling_days }}" min="1" max="366"></label>
+<label data-period-for="month quarter half year" {{ 'hidden' if period_mode not in ['month','quarter','half','year'] }}>Year<input type="number" name="year" value="{{ period_year }}" min="2000" max="2100"></label>
+<label data-period-for="month" {{ 'hidden' if period_mode!='month' }}>Month<select name="month">{% for label in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}<option value="{{ loop.index }}" {{ 'selected' if period_month==loop.index }}>{{ label }}</option>{% endfor %}</select></label>
+<label data-period-for="quarter" {{ 'hidden' if period_mode!='quarter' }}>Quarter<select name="quarter">{% for n in range(1,5) %}<option value="{{ n }}" {{ 'selected' if period_quarter==n }}>Q{{ n }}</option>{% endfor %}</select></label>
+<label data-period-for="half" {{ 'hidden' if period_mode!='half' }}>Half-year<select name="half">{% for n in [1,2] %}<option value="{{ n }}" {{ 'selected' if period_half==n }}>H{{ n }} · {{ 'January–June' if n==1 else 'July–December' }}</option>{% endfor %}</select></label>
+<label data-period-for="custom" {{ 'hidden' if period_mode!='custom' }}>From (UTC)<input type="date" name="start" value="{{ start }}" max="{{ yesterday }}"></label>
+<label data-period-for="custom" {{ 'hidden' if period_mode!='custom' }}>To (UTC)<input type="date" name="end" value="{{ end }}" max="{{ yesterday }}"></label>
+{% for key,value in [('organisation',organisation),('market',market),('process',process),('org_type',org_type),('sort',sort)] %}{% if value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+<button type="submit" class="portal-button">Show period</button>
+</div>
+</form>
+<p class="activity-period-caption"><strong>{{ period_label }}</strong> · {{ start }}–{{ end }} UTC{% if period_in_progress %} · In progress; calendar period ends {{ calendar_end }}{% endif %}</p>
+{% if period_in_progress %}<p class="card-footnote">Only completed UTC days through yesterday are included. Full-period comparisons are withheld until the calendar period is complete.</p>{% endif %}
+</section>
+
 
 
 {% if latest %}
 {% if covered<expected %}<div class="notice">Data gaps in this period: {{ expected-covered }} of {{ expected }} days are missing. Totals and rates cover the {{ covered }} imported days. Comparisons are shown only for complete periods.</div>{% endif %}
 {{ ui.list_metrics('Activity overview', [
-  ('Transactions', total|number if covered else '—', ('%+.1f'|format(comparison) ~ ' % vs previous period') if comparison is not none else ('Complete period' if complete else 'Incomplete period')),
+  ('Transactions', total|number if covered else '—', ('%+.1f'|format(comparison) ~ ' % vs previous period') if comparison is not none else ('In-progress calendar period' if period_in_progress else 'All selected days imported' if complete else 'Incomplete data coverage')),
   ('Exceptions', exceptions|number if covered else '—', 'Reported exceptions · not alerts'),
   ('Exception rate', ('%.2f'|format(rate) ~ ' %') if rate is not none else '—', 'Exceptions / transactions'),
-  ('Data coverage', covered ~ ' / ' ~ expected, 'Days in the selected period · UTC')
+  ('Data coverage', covered ~ ' / ' ~ expected, start|string ~ '–' ~ end|string ~ ' · UTC')
 ]) }}
 {% endif %}
 
 <section class="panel">
-<div class="panel-heading"><div><h2>{{ 'Business Processes' if per_process else 'Organisations' if section=='verification' else 'Markets' }}</h2><p class="subtle">{% if day %}Daily details {{ day.strftime('%Y-%m-%d') }} · <a href="{{ request.url.remove_query_params('day') }}">Show full period</a>{% else %}Previous period {{ previous_start.strftime('%Y-%m-%d') }}–{{ previous_end.strftime('%Y-%m-%d') }}{% if not previous_complete %} · still incomplete{% endif %}{% endif %}</p></div></div>
+<div class="panel-heading"><div><h2>{{ 'Business Processes' if per_process else 'Organisations' if section=='verification' else 'Markets' }}</h2><p class="subtle">{% if day %}Daily details {{ day.strftime('%Y-%m-%d') }} · <a href="{{ request.url.remove_query_params('day') }}">Show full period</a>{% else %}Previous {{ 'calendar period' if period_mode in ['month','quarter','half','year'] else 'equal-length period' }} {{ previous_start.strftime('%Y-%m-%d') }}–{{ previous_end.strftime('%Y-%m-%d') }}{% if not previous_complete %} · still incomplete{% endif %}{% endif %}</p></div></div>
 <form class="activity-filters list-filters" method="get">
 <div class="activity-filter-row">
-<label>From (UTC)<input type="date" name="start" value="{{ start }}" max="{{ yesterday }}" required></label>
-<label>To (UTC)<input type="date" name="end" value="{{ end }}" max="{{ yesterday }}" required></label>
+{% for key,value in [('period',period_mode),('year',period_year),('month',period_month),('quarter',period_quarter),('half',period_half),('days',rolling_days),('start',start),('end',end)] %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
 {% if not org_record %}<label>{{ 'Organisation' if section=='verification' else 'Market' }}<select name="{{ 'organisation' if section=='verification' else 'market' }}"><option value="">All</option>{% for id,name in entities %}<option value="{{ id }}" {{ 'selected' if id==(organisation if section=='verification' else market) }}>{{ name }}{% if section=='verification' %} · {{ id }}{% endif %}</option>{% endfor %}</select></label>{% endif %}
 {% if section=='verification' and not org_record %}<label>Organisation type<select name="org_type"><option value="">All</option>{% for t in types %}<option {{ 'selected' if t==org_type }}>{{ t }}</option>{% endfor %}</select></label>{% endif %}
 <label>Business Process<select name="process"><option value="">All</option>{% for p in processes %}<option {{ 'selected' if p==process }}>{{ p }}</option>{% endfor %}</select></label>
@@ -35,7 +54,7 @@
 </form>
 {% if not latest %}<p class="review-body">No activity data has been published yet. Views will populate after the first successful import.</p>{% else %}
 <div class="table-scroll"><table><thead><tr><th><a href="{{ request.url.include_query_params(sort='name') }}">{{ 'Business Process' if per_process else 'Organisation' if section=='verification' else 'Market' }} ↕</a></th><th class="numeric"><a href="{{ request.url.include_query_params(sort='count') }}">Transactions ↓</a></th><th class="numeric"><a href="{{ request.url.include_query_params(sort='exceptions') }}">Exceptions ↓</a></th><th class="numeric"><a href="{{ request.url.include_query_params(sort='rate') }}">Rate ↓</a></th><th class="numeric"><a href="{{ request.url.include_query_params(sort='delta') }}">Change ↓</a></th></tr></thead><tbody>
-{% for r in rows %}<tr><td>{% if not per_process %}<a href="{{ request.url.include_query_params(**({'organisation':r.key} if section=='verification' else {'market':r.key})) }}">{{ r.name }}</a><small class="activity-row-meta">{{ r.type if section=='verification' else r.key }}{% if r.organisation_id %} · <a href="/organisations/{{ r.organisation_id }}/activity?start={{ start }}&end={{ end }}">Organisation history →</a>{% endif %}</small>{% else %}{{ r.name }}{% endif %}</td><td class="numeric">{{ r.count|number }}</td><td class="numeric">{{ r.exceptions|number }}</td><td class="numeric">{{ '%.2f'|format(r.rate) ~ ' %' if r.rate is not none else '—' }}</td><td class="numeric">{{ '%+.1f'|format(r.delta) ~ ' %' if r.delta is not none else '—' }}</td></tr>
+{% for r in rows %}<tr><td>{% if not per_process %}<a href="{{ request.url.include_query_params(**({'organisation':r.key} if section=='verification' else {'market':r.key})) }}">{{ r.name }}</a><small class="activity-row-meta">{{ r.type if section=='verification' else r.key }}{% if r.organisation_id %} · <a href="/organisations/{{ r.organisation_id }}/activity?{{ period_query }}">Organisation history →</a>{% endif %}</small>{% else %}{{ r.name }}{% endif %}</td><td class="numeric">{{ r.count|number }}</td><td class="numeric">{{ r.exceptions|number }}</td><td class="numeric">{{ '%.2f'|format(r.rate) ~ ' %' if r.rate is not none else '—' }}</td><td class="numeric">{{ '%+.1f'|format(r.delta) ~ ' %' if r.delta is not none else '—' }}</td></tr>
 {% else %}<tr><td colspan="5" class="empty">{% if selected_day_covered %}No activity reported for this selection.{% else %}No data imported for this selection.{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>
 {% endif %}
@@ -58,4 +77,5 @@
 </section>
 {% if measurements %}<section class="panel"><div class="panel-heading"><div><h2>Pack metrics from bulk processing</h2><p class="subtle">Reported daily values. Pack counts are not transaction counts; daily averages are not added together.</p></div></div><div class="table-scroll"><table><thead><tr><th>Day (UTC)</th><th>Organisation</th><th>Metric</th><th class="numeric">Value</th></tr></thead><tbody>{% for m in measurements %}<tr><td>{{ m.activity_date.strftime('%Y-%m-%d') }}</td><td>{{ m.organisation_name }}</td><td>{{ m.business_process }}</td><td class="numeric">{{ '%.3f'|format(m.metric_value) if m.metric_kind=='mean_pack_count' else m.metric_value|int|number }}</td></tr>{% endfor %}</tbody></table></div>{% if more_measurements %}<p class="card-footnote">The latest 100 values for this selection. Narrow the period or organisation for more details.</p>{% endif %}</section>{% endif %}
 {% endif %}
+<script src="{{ request.url_for('portal_static', path='activity-period.js') }}" defer></script>
 {% endblock %}

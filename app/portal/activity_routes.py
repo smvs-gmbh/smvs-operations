@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime, timedelta
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.domain.models import LocalOrganisation
+from app.portal.activity_periods import select_period
 from app.portal.activity_queries import activity, namespace
 from app.portal.routes import DbSession, templates
 
@@ -24,23 +25,32 @@ def render(
     sort,
     day,
     org_record=None,
+    period="",
+    year=None,
+    month=None,
+    quarter=None,
+    half=None,
 ):
     if section not in ("verification", "imt"):
         raise HTTPException(404, "Activity view not found.")
     yesterday = datetime.now(UTC).date() - timedelta(days=1)
-    end = end or yesterday
-    start = start or end - timedelta(days=days - 1)
-    if (
-        end < start
-        or (end - start).days > 365
-        or end > yesterday
-        or day
-        and not start <= day <= end
-    ):
-        raise HTTPException(
-            422,
-            "Select a period of at most 366 complete UTC days.",
+    try:
+        window = select_period(
+            today=yesterday + timedelta(days=1),
+            start=start,
+            end=end,
+            days=days,
+            period=period,
+            year=year,
+            month=month,
+            quarter=quarter,
+            half=half,
         )
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
+    start, end = window["start"], window["end"]
+    if day and not start <= day <= end:
+        raise HTTPException(422, "Select a day within the reporting period.")
     if section == "imt" and (organisation or org_type):
         raise HTTPException(422, "IMT is analysed by market.")
     if section == "verification" and market:
@@ -56,12 +66,16 @@ def render(
         org_type=org_type,
         sort=sort,
         day=day,
+        previous_start=window["previous_start"],
+        previous_end=window["previous_end"],
+        allow_comparison=not window["period_in_progress"],
     )
     return templates.TemplateResponse(
         request=request,
         name="activity.html",
         context={
             **ctx,
+            **window,
             "title": "Activity",
             "active": "activity",
             "section": section,
@@ -92,6 +106,11 @@ def overview(
     org_type: str = Query("", max_length=100),
     sort: str = Query("count", pattern="^(count|exceptions|name|rate|delta)$"),
     day: date | None = None,
+    period: str = Query("", max_length=12),
+    year: int | None = Query(None, ge=2000, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+    quarter: int | None = Query(None, ge=1, le=4),
+    half: int | None = Query(None, ge=1, le=2),
 ):
     return render(
         request,
@@ -106,6 +125,11 @@ def overview(
         org_type=org_type,
         sort=sort,
         day=day,
+        period=period,
+        year=year,
+        month=month,
+        quarter=quarter,
+        half=half,
     )
 
 
@@ -120,6 +144,11 @@ def organisation_activity(
     process: str = Query("", max_length=255),
     sort: str = Query("count", pattern="^(count|exceptions|name|rate|delta)$"),
     day: date | None = None,
+    period: str = Query("", max_length=12),
+    year: int | None = Query(None, ge=2000, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+    quarter: int | None = Query(None, ge=1, le=4),
+    half: int | None = Query(None, ge=1, le=2),
 ):
     org = session.get(LocalOrganisation, organisation_id)
     if not org or org.source_namespace != namespace(session):
@@ -138,4 +167,9 @@ def organisation_activity(
         sort=sort,
         day=day,
         org_record=org,
+        period=period,
+        year=year,
+        month=month,
+        quarter=quarter,
+        half=half,
     )
