@@ -613,3 +613,9 @@ div.test-case-columns { color: var(--muted); background: #f7f9fb; font-weight: 6
 .completion-status-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
 .completion-status-grid > div { min-width: 0; overflow-wrap: anywhere; }
 @media(max-width: 750px) { .completion-status-grid { grid-template-columns: minmax(0,1fr); } }
+.activity-period-form { padding: 20px; }
+.activity-period-panel .activity-filter-row { align-items: end; flex-wrap: wrap; }
+.activity-period-panel [hidden] { display: none !important; }
+.activity-period-caption { margin: 14px 20px; overflow-wrap: anywhere; }
+.activity-period-panel input { box-sizing: border-box; min-height: 42px; border: 1px solid #c8d8e6; border-radius: 8px; padding: 10px 12px; font: inherit; width: 100%; min-width: 0; }
+@media(max-width: 750px) { .activity-period-panel .activity-filter-row { display: grid; grid-template-columns: minmax(0,1fr); } }
