@@ -687,3 +687,10 @@ Collapse Activity reporting controls initially, fix the shared footer with conte
 clearance, show Locations CH/LIE and Active/Suspended snapshot metrics with explicit
 unknown countries, and remove duplicate GTIN presentation from exception context.
 Preserve distinct normalised codes and all original data. No schema/policy change.
+
+## 2026-12-01 — Operations display refinements installed
+
+DEV/TEST d634ad9 and targeted PROD Operations e72ab47 now provide compact period
+controls, fixed footer, revised Locations metrics and duplicate-code suppression.
+Schemas/configuration and annual reporting data unchanged. See
+[executed deployment evidence](docs/deployment/UI-POLISH-2026-12-01.md).

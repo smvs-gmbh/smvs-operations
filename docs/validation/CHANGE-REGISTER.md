@@ -2181,3 +2181,10 @@ Locations and exception detail at 1440/390/320 px and 100/200% text. Fixed foote
 remains visible, final content clears it and document does not overflow. Original
 source evidence, normalised-code distinction, metric scope and source namespace
 are preserved. PROD country preview: CH 37, LI 9, unknown 4; Active 38, Suspended 3.
+
+CHG-051 executed: DEV/TEST d634ad9 and targeted PROD Operations e72ab47,
+unchanged schemas. 35 hosted TEST / 775 hosted PROD tests pass (five known platform
+exclusions). Source/data/configuration and the existing active rule progress
+preserved. Installed read-only acceptance confirms new metrics/disclosure/code
+presentation and unchanged 334/334-day annual data.
+[Executed evidence](../deployment/UI-POLISH-2026-12-01.md).
