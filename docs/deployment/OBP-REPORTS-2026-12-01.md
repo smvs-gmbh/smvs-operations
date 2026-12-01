@@ -54,3 +54,58 @@ activation fails after migration, prefer forward repair or the previous source
 on the additive schema. Original contact files are not sent to lower systems.
 
 Executed deployment receipts will be appended after activation.
+
+
+## Executed checkpoint
+
+| Environment | Application | Schema | Verification |
+| --- | --- | --- | --- |
+| DEV | 821ec18fc303a618bf436d314e0dcb270664c211 | 0069_obp_reports | 84 original table counts / 41 protected fingerprints preserved; native MySQL import and rollback pass |
+| TEST | 821ec18fc303a618bf436d314e0dcb270664c211 | 0069_obp_reports | 788 source files verified; 11 hosted focused tests; 84 original table counts / 47 protected fingerprints preserved; native MySQL import and rollback pass |
+| PROD Operations | d5b73ab61c8c0242e4efef5ec10d0400725bd63e | 0069_prod_obp_reports | 789 full-suite tests locally; 784 hosted tests + five pre-existing SQLite 3.34 platform exclusions; 477 source files / 83 original table counts / 45 protected fingerprints verified |
+
+The five hosted exclusions are the pre-existing migration cases named in the
+retained qualification receipt (the artifact-content test has two parameters).
+They pass in the local 789-test suite. The dedicated OBP migration and all OBP
+service/portal tests also pass on the hosted runtime. No production database
+access occurs during isolated hosted qualification.
+
+All environments preserve runtime configuration. Four intended PROD services
+and all six TEST services are running; the two intentionally stopped PROD
+services remain stopped. The temporary source-bound TLS migration account was
+removed; runtime privileges are unchanged. The existing active A7 rule, source
+configuration, cursor, reviews and decisions survived the stopped-service
+transition unchanged. Subsequent worker operation continues normally.
+
+The two original November reports were imported in PROD through the same
+preview/atomic-publish service, under the explicit maintenance attribution
+maintenance:owner-request-2026-12-01, without impersonating a portal user.
+Counts match the initial source analysis: 100 CH OBP IDs, 161 EMVS MAH IDs,
+414 Portal entries, 23 cross-report OBP IDs and six multi-OBP MAH identities.
+The current snapshots have version 1, one metadata-only import receipt exists
+and no import previews remain. Before/after fingerprints match for 41 CRM and
+identity tables. No original contacts were loaded into DEV or TEST. Native
+qualification used synthetic files in a savepoint-backed outer transaction,
+then verified that the complete import/receipt/draft changes rolled back.
+
+Read-only rendering against the actual PROD database confirms CH/Portal/MAH
+row counts 100/414/161, the contact detail and import templates, current product
+OBP IDs and three native GLN-based MAH queries. No account/session is created
+for this internal rendering check; it is not a claim of a new end-to-end
+interactive passkey test. HTTP checks verify nine unauthenticated staff-route
+redirects across DEV/TEST/PROD, four public Connect/TEST route refusals and all
+three expected login footer source versions. The separate PROD Connect
+deployment is unchanged. The disposable local browser fixture was stopped.
+
+Recovery references:
+
+- DEV ignored evidence: tmp/obp-implementation-2026-12-01/dev-backup.
+- TEST: /var/lib/jelastic/vcs/smvs-operations-test/backups/obp-reports-821ec18fc303;
+  previous release d634ad9a74612344a272a091ce8b22df4dede92a.
+- PROD: /var/lib/jelastic/vcs/smvs-operations-current/backups/obp-reports-d5b73ab61c8c;
+  previous source e72ab479db2e63d01a6f37a4f21d5c22bd37e67b.
+
+Source rollback can retain the additive schema. Preserve the current original
+reports and import receipt; do not downgrade populated tables or restore old
+authentication, CRM or rule state. This documentation-only checkpoint does not
+change the deployed application commits above.
