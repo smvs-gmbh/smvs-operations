@@ -2257,3 +2257,14 @@ that no contract exists elsewhere. Metrics count groups, not legal entities.
 
 No migration or environment change. Qualification/deployment evidence:
 OBP-CONTRACT-REPORT-2026-12-01.md.
+
+
+CHG-053 executed: DEV/TEST 0504e277 and targeted PROD Operations 7c9903f5,
+source only on unchanged 0069 schemas. Full suites: 808 main / 795 targeted
+PROD locally; 790 hosted PROD + five previously qualified SQLite exclusions;
+23 focused hosted TEST tests. Browser filters and nine layouts pass. Actual
+PROD report rendering, product drill-down, source manifests and authentication
+gates pass. Original data, CRM, active rule, progress and decisions are retained.
+Report scope: current 5,773 product records / 291 assignment groups; missing
+signed agreements and unresolved identity mappings remain distinct. See the
+executed deployment record for rollback references and interpretation limits.
