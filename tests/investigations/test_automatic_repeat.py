@@ -452,3 +452,68 @@ def test_conflicting_original_alert_time_and_malformed_code_are_excluded():
     for code in [42, {}, "bad-code"]:
         row.evidence["operationCode"] = code
         assert rule.evaluate(row, policy())[0] is None
+
+
+def test_test_rule_launcher_receives_database_configuration_only(tmp_path):
+    import json
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = tmp_path / "root"
+    release = root / "releases" / "committed"
+    module = release / "app" / "integration"
+    module.mkdir(parents=True)
+    (release / "app" / "__init__.py").write_text("")
+    (module / "__init__.py").write_text("")
+    (module / "local_rule_worker.py").write_text(
+        "import json,os\ndef main(): print(json.dumps(sorted(os.environ)))\n"
+    )
+    (root / "current").symlink_to(release, target_is_directory=True)
+    (root / "private").mkdir()
+    config = root / "private" / "runtime.json"
+    config.write_text(
+        json.dumps(
+            {
+                "ENVIRONMENT": "test",
+                "DB_NAME": "smvs_operations",
+                "DB_USER": "fixture",
+                "DB_PASSWORD": "synthetic",
+                "SENDGRID_API_KEY": "synthetic-mail",
+                "AMS_UAT_CLIENT_SECRET": "synthetic-hub",
+                "ALERT_DESK_PILOT_SECRET": "synthetic-participant",
+                "NMVS_SECRET": "synthetic-source",
+            }
+        )
+    )
+    config.chmod(0o600)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(Path("deploy/alert-desk-test/run_service.py").resolve()),
+            "rules",
+        ],
+        env={
+            **os.environ,
+            "SMVS_TEST_ROOT": str(root),
+            "CONNECT_SECRET": "ambient-synthetic",
+        },
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=tmp_path,
+    )
+    keys = set(json.loads(result.stdout))
+    assert {"ENVIRONMENT", "DB_NAME", "DB_USER", "DB_PASSWORD"} <= keys
+    assert keys <= {
+        "ENVIRONMENT",
+        "DB_NAME",
+        "DB_USER",
+        "DB_PASSWORD",
+        "PATH",
+        "HOME",
+        "LANG",
+        "TZ",
+        "LC_CTYPE",
+    }

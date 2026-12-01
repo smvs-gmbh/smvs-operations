@@ -24,9 +24,9 @@ def main():
                 del os.environ[name]
     if role == "rules":
         config = {k: v for k, v in config.items() if k == "ENVIRONMENT" or k.startswith("DB_")}
-        for name in list(os.environ):
-            if name.startswith("ALERT_DESK_"):
-                del os.environ[name]
+        retained = {k: v for k, v in os.environ.items() if k in {"PATH", "HOME", "LANG", "TZ"}}
+        os.environ.clear()
+        os.environ.update(retained)
     if role in {"gateway", "mail"}:
         # Public-facing gateway and capture SMTP receive no database/source keys.
         allowed = {
