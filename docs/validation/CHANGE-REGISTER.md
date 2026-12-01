@@ -2224,3 +2224,13 @@ This technical checkpoint does not establish approved system validation or the
 outstanding five-year retention/manipulation-resistance controls.
 
 Qualification and deployment evidence: OBP-REPORTS-2026-12-01.md.
+
+
+CHG-052 executed: DEV/TEST application 821ec18 on 0069_obp_reports and targeted
+PROD Operations d5b73ab on 0069_prod_obp_reports. Native MySQL import/rollback,
+additive migration preservation, hosted qualification, actual PROD rendering
+and private/public HTTP gates pass. November originals are imported in PROD
+only (100 CH OBPs / 161 EMVS MAH IDs / 414 Portal entries). CRM/identity tables,
+the active A7 rule and runtime configuration are preserved; the migration
+account is removed. See the deployment record for counts, limitations, source
+hashes and rollback references. No Hub write or external message was sent.
