@@ -666,3 +666,10 @@ Add Month, Quarter, Half-year and Year selection alongside rolling/custom ranges
 Display exact UTC dates; compare completed periods with the actual previous calendar
 period. Label ongoing periods and preserve missing-import coverage. Snapshot stock
 counts remain separate. No schema, policy or configuration change.
+
+## 2026-12-01 — Activity calendar reporting installed
+
+DEV/TEST f07d12c and targeted PROD e4dc42d provide calendar period selection.
+PROD November figures match the original overview; historical coverage gaps stay
+visible. Data/configuration preserved; schemas unchanged. See
+[deployment evidence](docs/deployment/ACTIVITY-PERIODS-2026-12-01.md).
