@@ -63,3 +63,8 @@ services, never business rows. Normal enabled workloads resume after restart.
 Owner-only ignored evidence: tmp/activity-periods-2026-12-01, including local/native
 logs, responsive browser images, staged qualification, deployment results and
 read-only acceptance. Private runtime/configuration archives stay outside Git.
+
+Later on 2026-12-01 the owner authorised filling January–July through the existing
+User Activity backfill. Both annual sections now cover 334/334 completed UTC days;
+the earlier coverage gaps above describe the pre-backfill observation. See
+[executed retrieval evidence](ACTIVITY-BACKFILL-2026-12-01.md).
