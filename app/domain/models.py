@@ -1381,3 +1381,8 @@ class AMSHubObservation(Base):
     environment: Mapped[str] = mapped_column(String(12))
     state: Mapped[str] = mapped_column(String(20))
     data: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+# Separate EMVO reference snapshots, with no CRM/authentication foreign keys.
+from app.domain.obp_reports.models import TABLES as OBP_REPORT_TABLES  # noqa: E402
+from app.domain.obp_reports.models import OBPReportDraft, OBPReportReceipt, OBPReportSnapshot  # noqa: E402,F401
+DOMAIN_TABLES.update(OBP_REPORT_TABLES)

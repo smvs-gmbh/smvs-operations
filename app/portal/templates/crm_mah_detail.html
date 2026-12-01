@@ -7,6 +7,7 @@
 </div>
 {% endblock %}
 {% block content %}
+{% if mah and not mah.archived_at and not edit_section %}<p><a class="audit-link" href="/obps?mah_id={{ mah.id }}">Associated OBPs · current SAI-matched products →</a></p>{% endif %}
 <div class="record-detail-workspace" data-record-workspace><div class="record-detail-content">
 {% if mah and not mah.archived_at %}
 <script src="{{ request.url_for('portal_static', path='crm-contacts.js') }}?v=inline-mah" defer></script>

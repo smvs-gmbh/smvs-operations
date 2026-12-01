@@ -6,6 +6,9 @@ from app.core.db.models import Base
 def test_integration_foundation_metadata_contains_only_approved_tables() -> None:
     assert set(Base.metadata.tables) == {
         "ams_hub_observations",
+        "obp_report_snapshots",
+        "obp_report_drafts",
+        "obp_report_receipts",
         "integration_jobs",
         "acquired_artifacts",
         "artifact_contents",

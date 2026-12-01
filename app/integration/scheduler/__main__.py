@@ -83,6 +83,9 @@ def main():
             ):
                 while not stop.is_set():
                     try:
+                        from app.domain.obp_reports.service import purge_drafts
+
+                        purge_drafts(SessionFactory)
                         if args.serve_manual:
                             scheduler.tick_manual()
                         else:

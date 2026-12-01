@@ -317,7 +317,11 @@ def test_upgrade_matches_models_and_preserves_all_ids_and_provenance(migration_d
     exception_rule_migration = load_migration("0067_exception_rule_configurator")
     exception_rule_migration.op = Operations(MigrationContext.configure(connection))
     exception_rule_migration.upgrade()
+    obp_migration = load_migration("0069_obp_reports")
+    obp_migration.op = Operations(MigrationContext.configure(connection))
+    obp_migration.upgrade()
     assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+    obp_migration.downgrade()
     exception_rule_migration.downgrade()
     auto_rule_migration.downgrade()
     manual_declarations_migration.downgrade()

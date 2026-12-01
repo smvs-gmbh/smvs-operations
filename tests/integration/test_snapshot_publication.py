@@ -91,6 +91,7 @@ def test_manual_worker_mode_does_not_start_automatic_imports(monkeypatch):
     monkeypatch.setattr(cli.signal, "signal", lambda *args: None)
     monkeypatch.setattr("app.domain.pack_audit.service.tick", lambda factory: None)
     monkeypatch.setattr("app.domain.uploads.service.tick", lambda factory: None)
+    monkeypatch.setattr("app.domain.obp_reports.service.purge_drafts", lambda factory: None)
     cli.main()
     scheduler.tick_manual.assert_called_once()
     scheduler.tick.assert_not_called()

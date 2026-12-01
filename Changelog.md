@@ -694,3 +694,12 @@ DEV/TEST d634ad9 and targeted PROD Operations e72ab47 now provide compact period
 controls, fixed footer, revised Locations metrics and duplicate-code suppression.
 Schemas/configuration and annual reporting data unchanged. See
 [executed deployment evidence](docs/deployment/UI-POLISH-2026-12-01.md).
+
+
+## 2026-12-01 — separate monthly OBP references (CHG-052)
+
+- Add administrator-confirmed EMVO CSV Drop-Zone with validation, preview,
+  stale-import protection and atomic replacement of current reports.
+- Add separate CH uploader, EMVS MAH–OBP and Portal views with source-labelled
+  contacts, original downloads and explicit ID-based product/MAH references.
+- Preserve CRM contacts, permissions, rule configuration and Hub state.
