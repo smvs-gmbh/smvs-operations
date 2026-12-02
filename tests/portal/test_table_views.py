@@ -279,6 +279,9 @@ def test_exception_schema_survives_empty_selection_and_sai_lookup(tables):
         },
     )
     assert response.status_code == 200 and "CH-test-001" in response.text
+    assert response.context["pagination"]["total"] == 1
+    assert response.context["pagination"]["local_open"] == 1
+    assert response.context["pagination"]["local_completed"] == 0
 
 
 def test_snapshot_pack_counts_and_obp_are_available_to_saved_product_views(tables):

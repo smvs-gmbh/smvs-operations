@@ -114,7 +114,7 @@ def test_ams_hub_is_read_only_scoped_and_separate_from_local_rca(
 
     actor = SimpleNamespace(is_nmvo=True)
     assert "Load AMS Hub investigation" in client.get("/exceptions/1").text
-    assert "AMS Hub" not in client.get("/exceptions").text
+    assert 'id="ams-hub"' not in client.get("/exceptions").text
     assert requests == []
 
     detail = client.get("/exceptions/1?ams=1").text

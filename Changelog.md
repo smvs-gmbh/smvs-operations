@@ -711,3 +711,11 @@ Schemas/configuration and annual reporting data unchanged. See
   assignments, agreement-status filters and product/CRM/contract links.
 - Keep unresolved identity mappings separate from missing signed agreements;
   label current sources and exact monthly CH PMD pair evidence. Read-only.
+
+
+## 2026-12-02 — filtered alert workload figures (CHG-054)
+
+- Show matching, locally open and locally completed counts for the exact SQL
+  filter selection across all pages; retain overall source inventory separately.
+- Replace confusing completion wording with Local processing completed while
+  preserving all local decisions, notes, rule state and Hub separation.

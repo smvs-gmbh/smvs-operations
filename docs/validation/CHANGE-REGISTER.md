@@ -2268,3 +2268,29 @@ gates pass. Original data, CRM, active rule, progress and decisions are retained
 Report scope: current 5,773 product records / 291 assignment groups; missing
 signed agreements and unresolved identity mappings remain distinct. See the
 executed deployment record for rollback references and interpretation limits.
+
+
+## CHG-054 — Filtered alert workload overview and clear local completion (2026-12-02)
+
+Owner resumes alert work and observes that Retained alerts remains the total
+even after local completion/filter changes. The previous tile intentionally
+counted all retained source alerts; it was not a remaining-work counter.
+Replace the primary overview with Matching alerts, Locally open and Locally
+completed, all computed from the exact filtered SQL selection before pagination.
+Include native controls, personal Configure view conditions and all matching
+pages. Preserve the retained total separately as source-inventory context.
+Unresolved timestamp notices/selection remain available. Metrics are refreshed
+when the page/filter request is loaded; no new background polling is introduced.
+
+Only a resolved review on the current source hash is completed. Missing,
+non-resolved and stale reviews count as locally open. This does not infer any
+Hub status. Native response/to-do all-date semantics and CSV batch sizes are
+unchanged. Apply SQL view configuration once for both list and aggregate.
+
+Replace Support completed locally / Completed locally in the shared completion
+panel with Local processing completed. Preserve all stored decision bases,
+foreign-support meaning, notes, audits, rule versions and Hub-authority boundaries.
+No migration, rule/configuration change, source deletion, Hub call or email.
+IQE qualification and later Hub eligibility/reason mapping remain pending.
+
+Qualification and source-only deployment evidence: ALERT-OVERVIEW-2026-12-02.md.

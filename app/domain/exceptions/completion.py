@@ -25,19 +25,8 @@ def summary(
     valid = bool(review and review.basis_payload_hash == record.payload_hash)
     resolved = bool(valid and review.status == "resolved")
     decision = review.resolution or {} if resolved else {}
-    market = getattr(record, "source_market", "") or ""
-    support = decision.get("basis") == "foreign_support_complete" or (
-        resolved
-        and len(market) == 2
-        and market.isascii()
-        and market.isalpha()
-        and market.isupper()
-        and market not in {"CH", "EU", "XX"}
-    )
     local = (
-        "Support completed locally"
-        if resolved and support
-        else "Completed locally"
+        "Local processing completed"
         if resolved
         else "Needs review"
         if review and not valid

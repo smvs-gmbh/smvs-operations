@@ -27,7 +27,7 @@ def review(**changes):
 
 def test_local_rule_closure_does_not_confirm_or_deny_hub_closure():
     value = summary(record(), review(), environment="prd")
-    assert value["local_label"] == "Completed locally"
+    assert value["local_label"] == "Local processing completed"
     assert value["hub_label"] == "Not verified" and value["hub_closed"] is None
     assert value["closing_note"] == "Retained original local note."
     assert value["mapping_label"] == "Not reviewed — local note only"
@@ -88,7 +88,7 @@ def test_source_change_and_environment_mismatch_do_not_confirm_closure():
 def test_foreign_support_and_historic_hub_evidence_are_labelled_separately():
     assert (
         summary(record(), review(basis="foreign_support_complete"))["local_label"]
-        == "Support completed locally"
+        == "Local processing completed"
     )
     r = review(
         origin="ams_hub",

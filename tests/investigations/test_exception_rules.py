@@ -568,7 +568,7 @@ def test_local_and_hub_labels_and_reason_mapping_are_display_only(database):
             assert "Not reviewed — local note only" in page.text
             assert note in page.text
         page = client.get("/exceptions/1").text
-        assert "Completed locally" in page and "Not verified" in page
+        assert "Local processing completed" in page and "Not verified" in page
         assert "No Hub closure request sent by this rule" in page
     with factory() as s:
         assert (
