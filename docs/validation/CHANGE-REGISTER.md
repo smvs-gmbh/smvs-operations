@@ -2294,3 +2294,14 @@ No migration, rule/configuration change, source deletion, Hub call or email.
 IQE qualification and later Hub eligibility/reason mapping remain pending.
 
 Qualification and source-only deployment evidence: ALERT-OVERVIEW-2026-12-02.md.
+
+
+CHG-054 executed: DEV/TEST f7f28bf0 and targeted PROD Operations 78ad62ff on
+unchanged schemas. Full local suites 811/798 and 80 focused tests on each
+host pass. SQL/saved-view/pagination/response scopes, 12 browser layouts, native
+MySQL totals, actual PROD rendering and authentication gates pass. All stored
+source data, rule configuration/cursor, decisions and Closing Notes are retained.
+Owner confirms the three current-selection metrics. Full inventory acceptance:
+23,203 matching / 5,073 locally open / 18,130 locally completed. See executed
+deployment record for source/rollback references, evidence and remaining Hub
+IQE/reason-mapping/validation boundaries.
