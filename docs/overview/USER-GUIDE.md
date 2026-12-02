@@ -954,3 +954,21 @@ OBP/EMVS MAH pair appears in the latest imported monthly report. Absence does
 not establish inactivity. A source EMVS MAH can differ from the Swiss SAI
 holder. Confirm any missing agreement in the CRM before drawing conclusions.
 The report does not change products, agreements, contacts, permissions or alerts.
+
+
+## Alert workload overview
+
+The Exceptions overview shows **Matching alerts**, **Locally open** and
+**Locally completed** for the current complete filter selection, including
+Configure view conditions and all matching pages. Applying filters or reloading
+refreshes the figures. It is not a live background monitor. With Case status
+Open, completed cases are excluded; choose All to see both groups. A stale
+local decision requires review and counts as open.
+
+**Retained total** below the tiles counts the complete retained source inventory
+across imported periods, including locally completed cases. Local completion
+does not remove source alerts. Unresolved source dates remain accessible via
+the existing date-quality notice/filter. **Local processing completed** is the
+shared completion label for domestic and foreign-support decisions. The stored
+reason and source authority remain unchanged. Local completion is separate
+from observed AMS Hub closure and does not send a Hub closure request.

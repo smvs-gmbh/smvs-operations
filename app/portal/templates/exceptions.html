@@ -3,10 +3,11 @@
 {% block heading %}{{ ui.list_heading('OPERATIONAL INFORMATION · NMVS', 'Exceptions', 'Review reported alerts with product, batch and participant context.') }}{% endblock %}
 {% block content %}
 {{ ui.list_metrics('Exceptions overview', [
-    ('Retained alerts', exception_total|number, 'All imported periods'),
     ('Matching alerts', pagination.total|number, 'With the current filters'),
-    ('Unresolved source dates', unresolved_dates|number, 'Across all retained alerts')
+    ('Locally open', pagination.local_open|number, 'Current filters · includes to do and needs review'),
+    ('Locally completed', pagination.local_completed|number, 'Current filters · separate from AMS Hub closure')
 ]) }}
+<p class="card-footnote">Retained total: {{ exception_total|number }} alerts across all imported periods, including locally completed cases. The three figures above use the current filters and all matching pages.</p>
 {% if language_search_enabled %}
 <details class="panel review-body">
 <summary>Search in natural language</summary>

@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 
 from app.core.db.models import StagingRow
 from app.domain.mapping import key
@@ -340,13 +340,45 @@ def apply_trend_scope(statement, alert_group, gtin14, country):
 
 def listing(session, *, page=1, view_request=None, **filters):
     from app.domain.investigations import responses
+    from app.portal.table_views import apply_sql
 
     statement, ordering = listing_statement(session, **filters)
-    statement = statement.add_columns(*responses.columns(responses.today(), filters.get("response_party", "")))
+    statement = statement.add_columns(
+        *responses.columns(responses.today(), filters.get("response_party", ""))
+    ).order_by(*ordering)
+    if view_request is not None:
+        statement = apply_sql(view_request, session, statement, "exceptions")
+    completed = case(
+        (
+            and_(
+                ExceptionReview.status == "resolved",
+                ExceptionReview.basis_payload_hash == NMVSException.payload_hash,
+            ),
+            1,
+        ),
+        else_=0,
+    )
+    # Aggregate the exact filtered SQL selection, before pagination. Stale
+    # decisions remain open and source/Hub status never implies local completion.
+    selected = (
+        statement.with_only_columns(
+            NMVSException.id, completed.label("local_completed")
+        )
+        .order_by(None)
+        .subquery()
+    )
+    local_completed = int(
+        session.scalar(select(func.coalesce(func.sum(selected.c.local_completed), 0)))
+    )
     rows, pagination = paged(
         session,
-        statement.order_by(*ordering),
-        page, view_request=view_request, table_key="exceptions",
+        statement,
+        page,
+        view_request=view_request,
+    )
+    pagination.update(
+        local_completed=local_completed,
+        local_open=pagination["total"] - local_completed,
     )
     views = enriched(session, [r[0] for r in rows])
     for view, (_, waiting, due, status) in zip(views, rows, strict=True):
