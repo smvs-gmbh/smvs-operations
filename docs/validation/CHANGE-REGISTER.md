@@ -2317,3 +2317,12 @@ wins even across different cursor positions; namespace/record locks and atomic
 audit prevent competing workers from overwriting decisions. Preview shows
 precedence. No schema migration, Hub call or automatic A54 activation.
 See GENERIC-RULE-ACTIONS-2026-12-03.md.
+
+
+CHG-055 executed: DEV/TEST 5d67b534, targeted PROD cb9f8a1b, schemas unchanged.
+827/814 full local and 120/119 isolated hosted tests pass, with browser and
+rolled-back TEST MySQL precedence checks. Source/configuration/data preserved.
+PROD A7 rule 1 is explicitly assigned to Complete locally in audited version 2;
+old revision, note, filters, progress and decisions retained. A54 eligibility
+verified read-only; no A54 rule activated. Hub writes remain unavailable.
+See executed GENERIC-RULE-ACTIONS-2026-12-03.md for evidence/rollback scope.
