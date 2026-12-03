@@ -368,7 +368,7 @@ def test_nonadmin_is_refused():
     assert error.value.status_code == 403
 
 
-@pytest.mark.parametrize("action", ["complete_a7_repeat", "mark_for_review"])
+@pytest.mark.parametrize("action", ["complete_a7_repeat", "mark_for_review", "complete_local"])
 @pytest.mark.parametrize("kind", ["request", "instruction"])
 def test_generic_actions_preserve_active_investigations_in_preview_and_worker(
     database, action, kind
@@ -381,7 +381,10 @@ def test_generic_actions_preserve_active_investigations_in_preview_and_worker(
     )
 
     _, factory, ns = database
-    save(factory, ns, configuration=config(action))
+    rule_config = config(action)
+    if action == "complete_local":
+        rule_config["closing_note"] = "Local processing completed; Hub unchanged."
+    save(factory, ns, configuration=rule_config)
     with factory.begin() as s:
         r = s.get(NMVSException, 1)
         actor = s.scalar(select(PortalUser.id))
@@ -413,7 +416,7 @@ def test_generic_actions_preserve_active_investigations_in_preview_and_worker(
                 )
             )
     with factory() as s:
-        assert rule_engine.preview(s, ns, config(action))["eligible"] == 0
+        assert rule_engine.preview(s, ns, rule_config)["eligible"] == 0
     assert rule_engine.tick(factory) == 0
 
 

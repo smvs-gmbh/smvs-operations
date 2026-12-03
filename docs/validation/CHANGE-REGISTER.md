@@ -1757,3 +1757,15 @@ Owner confirms the three current-selection metrics. Full inventory acceptance:
 23,203 matching / 5,073 locally open / 18,130 locally completed. See executed
 deployment record for source/rollback references, evidence and remaining Hub
 IQE/reason-mapping/validation boundaries.
+
+
+## CHG-055 — Generic rule actions and deterministic conflicts (2026-12-03)
+
+Owner rejects type-specific actions. Implement Complete locally / Mark for
+manual review; Hub closure unavailable pending IQE. Existing A7 configuration
+is assigned to local completion with preserved evidence conditions and audited
+revision, progress, note and old decisions. First executable rule in ID order
+wins even across different cursor positions; namespace/record locks and atomic
+audit prevent competing workers from overwriting decisions. Preview shows
+precedence. No schema migration, Hub call or automatic A54 activation.
+See GENERIC-RULE-ACTIONS-2026-12-03.md.
