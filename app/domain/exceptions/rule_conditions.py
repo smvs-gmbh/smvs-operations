@@ -28,6 +28,7 @@ TEXT_FIELDS = [
     "attemptedOperation",
 ]
 FIELDS = {name: "text" for name in TEXT_FIELDS} | {
+    "verifiedRepeatEvidence": "boolean",
     "manualEntry": "boolean",
     "isIntermarket": "boolean",
     "alertDateTime": "timestamp",
@@ -195,6 +196,15 @@ def leaf_count(tree):
 
 
 def raw_value(record, field):
+    if field == "verifiedRepeatEvidence":
+        from app.domain.exceptions.automatic_repeat import (
+            Policy,
+        )
+        from app.domain.exceptions.automatic_repeat import (
+            evaluate as repeat_evaluate,
+        )
+
+        return bool(repeat_evaluate(record, Policy())[0])
     raw = record.evidence or {}
     if field == "pluIntervalMinutes":
         later = convert(raw_value(record, "alertDateTime"), "timestamp")
@@ -216,6 +226,10 @@ def raw_value(record, field):
     if field == "isIntermarket":
         value = getattr(record, "is_intermarket", None)
         return bool(value) if value in (0, 1) else None
+    return retained_value(record, field)
+
+
+def retained_value(record, field):
     value = getattr(record, MAPPED.get(field, ""), None)
     return str(value) if field == "organisationID" and value is not None else value
 
@@ -272,7 +286,7 @@ def evaluate(record, tree):
                 "actual_value": str(value) if isinstance(value, Decimal) else value,
                 "comparison": node.get("other_field", node.get("value")),
                 "value_source": "derived"
-                if field == "pluIntervalMinutes"
+                if field in {"pluIntervalMinutes", "verifiedRepeatEvidence"}
                 else "original"
                 if field in (record.evidence or {})
                 else "retained mapping",
@@ -321,3 +335,12 @@ def a7_conditions(policy=None):
                 }
             )
     return {"all": nodes}
+
+
+def uses_repeat_evidence(tree):
+    key = "all" if "all" in tree else "any" if "any" in tree else None
+    return (
+        any(uses_repeat_evidence(child) for child in tree[key])
+        if key
+        else tree.get("field") == "verifiedRepeatEvidence"
+    )

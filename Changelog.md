@@ -719,3 +719,11 @@ Schemas/configuration and annual reporting data unchanged. See
   filter selection across all pages; retain overall source inventory separately.
 - Replace confusing completion wording with Local processing completed while
   preserving all local decisions, notes, rule state and Hub separation.
+
+
+## 2026-12-03 — generic exception-rule actions (CHG-055)
+
+- Separate local completion and review actions from alert-type conditions.
+- First executable rule in ID order wins across batches; review marks and
+  decisions are protected. Preserve A7 evidence during audited action assignment.
+- Hub closure remains unavailable pending IQE. No schema change or Hub writes.

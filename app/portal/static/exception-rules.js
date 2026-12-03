@@ -7,7 +7,7 @@
   let tree = catalogue.conditions;
   const host = document.getElementById('rule-condition-editor');
   const labels = {equals:'is equal to',not_equals:'is not equal to',in:'is one of',contains:'contains',field_equals:'equals another field',field_not_equals:'differs from another field',missing:'is missing',present:'is present and valid',less_than:'is less than / before',at_most:'is at most / on or before',greater_than:'is greater than / after',at_least:'is at least / on or after'};
-  const fieldLabel = field => field === 'pluIntervalMinutes' ? 'PLU → alert interval (minutes)' : field;
+  const fieldLabel = field => field === 'verifiedRepeatEvidence' ? 'Verified repeat-operation evidence' : field === 'pluIntervalMinutes' ? 'PLU → alert interval (minutes)' : field;
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -83,6 +83,14 @@
   const action = document.getElementById('rule-action');
   const audit = form.elements.require_audit;
   const closingNote = form.elements.closing_note;
-  function syncAudit() {if (action.value === 'mark_for_review') audit.checked = false; audit.disabled = action.value === 'mark_for_review'; if (closingNote) closingNote.disabled = action.value === 'mark_for_review';}
+  function syncAudit() {
+    const complete = action.value === 'complete_local';
+    if (!complete) audit.checked = false;
+    audit.disabled = !complete;
+    if (closingNote) {
+      closingNote.disabled = !complete;
+      closingNote.required = complete;
+    }
+  }
   action.addEventListener('change', syncAudit); syncAudit(); render();
 })();

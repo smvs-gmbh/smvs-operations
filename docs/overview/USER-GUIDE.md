@@ -970,3 +970,23 @@ the existing date-quality notice/filter. **Local processing completed** is the
 shared completion label for domestic and foreign-support decisions. The stored
 reason and source authority remain unchanged. Local completion is separate
 from observed AMS Hub closure and does not send a Hub closure request.
+
+
+## Exception-rule actions and priority
+
+Choose conditions independently of **Complete locally** or **Mark for manual
+review — keep case open**. Local completion requires a Closing Note; it is stored
+with the winning rule version and case audit. **Close in AMS Hub** is unavailable
+until IQE qualification. Local completion does not change Hub or pack state.
+
+Rules execute by ascending rule ID, displayed as priority. The first matching,
+executable rule wins regardless of scan position. If a review rule comes first,
+later rules cannot complete that case. Existing decisions and investigations
+are protected. Preview identifies earlier-rule precedence; it does not reserve
+cases against subsequent data/configuration changes. Existing decisions are
+not recalculated when the rules change. Pausing does not undo past decisions.
+
+The existing A7 rule uses Complete locally and retains **Verified repeat-operation
+evidence** as a condition, preserving its former evidence checks. New A54 or
+other rules use their own conditions with the same general action. No additional
+action implementation is needed for another error code.

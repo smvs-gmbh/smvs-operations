@@ -36,12 +36,14 @@ def owned(session, namespace, identifier):
 
 def draft():
     return {
-        "name": "A7 repeated Export / Destroy",
+        "name": "",
         "version": 0,
         "enabled": False,
         "configuration": {
-            "conditions": rule_conditions.a7_conditions(),
-            "action": "complete_a7_repeat",
+            "conditions": {
+                "all": [{"field": "errorCode", "operator": "equals", "value": ""}]
+            },
+            "action": "complete_local",
             "require_audit": False,
         },
         "reason": "",
@@ -64,7 +66,7 @@ def editor(
             "name": row.name,
             "version": row.version,
             "enabled": row.enabled,
-            "configuration": row.configuration,
+            "configuration": rule_engine.generic_configuration(row.configuration),
             "reason": "",
         }
         if row
@@ -148,23 +150,25 @@ async def submit(request, session, identifier, *, preview_only):
                 "The rule changed. Reload before saving or previewing."
             )
         tree = json.loads(data.get("conditions", ""))
-        config = rule_engine.configuration(
-            {
-                "conditions": tree,
-                "action": data.get("action"),
-                "require_audit": data.get("require_audit") == "yes",
-                "closing_note": data.get("closing_note", ""),
-            }
-        )
+        submitted = {
+            "conditions": tree,
+            "action": data.get("action"),
+            "require_audit": data.get("require_audit") == "yes",
+            "closing_note": data.get("closing_note", ""),
+        }
         values = {
             "name": data.get("name", "").strip(),
             "version": version,
             "enabled": data.get("enabled") == "yes",
-            "configuration": config,
+            "configuration": submitted,
             "reason": data.get("reason", "").strip(),
         }
+        config = rule_engine.configuration(submitted)
+        values["configuration"] = config
         if preview_only:
-            result = rule_engine.preview(session, ns, config)
+            result = rule_engine.preview(
+                session, ns, config, identifier=identifier or 0
+            )
             return editor(request, session, ns, row, values=values, preview=result)
         if values["enabled"] and data.get("acknowledge") != "yes":
             raise ValueError(

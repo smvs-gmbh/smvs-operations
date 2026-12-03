@@ -16,7 +16,7 @@ from app.domain.models import (
     NMVSException,
 )
 
-EVALUATOR_VERSION = 3
+EVALUATOR_VERSION = 4
 BATCH_SIZE = 100
 MAX_RULES = 25
 
@@ -33,17 +33,25 @@ def configuration(value):
         or set(value) - {"conditions", "action", "require_audit", "closing_note"}
     ):
         raise ValueError("Provide conditions, an action and the audit requirement.")
-    if value["action"] not in {"mark_for_review", "complete_a7_repeat"}:
+    if value["action"] not in {
+        "mark_for_review",
+        "complete_local",
+        "complete_a7_repeat",
+    }:
         raise ValueError("Choose a supported local action.")
     if type(value["require_audit"]) is not bool:
         raise ValueError("Choose a valid audit requirement.")
     if value["action"] == "mark_for_review" and value["require_audit"]:
-        raise ValueError("Additional Pack Audit Trail applies to A7 completion only.")
+        raise ValueError(
+            "Additional Pack Audit Trail applies to local completion only."
+        )
     note = value.get("closing_note", "")
     if not isinstance(note, str) or len(note) > 1000:
         raise ValueError("Use a local closing note of up to 1,000 characters.")
-    if value["action"] != "complete_a7_repeat" and note.strip():
+    if value["action"] == "mark_for_review" and note.strip():
         raise ValueError("A closing note applies to local completion only.")
+    if value["action"] == "complete_local" and not note.strip():
+        raise ValueError("Provide a local closing note for local completion.")
     # Old three-key snapshots retain their exact shape for revision equality.
     return {**value, "conditions": conditions.validate(value["conditions"])}
 
@@ -61,6 +69,9 @@ def save(
     ):
         raise ValueError("Record the author and a reason of 10–1,000 characters.")
     config = configuration(config)
+    from app.domain.models import IntelligenceRuleProgress
+
+    session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
     if identifier:
         row = session.scalar(
             select(ExceptionRule)
@@ -135,6 +146,18 @@ def assess(
     matched, explanation = conditions.evaluate(record, config["conditions"])
     if not matched:
         return False, explanation, None, "Conditions do not match."
+    if config["action"] == "complete_local":
+        for field in conditions.MAPPED:
+            raw = record.evidence or {}
+            if field in raw and conditions.raw_value(
+                record, field
+            ) != conditions.retained_value(record, field):
+                return (
+                    False,
+                    explanation,
+                    None,
+                    "Original and retained source values are inconsistent.",
+                )
     # Common protection applies to both marking and closing. Marking must not replace work.
     if config["action"] == "complete_a7_repeat":
         policy = repeat.Policy(require_audit=config["require_audit"])
@@ -155,6 +178,25 @@ def assess(
             None,
             "An existing decision or investigation requires manual review.",
         )
+    proof = {"source_version": record.payload_hash}
+    reason = "Marked for manual review by exception rule."
+    if config["action"] == "complete_local":
+        reason = "Local processing completed under the configured exception rule. AMS Hub status unchanged."
+        if config["require_audit"]:
+            sequence = repeat.repeat_evidence.repeat_sequence(session, record)
+            if not sequence:
+                return (
+                    False,
+                    explanation,
+                    None,
+                    "The additional pack audit requirement is not met.",
+                )
+            proof["pack_audit_report_id"] = sequence["report_id"]
+        if conditions.uses_repeat_evidence(config["conditions"]):
+            scope = repeat.rca.responsibility(session, record)
+            if scope == "unconfirmed":
+                return False, explanation, None, "Market responsibility is unconfirmed."
+            proof["responsibility"] = scope
     # Reuse collaboration guards without imposing A7-specific facts on marking rules.
     from app.domain.investigations import rca
     from app.domain.models import (
@@ -164,15 +206,15 @@ def assess(
     )
 
     if collaboration is not None:
-        reason = collaboration.get(record.id)
+        blocked_reason = collaboration.get(record.id)
         return (
-            (False, explanation, None, reason)
-            if reason
+            (False, explanation, None, blocked_reason)
+            if blocked_reason
             else (
                 True,
                 explanation,
-                {"source_version": record.payload_hash},
-                "Marked for manual review by exception rule.",
+                proof,
+                reason,
             )
         )
     if findings is None:
@@ -198,13 +240,18 @@ def assess(
     return (
         True,
         explanation,
-        {"source_version": record.payload_hash},
-        "Marked for manual review by exception rule.",
+        proof,
+        reason,
     )
 
 
-def preview(session, namespace, config):
+def preview(session, namespace, config, *, identifier=None):
     config = configuration(config)
+    earlier = (
+        precedence_rules(session, namespace, identifier)
+        if identifier is not None
+        else []
+    )
     # Stream the full scoped set; never compute a total from a display page.
     cursor, total, matched, eligible, samples = 0, 0, 0, 0, []
     while True:
@@ -260,6 +307,12 @@ def preview(session, namespace, config):
             ok, trace, _proof, reason = assess(
                 session, record, review, config, collaboration=collaboration
             )
+            if ok:
+                blocker = earlier_winner(
+                    session, record, review, earlier, collaboration=collaboration
+                )
+                if blocker:
+                    ok, reason = False, blocker
             eligible += int(ok)
             if len(samples) < 25 and condition_match:
                 samples.append(
@@ -276,6 +329,10 @@ def preview(session, namespace, config):
 def run_one(sessions, namespace, identifier):
     try:
         with sessions() as session, session.begin():
+            # Namespace lock serialises concurrent workers before any rule/record locks.
+            from app.domain.models import IntelligenceRuleProgress
+
+            session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
             row = session.scalar(
                 select(ExceptionRule)
                 .where(
@@ -304,6 +361,7 @@ def run_one(sessions, namespace, identifier):
                 or revision.name != row.name
             ):
                 return 0
+            earlier = precedence_rules(session, namespace, identifier, lock=True)
             records = session.scalars(
                 select(NMVSException)
                 .where(
@@ -336,11 +394,21 @@ def run_one(sessions, namespace, identifier):
                 row.evaluations += 1
                 if not ok:
                     continue
-                complete = config["action"] == "complete_a7_repeat"
+                if earlier_winner(
+                    session, record, review, earlier, findings=findings, lock=True
+                ):
+                    continue
+                complete = config["action"] in {"complete_a7_repeat", "complete_local"}
                 evidence = {
                     "rule_id": row.id,
                     "rule_version": row.version,
                     "rule_revision_id": revision.id,
+                    "precedence": {
+                        "strategy": "first_executable_by_rule_id",
+                        "earlier_rules": [
+                            {"id": item[0], "version": item[1]} for item in earlier
+                        ],
+                    },
                     "evaluator_version": EVALUATOR_VERSION,
                     "rule_configuration": config,
                     "conditions": trace,
@@ -352,7 +420,9 @@ def run_one(sessions, namespace, identifier):
                 }
                 if complete:
                     evidence.update(
-                        basis="foreign_support_complete"
+                        basis="configured_local_completion"
+                        if config["action"] == "complete_local"
+                        else "foreign_support_complete"
                         if proof["responsibility"] == "foreign"
                         else "observed_repeat_export"
                         if proof["operation"] == "EXPORTED"
@@ -360,13 +430,15 @@ def run_one(sessions, namespace, identifier):
                         closing_note=config.get("closing_note", ""),
                         closure_target="local",
                         hub_reason_mapping="not_reviewed",
-                        responsibility=proof["responsibility"],
+                        responsibility=proof.get("responsibility", "not_assessed"),
                         reason=reason,
                         resolved_at=row.last_tick_at.isoformat() + "Z",
                     )
                 values = {
                     "status": "resolved" if complete else "to_do",
-                    "cause": "Repeated operation on the same pack"
+                    "cause": "Exception rule match"
+                    if config["action"] == "complete_local"
+                    else "Repeated operation on the same pack"
                     if complete
                     else "Exception rule match",
                     "findings": reason,
@@ -393,6 +465,105 @@ def run_one(sessions, namespace, identifier):
             return done
     except (IntegrityError, StaleDataError):
         return 0
+
+
+def precedence_rules(session, namespace, identifier, *, lock=False):
+    query = select(ExceptionRule).where(
+        ExceptionRule.source_namespace == namespace, ExceptionRule.enabled.is_(True)
+    )
+    if identifier:
+        query = query.where(ExceptionRule.id < identifier)
+    query = query.order_by(ExceptionRule.id).limit(MAX_RULES)
+    rows = session.scalars(query.with_for_update() if lock else query).all()
+    result = []
+    for row in rows:
+        revision = session.scalar(
+            select(ExceptionRuleRevision).where(
+                ExceptionRuleRevision.rule_id == row.id,
+                ExceptionRuleRevision.version == row.version,
+            )
+        )
+        try:
+            config = configuration(row.configuration)
+        except (ValueError, TypeError, KeyError):
+            continue
+        if (
+            revision
+            and revision.enabled
+            and revision.name == row.name
+            and revision.configuration == config
+        ):
+            result.append((row.id, row.version, config))
+    return result
+
+
+def earlier_winner(session, record, review, rules, **kwargs):
+    for identifier, version, config in rules:
+        ok, _, _, _ = assess(session, record, review, config, **kwargs)
+        if ok:
+            return f"Earlier rule {identifier} v{version} takes precedence; its action is {config['action']}."
+    return None
+
+
+def generic_configuration(config):
+    """Expose the old A7 evidence contract as a condition, preserving its scope."""
+    config = configuration(config)
+    if config["action"] != "complete_a7_repeat":
+        return config
+    return {
+        **config,
+        "action": "complete_local",
+        "conditions": {
+            "all": [
+                config["conditions"],
+                {
+                    "field": "verifiedRepeatEvidence",
+                    "operator": "equals",
+                    "value": True,
+                },
+            ]
+        },
+    }
+
+
+def migrate_local_actions(session, *, actor):
+    """Explicit audited data conversion; historical revisions/decisions are immutable."""
+    converted = []
+    from app.domain.models import IntelligenceRuleProgress
+
+    namespaces = session.scalars(
+        select(ExceptionRule.source_namespace)
+        .distinct()
+        .order_by(ExceptionRule.source_namespace)
+    ).all()
+    for namespace in namespaces:
+        session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
+    rows = session.scalars(
+        select(ExceptionRule).order_by(ExceptionRule.id).with_for_update()
+    ).all()
+    for row in rows:
+        if row.configuration.get("action") != "complete_a7_repeat":
+            continue
+        config = generic_configuration(row.configuration)
+        # Imported historical policies may have no note: preserve their optional note
+        # behaviour through compatibility, rather than inventing a case closing note.
+        if not config.get("closing_note", "").strip():
+            continue
+        progress = row.cursor_id, row.evaluations, row.actions, row.last_tick_at
+        save(
+            session,
+            row.source_namespace,
+            row.id,
+            row.version,
+            name=row.name,
+            config=config,
+            enabled=row.enabled,
+            actor=actor,
+            reason="Assign existing A7 rule to generic local completion; retain its conditions, evidence checks, closing note and progress.",
+        )
+        row.cursor_id, row.evaluations, row.actions, row.last_tick_at = progress
+        converted.append(row.id)
+    return converted
 
 
 def tick(sessions):

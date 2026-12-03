@@ -4,11 +4,11 @@
 {% block content %}
 <p><a href="/intelligence/rules">← Intelligence rules and legacy history</a></p>
 <section class="panel review-body">
-<p>Rules run in ID order. An earlier decision or manual-review mark protects the case from later rules. All rules use the current published source namespace; no rule changes AMS Hub status or pack state.</p>
+<p>Priority is ascending rule ID. The first matching, executable rule wins, regardless of scan position. A manual-review mark prevents later automatic completion; existing decisions are protected. All rules use the current published source namespace; no rule changes AMS Hub status or pack state.</p>
 <p><a class="portal-button" href="/intelligence/exception-rules/new">New exception rule →</a></p>
-<div class="table-scroll"><table><thead><tr><th>Rule</th><th>Status</th><th>Action</th><th>Version</th><th>Evaluated / actioned</th><th>Last pass (UTC)</th></tr></thead><tbody>
-{% for row in rows %}<tr><td><a href="/intelligence/exception-rules/{{ row.id }}">{{ row.name }} →</a></td><td>{{ 'Enabled' if row.enabled else 'Paused' }}</td><td>{{ 'Complete local A7 repeat' if row.configuration.action == 'complete_a7_repeat' else 'Mark for manual review' }}</td><td>{{ row.version }}</td><td>{{ row.evaluations }} / {{ row.actions }}</td><td>{{ row.last_tick_at or 'Not yet recorded' }}</td></tr>
-{% else %}<tr><td colspan="6">No saved exception rules. Start with the A7 template; saving a draft does not activate it.</td></tr>{% endfor %}
+<div class="table-scroll"><table><thead><tr><th>Priority / rule ID</th><th>Rule</th><th>Status</th><th>Action</th><th>Version</th><th>Evaluated / actioned</th><th>Last pass (UTC)</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.id }}</td><td><a href="/intelligence/exception-rules/{{ row.id }}">{{ row.name }} →</a></td><td>{{ 'Enabled' if row.enabled else 'Paused' }}</td><td>{{ 'Complete locally' if row.configuration.action in ['complete_a7_repeat', 'complete_local'] else 'Mark for manual review' }}</td><td>{{ row.version }}</td><td>{{ row.evaluations }} / {{ row.actions }}</td><td>{{ row.last_tick_at or 'Not yet recorded' }}</td></tr>
+{% else %}<tr><td colspan="7">No saved exception rules. Choose conditions and an action; saving a draft does not activate it.</td></tr>{% endfor %}
 </tbody></table></div>
 </section>
 {% endblock %}
