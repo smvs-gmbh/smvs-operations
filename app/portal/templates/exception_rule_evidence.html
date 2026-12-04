@@ -1,7 +1,7 @@
 {% if decision.get('rule_id') %}
 <section class="panel review-body rules-workspace">
 <h2>Recorded rule decision</h2>
-<p>{{ decision.get('rule_name') or ('Rule #' ~ decision.rule_id) }} · {{ 'Complete locally' if (decision.get('rule_configuration') or {}).get('action') in ('complete_local','complete_a7_repeat') or decision.get('closure_target') == 'local' else 'Mark for manual review' }}</p>
+<p>{{ decision.get('rule_name') or ('Rule #' ~ decision.rule_id) }} · {{ 'Complete locally' if (decision.get('rule_configuration') or {}).get('action') in ('complete_local','complete_a7_repeat') or decision.get('closure_target') == 'local' or decision.get('resolved_at') else 'Mark for manual review' if (decision.get('rule_configuration') or {}).get('action') == 'mark_for_review' else 'Action not retained' }}</p>
 {% if decision.get('executed_at') or decision.get('resolved_at') %}<p class="subtle">{{ decision.get('executed_at') or decision.get('resolved_at') }} · UTC</p>{% endif %}
 <p class="subtle">These criteria and observed values were recorded when the rule ran. Later rule changes do not alter this evidence.</p>
 {% if decision.get('conditions') %}<div class="table-scroll"><table><thead><tr><th>Field</th><th>Comparison</th><th>Observed value</th><th>Expected value</th><th>Result</th></tr></thead><tbody>
