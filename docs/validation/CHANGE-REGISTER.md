@@ -1790,3 +1790,11 @@ criteria, observed/comparison values, action and note as immutable evidence. Rem
 legacy controls from the normal workflow; retain read-only history. No migration,
 policy activation/reordering, Hub write or email during deployment.
 See RULES-WORKSPACE-2026-12-04.md.
+
+
+CHG-056 executed: final DEV/TEST 54c22f9e, targeted PROD 1e7d9997. Workspace
+full local 842/829 and hosted 167/166 tests pass; historical-label follow-up
+41 local and 19/19 hosted checks pass. Responsive browser and rolled-back
+MySQL order/conflict checks pass. Schemas, source data, historical decisions,
+policy configuration/activation and original order are preserved. No migration
+or Hub write. See executed RULES-WORKSPACE-2026-12-04.md for evidence/rollback.
