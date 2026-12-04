@@ -735,3 +735,10 @@ Schemas/configuration and annual reporting data unchanged. See
 - Audited editable execution order; existing policies keep their current order.
 - Readable applied criteria and values per alert; old decisions remain unchanged.
 - Internal history retained; Hub closure unavailable; no schema migration.
+
+
+## 2026-12-04 — rule editor cache correction (CHG-057)
+
+- Request content-matched browser code after UI updates.
+- Restore Conditions editing and guard submission if editor loading fails.
+- Existing rules, notes, ordering and decision evidence remain unchanged.

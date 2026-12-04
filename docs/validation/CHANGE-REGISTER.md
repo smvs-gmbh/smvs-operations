@@ -2346,3 +2346,12 @@ full local 842/829 and hosted 167/166 tests pass; historical-label follow-up
 MySQL order/conflict checks pass. Schemas, source data, historical decisions,
 policy configuration/activation and original order are preserved. No migration
 or Hub write. See executed RULES-WORKSPACE-2026-12-04.md for evidence/rollback.
+
+
+## CHG-057 — Restore Conditions after cached older editor code (2026-12-04)
+
+Reproduce incompatible cached script on the new Rules form. Content-hashed
+script URLs, independent condition initialisation and visible guarded failure
+restore editing. Browser regression warms old code, enters A54/EU and preserves
+name/Closing Note through read-only preview. No rule/configuration/schema change
+or Hub call. See RULE-EDITOR-CACHE-2026-12-04.md.

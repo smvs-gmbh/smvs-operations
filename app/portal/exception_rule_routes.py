@@ -1,6 +1,8 @@
 """Administrator-only configurator; preview is a non-mutating same-origin POST."""
 
 import json
+from hashlib import sha256
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -20,6 +22,13 @@ from app.portal.routes import DbSession, templates
 
 router = APIRouter()
 BASE = "/intelligence/exception-rules"
+
+
+def script_revision(name):
+    # Content-derived URL changes whenever this editor's browser code changes.
+    return sha256((Path(__file__).parent / "static" / name).read_bytes()).hexdigest()[
+        :16
+    ]
 
 
 def admin(request):
@@ -102,6 +111,7 @@ def editor(
             "error": error,
             "namespace": namespace,
             "confirming": confirming,
+            "rules_script_revision": script_revision("exception-rules.js"),
             "execution_order": next(
                 (
                     i
@@ -138,6 +148,7 @@ def index(request: Request, session: DbSession):
             "title": "Rules",
             "active": "intelligence",
             "rows": rows,
+            "order_script_revision": script_revision("rule-order.js"),
             "history": history,
             "legacy_history": session.scalars(
                 select(IntelligenceRuleRevision)
