@@ -36,7 +36,6 @@ def config(
                 {"field": "uniqueAlertID", "operator": "equals", "value": "DEMO-A2-1"},
             ]
         },
-        "require_audit": False,
         "closing_note": note if action == "complete_local" else "",
     }
 
@@ -127,7 +126,6 @@ def test_a7_conversion_preserves_scope_progress_and_original_revision(database):
         configuration={
             "action": "complete_a7_repeat",
             "conditions": config()["conditions"],
-            "require_audit": False,
             "closing_note": "Original note",
         },
     )

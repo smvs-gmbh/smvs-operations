@@ -23,7 +23,7 @@ from app.domain.models import (
 )
 
 RULE_ID = "A7-repeat-operation"
-EVALUATOR_VERSION = 2
+EVALUATOR_VERSION = 3
 BATCH_SIZE = 100
 
 
@@ -38,19 +38,20 @@ class Policy:
     markets: tuple[str, ...] = ()
     operation_codes: tuple[str, ...] = ()
     max_minutes: int | None = None
-    require_audit: bool = False
     actor: str = ""
     reason: str = ""
 
 
 def policy_for(revision):
     raw = revision.automatic_config if revision else None
-    if not raw:
+    if not isinstance(raw, dict) or not raw:
         return Policy()
     try:
+        if "require_audit" in raw and type(raw["require_audit"]) is not bool:
+            raise ValueError("Invalid historical configuration field.")
         policy = Policy(
             **{
-                **raw,
+                **{key: value for key, value in raw.items() if key != "require_audit"},
                 "operations": tuple(raw["operations"]),
                 "markets": tuple(raw["markets"]),
                 "operation_codes": tuple(raw["operation_codes"]),
@@ -65,8 +66,8 @@ def policy_for(revision):
 
 
 def validate(policy):
-    if type(policy.enabled) is not bool or type(policy.require_audit) is not bool:
-        raise ValueError("Choose a valid activation and audit option.")
+    if type(policy.enabled) is not bool:
+        raise ValueError("Choose a valid activation option.")
     if not policy.operations or not set(policy.operations) <= set(
         repeat_evidence.OPERATIONS
     ):
@@ -260,7 +261,9 @@ def protected_review(review):
     )
 
 
-def assess(session, record, review, policy, findings=None, *, lock=False, collaboration=None):
+def assess(
+    session, record, review, policy, findings=None, *, lock=False, collaboration=None
+):
     proof, reason = evaluate(record, policy)
     if not proof:
         return None, reason
@@ -308,13 +311,6 @@ def assess(session, record, review, policy, findings=None, *, lock=False, collab
     if scope == "unconfirmed":
         return None, "Market responsibility is unconfirmed."
     proof["responsibility"] = scope
-    if policy.require_audit:
-        sequence = repeat_evidence.repeat_sequence(session, record)
-        if not sequence:
-            return None, "The additional pack audit requirement is not met."
-        proof["pack_audit_report_id"] = sequence["report_id"]
-        proof["earlier_transaction_id"] = sequence["previous"]["transaction_id"]
-        proof["repeat_transaction_id"] = sequence["repeat"]["transaction_id"]
     return proof, reason
 
 
@@ -324,7 +320,12 @@ def tick(sessions):
     try:
         with sessions() as session, session.begin():
             ns = namespace(session)
-            if session.scalar(select(ExceptionRule.id).where(ExceptionRule.source_namespace == ns, ExceptionRule.legacy_key == RULE_ID)):
+            if session.scalar(
+                select(ExceptionRule.id).where(
+                    ExceptionRule.source_namespace == ns,
+                    ExceptionRule.legacy_key == RULE_ID,
+                )
+            ):
                 return 0  # This policy is now owned by the generic rule engine.
             revision = latest(session, ns)
             policy = policy_for(revision)
@@ -402,6 +403,9 @@ def tick(sessions):
                     "hub_status_changed": False,
                     "pack_state_changed": False,
                 }
+                if "require_audit" in revision.automatic_config:
+                    decision["stored_rule_configuration"] = revision.automatic_config
+                    decision["retired_configuration_fields"] = ["require_audit"]
                 values = {
                     "status": "resolved",
                     "cause": "Repeated operation on the same pack",

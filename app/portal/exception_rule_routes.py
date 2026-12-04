@@ -57,7 +57,6 @@ def draft():
                 "all": [{"field": "errorCode", "operator": "equals", "value": ""}]
             },
             "action": "complete_local",
-            "require_audit": False,
         },
         "reason": "",
     }
@@ -229,7 +228,6 @@ async def submit(request, session, identifier, *, preview_only):
         submitted = {
             "conditions": tree,
             "action": data.get("action"),
-            "require_audit": data.get("require_audit") == "yes",
             "closing_note": data.get("closing_note", ""),
         }
         values = {

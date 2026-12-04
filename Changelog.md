@@ -671,3 +671,11 @@ Schemas/configuration and annual reporting data unchanged. See
 - Request content-matched browser code after UI updates.
 - Restore Conditions editing and guard submission if editor loading fails.
 - Existing rules, notes, ordering and decision evidence remain unchanged.
+
+
+## 2026-12-04 — Remove automatic-rule Pack Audit requirement (CHG-058)
+
+- Remove the additional Pack Audit switch and automatic report eligibility check.
+- Preserve configured Exception/PLU conditions, precedence and work protection.
+- Keep individual Pack Audit investigation and immutable historical evidence.
+- Retire old stored flags compatibly; new saves omit the obsolete field.
