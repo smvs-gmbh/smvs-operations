@@ -900,3 +900,18 @@ No Jelastic deployment or production source request was performed.
 - [ ] Verify production exposure/aliases, Connect-to-Operations API allow-list,
   direct database denial, secret separation and actual runtime privileges.
 - [ ] Plan and verify applicable SR28-01–07 remediation; no fixes included here.
+
+
+## Deferred UI improvements — AMS Hub status wording (2026-12-04)
+
+Owner requests recording these changes for a later bundled UI update; do not
+implement or deploy them yet. Additional findings may be added before that update.
+
+- [ ] Rename **Hub closure · PRD** to **AMS Hub status · PRD** wherever an
+  observed alert status is displayed.
+- [ ] Display the returned status directly, e.g. **New**, instead of **New
+  observed**; show the read-only lookup time separately.
+- [ ] Clearly distinguish alert status, investigation history/messages and local
+  completion. **New** does not mean a new message; a local completion does not
+  change AMS Hub status. Retain unavailable/not-found and historical-evidence
+  distinctions; never imply a status or closure without matching Hub evidence.
