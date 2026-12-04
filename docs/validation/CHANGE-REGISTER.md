@@ -1831,3 +1831,15 @@ CHG-058 executed: DEV/TEST 5e32a9ed, targeted PROD
 Switch and automatic report requirement removed; manual Pack Audit retained.
 Schemas, current policy state and historical evidence preserved. See executed
 REMOVE-RULE-AUDIT-2026-12-04.md for preservation and rollback evidence.
+
+
+## CHG-059 — Fast bounded exception-rule catch-up (2026-12-04)
+
+Owner authorises controlled scheduler stop, performance improvement and restart.
+Conservative positive mapped-field SQL prefilter for local completion only;
+unsupported operators/OR branches fall back to broader selection. Full original
+source/retained consistency and existing work/precedence checks remain under lock.
+New/recent observations get a bounded lane; backlog commits between batches.
+Eight-second/32-batch pass budget and oldest-served scheduling prevent monopoly.
+No policy activation/reordering, schema migration, Hub writes or notifications.
+See RULE-PERFORMANCE-2026-12-04.md.
