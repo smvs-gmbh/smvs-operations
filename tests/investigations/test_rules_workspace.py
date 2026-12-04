@@ -270,3 +270,29 @@ def test_save_without_changes_does_not_reset_progress_or_add_history(database):
         assert (saved.cursor_id, saved.evaluations, saved.actions) == (11, 50, 3)
     with factory() as s:
         assert s.scalar(select(func.count()).select_from(ExceptionRuleRevision)) == 1
+
+
+@pytest.mark.parametrize(
+    "action,closed,expected",
+    [
+        (None, True, "Complete locally"),
+        ("complete_local", True, "Complete locally"),
+        ("mark_for_review", False, "Mark for manual review"),
+        (None, False, "Action not retained"),
+    ],
+)
+def test_historical_action_label_uses_retained_completion_evidence(
+    action, closed, expected
+):
+    from app.portal.routes import templates
+
+    decision = {"rule_id": "historical-rule", "rule_configuration": {"action": action}}
+    if closed:
+        decision["resolved_at"] = "2026-11-01T12:00:00Z"
+    html = templates.get_template("exception_rule_evidence.html").render(
+        decision=decision
+    )
+    assert expected in html
+    if closed:
+        assert "Mark for manual review" not in html
+    assert "Individual condition results were not retained" in html
