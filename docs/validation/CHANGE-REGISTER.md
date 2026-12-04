@@ -2391,3 +2391,10 @@ New/recent observations get a bounded lane; backlog commits between batches.
 Eight-second/32-batch pass budget and oldest-served scheduling prevent monopoly.
 No policy activation/reordering, schema migration, Hub writes or notifications.
 See RULE-PERFORMANCE-2026-12-04.md.
+
+
+CHG-059 executed: DEV/TEST 9fd7b255, PROD cada437e.
+Full suites 861/848; hosted 156/155 and rolled-back native MySQL checks pass.
+Scheduler restarted; data/configuration preserved at installation. Enabled-policy
+catch-up observed: A52 967 locally completed.
+See executed RULE-PERFORMANCE-2026-12-04.md for qualification/rollback evidence.

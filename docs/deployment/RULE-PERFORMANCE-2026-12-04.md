@@ -34,3 +34,37 @@ source/configuration/decision fingerprints while services are stopped; subsequen
 actions by already enabled owner policies are normal authorised processing.
 Rollback uses retained source/configuration backups. Technical pilot qualification
 is not an approved QMS validation baseline.
+
+
+## Executed rollout and catch-up observation
+
+DEV/TEST source `9fd7b255e7cc2adb7d39d94a19ba5115a70908ec`; targeted PROD `cada437e50cce81e63b22cd7e5acda1a22be7975`.
+Both application branches committed/pushed. Full local suites: DEV 861, PROD 848.
+Hosted isolated suites: TEST 156, PROD 155; no exclusions or
+production DB access in pytest. Native MySQL verifies conservative selection and
+priority with 250 unrelated and 5 matching records in 0.596 seconds;
+synthetic data rolled back. This fixture timing is not a production benchmark.
+
+TEST: 807 file hashes, all 87 table fingerprints preserved. PROD:
+482 files, 48 protected fingerprints and all 86 table counts
+preserved at installation. Runtime settings/schemas, owner rule configuration,
+activation/order/technical revisions and existing audit are unchanged. Health 200;
+all intended services running after the authorised temporary scheduler stop.
+Original import schedules remain configured and resume with the shared scheduler.
+No new Hub action or email is introduced by the rule optimisation.
+
+Read-only observation `2026-12-04 18:03:28.667530+00:00` after normal enabled-policy processing:
+A52 967 locally completed out of
+971; A54
+34 out of 34.
+Example `CH-NCM-RGZ-MVE-HK9-YG2` has local review status
+`resolved`. Matching/remaining scope is recorded in the private
+read-only verification. These are normal actions under already enabled owner
+policies, not a bulk status rewrite. Every completion keeps its rule evidence/note.
+
+Rollback backups:
+- TEST: `/var/lib/jelastic/vcs/smvs-operations-test/backups/rule-performance-9fd7b255e7cc`
+- PROD: `/var/lib/jelastic/vcs/smvs-operations-current/backups/rule-performance-cada437e50cc`
+
+Technical source/preservation/worker evidence retained in the ignored task folder
+and private backups. This checkpoint is not QMS validation approval.
