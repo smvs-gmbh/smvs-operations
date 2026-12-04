@@ -2372,3 +2372,10 @@ remain. Historical snapshots are retained; legacy flags are inert. New decisions
 record effective settings separately from retained historical configuration.
 No schema or policy data migration, activation, Hub write or email is included.
 See REMOVE-RULE-AUDIT-2026-12-04.md.
+
+
+CHG-058 executed: DEV/TEST 5e32a9ed, targeted PROD
+29a43a43. Full suites 855/842; hosted regressions 128/127.
+Switch and automatic report requirement removed; manual Pack Audit retained.
+Schemas, current policy state and historical evidence preserved. See executed
+REMOVE-RULE-AUDIT-2026-12-04.md for preservation and rollback evidence.
