@@ -3,7 +3,17 @@
   const source = document.getElementById('rule-catalogue');
   const form = document.getElementById('exception-rule-form');
   if (!source || !form) return;
-  const catalogue = JSON.parse(source.textContent);
+  const status = document.getElementById('rule-editor-status');
+  function failed() {
+    if (status) {
+      status.hidden = false;
+      status.setAttribute('role', 'alert');
+      status.textContent = 'The condition editor could not be loaded. Reload this page before editing the rule.';
+    }
+  }
+  let catalogue;
+  try {catalogue = JSON.parse(source.textContent);} catch {failed(); return;}
+  if (!catalogue || typeof catalogue !== 'object' || !catalogue.conditions || !catalogue.fields || !catalogue.operators) {failed(); return;}
   let tree = catalogue.conditions;
   const host = document.getElementById('rule-condition-editor');
   const labels = {equals:'is equal to',not_equals:'is not equal to',in:'is one of',contains:'contains',field_equals:'equals another field',field_not_equals:'differs from another field',missing:'is missing',present:'is present and valid',less_than:'is less than / before',at_most:'is at most / on or before',greater_than:'is greater than / after',at_least:'is at least / on or after'};
@@ -81,15 +91,18 @@
   }
   form.addEventListener('submit', () => {document.getElementById('rule-conditions').value = JSON.stringify(tree);});
   const actions = [...form.querySelectorAll('[name=action]')];
-  const audit = form.elements.require_audit;
-  const closingNote = form.elements.closing_note;
+  const audit = form.querySelector('[name="require_audit"]');
+  const closingNote = form.querySelector('[name="closing_note"]');
   function syncAudit() {
-    const complete = form.elements.action.value === 'complete_local';
-    if (!complete) audit.checked = false;
-    audit.disabled = !complete;
+    const complete = form.querySelector('[name=action]:checked')?.value === 'complete_local';
+    if (audit) {
+      if (!complete) audit.checked = false;
+      audit.disabled = !complete;
+    }
     const noteField = document.getElementById('rule-closing-note-field');
     if (noteField) noteField.hidden = !complete;
-    document.getElementById('rule-action-description').textContent = complete ? 'Closes the local case. The AMS Hub status is unchanged.' : 'Keeps the case open for manual review.';
+    const description = document.getElementById('rule-action-description');
+    if (description) description.textContent = complete ? 'Closes the local case. The AMS Hub status is unchanged.' : 'Keeps the case open for manual review.';
     if (closingNote) {
       closingNote.disabled = !complete;
       closingNote.required = complete;
@@ -107,5 +120,10 @@
   actions.forEach(action => action.addEventListener('change', syncAudit));
   form.addEventListener('input', invalidate);
   form.addEventListener('change', invalidate);
-  syncAudit(); render();
+  try {
+    render();
+    syncAudit();
+    form.querySelectorAll('[data-rule-editor-submit]').forEach(node => {node.disabled = false;});
+    if (status) status.hidden = true;
+  } catch {failed();}
 })();

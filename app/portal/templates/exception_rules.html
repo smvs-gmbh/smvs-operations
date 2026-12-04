@@ -19,5 +19,5 @@
 {% for item in history %}<details class="rule-history-entry"><summary>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC · {{ item.name }} · {{ 'Active' if item.enabled else 'Paused' }}</summary><p>{{ item.actor }}</p>{% if item.reason %}<p>Change note: {{ item.reason }}</p>{% endif %}<pre>{{ item.configuration|tojson(indent=2) }}</pre></details>{% else %}<p>No changes recorded.</p>{% endfor %}
 {% if legacy_history %}<details><summary>Earlier configurations</summary>{% for item in legacy_history %}<details class="rule-history-entry"><summary>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</summary><pre>{{ {'operation': item.operation, 'market': item.market, 'settings': item.automatic_config}|tojson(indent=2) }}</pre></details>{% endfor %}</details>{% endif %}
 </details>
-<script src="{{ request.url_for('portal_static', path='rule-order.js') }}" defer></script>
+<script src="{{ request.url_for('portal_static', path='rule-order.js') }}?v={{ order_script_revision }}" defer></script>
 {% endblock %}
