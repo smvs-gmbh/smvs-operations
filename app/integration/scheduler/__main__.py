@@ -99,10 +99,10 @@ def main():
 
                         upload_tick(SessionFactory)
                         from app.domain.exceptions.rule_engine import (
-                            tick as repeat_rule_tick,
+                            run_pending as repeat_rule_tick,
                         )
 
-                        repeat_rule_tick(SessionFactory)
+                        repeat_rule_tick(SessionFactory, stop=stop)
                         from app.core.config import get_settings
                         from app.domain.investigations.hub_sync import tick as hub_tick
 

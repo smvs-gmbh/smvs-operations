@@ -750,3 +750,11 @@ Schemas/configuration and annual reporting data unchanged. See
 - Preserve configured Exception/PLU conditions, precedence and work protection.
 - Keep individual Pack Audit investigation and immutable historical evidence.
 - Retire old stored flags compatibly; new saves omit the obsolete field.
+
+
+## 2026-12-04 — Bounded fast rule catch-up (CHG-059)
+
+- Prefilter safe local-completion candidates in SQL; retain full evidence checks.
+- Prioritise recent observations and drain multiple short transactional batches.
+- Bound work by time/batch budgets, respect shutdown and avoid rule starvation.
+- Preserve rule criteria, priority, protected work and audit; no schema migration.

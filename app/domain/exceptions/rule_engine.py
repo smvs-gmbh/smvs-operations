@@ -1,8 +1,9 @@
 """Versioned exception rules with constrained actions and transactional local audit."""
 
 from datetime import UTC, datetime
+from time import monotonic
 
-from sqlalchemy import select
+from sqlalchemy import and_, exists, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
@@ -19,6 +20,8 @@ from app.domain.models import (
 EVALUATOR_VERSION = 6
 BATCH_SIZE = 100
 MAX_RULES = 25
+MAX_PASS_BATCHES = 32
+PASS_SECONDS = 8
 
 
 def configuration(value):
@@ -333,7 +336,33 @@ def preview(session, namespace, config, *, identifier=None):
     }
 
 
-def run_one(sessions, namespace, identifier):
+def candidate_filter(config):
+    """Conservative SQL prefilter; the full evidence evaluator remains authoritative.
+
+    Local completion rejects every raw/retained mismatch, so positive filters on
+    mapped columns cannot exclude an executable completion. Other actions and
+    unsupported branches deliberately fall back to the full candidate set.
+    SQL collation may broaden matches; Python still checks exact source values.
+    """
+    if config["action"] != "complete_local":
+        return true()
+
+    def visit(node):
+        if "all" in node:
+            return and_(*(visit(child) for child in node["all"]))
+        if "any" in node:
+            return or_(*(visit(child) for child in node["any"]))
+        attribute = conditions.MAPPED.get(node["field"])
+        if attribute and node["operator"] in {"equals", "in"}:
+            column = getattr(NMVSException, attribute)
+            values = node["value"] if node["operator"] == "in" else [node["value"]]
+            return column.in_(values)
+        return true()
+
+    return visit(config["conditions"])
+
+
+def run_one(sessions, namespace, identifier, *, recent=False, progress=None):
     try:
         with sessions() as session, session.begin():
             # Namespace lock serialises concurrent workers before any rule/record locks.
@@ -369,19 +398,43 @@ def run_one(sessions, namespace, identifier):
             ):
                 return 0
             earlier = precedence_rules(session, namespace, identifier, lock=True)
-            records = session.scalars(
-                select(NMVSException)
-                .where(
-                    NMVSException.source_namespace == namespace,
-                    NMVSException.id > row.cursor_id,
-                )
+            # Resolved/review-marked records are protected regardless of payload age.
+            # Keep all other manual/collaboration checks in assess(), under lock.
+            protected = exists().where(
+                ExceptionReview.exception_id == NMVSException.id,
+                ExceptionReview.status.in_(["resolved", "to_do"]),
+            )
+            candidates = select(NMVSException).where(
+                NMVSException.source_namespace == namespace,
+                candidate_filter(config),
+                ~protected,
+            )
+            backlog = session.scalars(
+                candidates.where(NMVSException.id > row.cursor_id)
                 .order_by(NMVSException.id)
                 .limit(BATCH_SIZE)
                 .with_for_update()
             ).all()
+            newest = (
+                session.scalars(
+                    candidates.order_by(
+                        NMVSException.last_observed_at.desc(), NMVSException.id.desc()
+                    )
+                    .limit(BATCH_SIZE)
+                    .with_for_update()
+                ).all()
+                if recent
+                else []
+            )
+            records = list(
+                {record.id: record for record in [*newest, *backlog]}.values()
+            )
             row.last_tick_at = datetime.now(UTC).replace(tzinfo=None)
+            row.cursor_id = backlog[-1].id if backlog else 0
+            if progress is not None:
+                progress["more"] = len(backlog) == BATCH_SIZE
+                progress["evaluated"] = len(records)
             if not records:
-                row.cursor_id = 0
                 return 0
             findings = repeat.rca.participant_findings(
                 session, [record.id for record in records], lock=True
@@ -397,7 +450,6 @@ def run_one(sessions, namespace, identifier):
                 ok, trace, proof, reason = assess(
                     session, record, review, config, findings=findings, lock=True
                 )
-                row.cursor_id = record.id
                 row.evaluations += 1
                 if not ok:
                     continue
@@ -666,4 +718,49 @@ def tick(sessions):
         ]
     for identifier in identifiers:
         done += run_one(sessions, ns, identifier)
+    return done
+
+
+def run_pending(
+    sessions, *, stop=None, time_budget=PASS_SECONDS, max_batches=MAX_PASS_BATCHES
+):
+    """Fair bounded catch-up, committing between batches and respecting shutdown.
+
+    Each rule gets one recent-observation lane before its ID-ordered backlog.
+    A full cycle is revisited on later polls, covering changed older source rows
+    without a schema/configuration migration. A blocked or invalid rule cannot
+    keep the catch-up loop busy indefinitely.
+    """
+    from app.portal.exception_queries import namespace
+
+    if stop is not None and stop.is_set():
+        return 0
+    started = monotonic()
+    done = repeat.tick(sessions)
+    with sessions() as session:
+        ns = namespace(session)
+        # Oldest-served first avoids starvation when the time budget expires.
+        # Action precedence still uses configured order inside every transaction.
+        active = [row for row in ordered_rules(session, ns) if row.enabled][:MAX_RULES]
+        active.sort(
+            key=lambda row: (
+                row.last_tick_at.isoformat() if row.last_tick_at else "",
+                order_key(row),
+            )
+        )
+        pending = [row.id for row in active]
+    batches = 0
+    first = set(pending)
+    while pending and batches < max_batches:
+        if (stop is not None and stop.is_set()) or monotonic() - started >= time_budget:
+            break
+        identifier = pending.pop(0)
+        progress = {}
+        done += run_one(
+            sessions, ns, identifier, recent=identifier in first, progress=progress
+        )
+        first.discard(identifier)
+        batches += 1
+        if progress.get("more"):
+            pending.append(identifier)
     return done

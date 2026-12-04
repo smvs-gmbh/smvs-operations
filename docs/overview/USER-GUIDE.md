@@ -967,3 +967,15 @@ Each alert's Root cause analysis and Audit trail show Recorded rule decision,
 including the criteria, observed/expected values and Closing Note applied at that
 time. Later rule edits do not change the retained evidence. Historical records
 without a recorded comparison value say so; current values are not substituted.
+
+
+### Automatic rule processing speed
+
+Enabled exception rules run in the background. Each poll prioritises a bounded
+set of recently observed alerts and catches up the retained backlog in short,
+independently committed batches. Safe local-completion conditions reduce the
+candidate set in the database; the full rule and protection checks still decide
+each action. Changes to older source data are revisited. Existing investigations,
+review marks and recorded decisions remain protected. A busy pass yields after
+its batch/time budget so other scheduled work can continue; there is no fixed
+completion-time guarantee. Refresh the list to see committed local completions.
