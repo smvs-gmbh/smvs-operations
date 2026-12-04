@@ -47,6 +47,7 @@ def context(session):
 
 
 @router.get("/intelligence/rules", include_in_schema=False)
+@router.get("/intelligence/rules/legacy", include_in_schema=False)
 def rules(
     request: Request,
     session: DbSession,
@@ -58,6 +59,8 @@ def rules(
     matched_only: bool = False,
     evaluation: str = "audit",
 ):
+    if not preview:
+        return RedirectResponse("/intelligence/exception-rules", status_code=303)
     validate_scope(operation, market)
     if evaluation not in {"audit", "automatic"}:
         raise HTTPException(422, "Choose a supported evaluation mode.")

@@ -295,8 +295,8 @@ def test_legacy_configuration_route_is_read_only_and_keeps_origin_protection(dat
         assert client.post("/intelligence/rules/automatic", data=data).status_code == 403
         result = client.post("/intelligence/rules/automatic", data=data, headers={"Origin": origin})
         assert result.status_code == 409 and "configurator" in result.text
-        page = client.get("/intelligence/rules").text
-        assert "Manage exception rules" in page and "Save automatic rule" not in page
+        page = client.get("/intelligence/rules", follow_redirects=False)
+        assert page.status_code == 303 and page.headers["location"] == "/intelligence/exception-rules"
     with factory() as session:
         assert rule.latest(session, ns) is None
     assert rule.tick(factory) == 0

@@ -727,3 +727,11 @@ Schemas/configuration and annual reporting data unchanged. See
 - First executable rule in ID order wins across batches; review marks and
   decisions are protected. Preserve A7 evidence during audited action assignment.
 - Hub closure remains unavailable pending IQE. No schema change or Hub writes.
+
+
+## 2026-12-04 — Rules workspace and decision evidence (CHG-056)
+
+- Generic overview/editor, Save changes, optional change note and contextual preview.
+- Audited editable execution order; existing policies keep their current order.
+- Readable applied criteria and values per alert; old decisions remain unchanged.
+- Internal history retained; Hub closure unavailable; no schema migration.

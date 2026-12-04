@@ -21,7 +21,7 @@
     return node;
   }
   function button(text, action) {
-    const node = element('button', text, 'portal-button portal-button-secondary'); node.type = 'button'; node.addEventListener('click', action); return node;
+    const node = element('button', text, 'portal-button portal-button-secondary'); node.type = 'button'; node.addEventListener('click', () => {invalidate(); action();}); return node;
   }
   function leaf(node, remove) {
     const row = element('div', '', 'rule-condition-row');
@@ -80,17 +80,32 @@
     host.replaceChildren(group(tree, 0));
   }
   form.addEventListener('submit', () => {document.getElementById('rule-conditions').value = JSON.stringify(tree);});
-  const action = document.getElementById('rule-action');
+  const actions = [...form.querySelectorAll('[name=action]')];
   const audit = form.elements.require_audit;
   const closingNote = form.elements.closing_note;
   function syncAudit() {
-    const complete = action.value === 'complete_local';
+    const complete = form.elements.action.value === 'complete_local';
     if (!complete) audit.checked = false;
     audit.disabled = !complete;
+    const noteField = document.getElementById('rule-closing-note-field');
+    if (noteField) noteField.hidden = !complete;
+    document.getElementById('rule-action-description').textContent = complete ? 'Closes the local case. The AMS Hub status is unchanged.' : 'Keeps the case open for manual review.';
     if (closingNote) {
       closingNote.disabled = !complete;
       closingNote.required = complete;
     }
   }
-  action.addEventListener('change', syncAudit); syncAudit(); render();
+  function invalidate() {
+    const preview = document.getElementById('rule-match-preview');
+    if (preview) preview.hidden = true;
+    const confirmation = form.querySelector('.rule-activation-confirm');
+    if (confirmation) {
+      confirmation.hidden = true;
+      confirmation.querySelectorAll('button, input').forEach(node => {node.disabled = true;});
+    }
+  }
+  actions.forEach(action => action.addEventListener('change', syncAudit));
+  form.addEventListener('input', invalidate);
+  form.addEventListener('change', invalidate);
+  syncAudit(); render();
 })();

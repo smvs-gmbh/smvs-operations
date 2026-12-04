@@ -13,7 +13,8 @@
 {% endblock %}
 {% block content %}
 {% include 'exception_completion_status.html' %}
-{% set decision = review.resolution or {} if review else {} %}
+{% set decision = (review.resolution or (review.analysis or {}).get('exception_rule') or {}) if review else {} %}
+{% include 'exception_rule_evidence.html' %}
 {% set foreign = scope == 'foreign' %}
 {% set notices = {'case_closed':'Decision recorded.', 'cases_closed':'Selected batch decisions recorded.', 'reopened':'Case reopened.', 'response_requested':'Request sent to the local test mailbox. The response deadline has started.', 'response_partially_requested':'The test mailbox accepted some of the messages. The response deadline has started.'} %}
 {% if request.query_params.get('notice') in notices %}<p class="notice" role="status">{{ notices[request.query_params.get('notice')] }}</p>{% endif %}

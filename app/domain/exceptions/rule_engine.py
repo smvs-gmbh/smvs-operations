@@ -16,7 +16,7 @@ from app.domain.models import (
     NMVSException,
 )
 
-EVALUATOR_VERSION = 4
+EVALUATOR_VERSION = 5
 BATCH_SIZE = 100
 MAX_RULES = 25
 
@@ -30,7 +30,8 @@ def configuration(value):
             "require_audit",
         }
         <= set(value)
-        or set(value) - {"conditions", "action", "require_audit", "closing_note"}
+        or set(value)
+        - {"conditions", "action", "require_audit", "closing_note", "execution_order"}
     ):
         raise ValueError("Provide conditions, an action and the audit requirement.")
     if value["action"] not in {
@@ -45,6 +46,9 @@ def configuration(value):
         raise ValueError(
             "Additional Pack Audit Trail applies to local completion only."
         )
+    order = value.get("execution_order")
+    if order is not None and (type(order) is not int or not 1 <= order <= 2147483647):
+        raise ValueError("Choose a valid execution order.")
     note = value.get("closing_note", "")
     if not isinstance(note, str) or len(note) > 1000:
         raise ValueError("Use a local closing note of up to 1,000 characters.")
@@ -57,7 +61,7 @@ def configuration(value):
 
 
 def save(
-    session, namespace, identifier, version, *, name, config, enabled, actor, reason
+    session, namespace, identifier, version, *, name, config, enabled, actor, reason=""
 ):
     if not namespace or not isinstance(name, str) or not 1 <= len(name.strip()) <= 150:
         raise ValueError("Provide a rule name and a published source namespace.")
@@ -65,9 +69,12 @@ def save(
         type(enabled) is not bool
         or not actor
         or len(actor) > 100
-        or not 10 <= len(reason.strip()) <= 1000
+        or not isinstance(reason, str)
+        or len(reason) > 1000
     ):
-        raise ValueError("Record the author and a reason of 10–1,000 characters.")
+        raise ValueError(
+            "Record the author and an optional change note of up to 1,000 characters."
+        )
     config = configuration(config)
     from app.domain.models import IntelligenceRuleProgress
 
@@ -118,6 +125,14 @@ def save(
             actions=0,
         )
         session.add(row)
+    if (
+        identifier
+        and row.name == name.strip()
+        and row.enabled == enabled
+        and row.configuration == config
+        and not reason.strip()
+    ):
+        return row
     row.name, row.enabled, row.configuration = name.strip(), enabled, config
     # Rule version changes only with configuration, never as a worker heartbeat.
     row.version = version + 1
@@ -197,6 +212,7 @@ def assess(
             if scope == "unconfirmed":
                 return False, explanation, None, "Market responsibility is unconfirmed."
             proof["responsibility"] = scope
+            proof["repeat_evidence"] = repeat.evaluate(record, repeat.Policy())[0]
     # Reuse collaboration guards without imposing A7-specific facts on marking rules.
     from app.domain.investigations import rca
     from app.domain.models import (
@@ -401,10 +417,14 @@ def run_one(sessions, namespace, identifier):
                 complete = config["action"] in {"complete_a7_repeat", "complete_local"}
                 evidence = {
                     "rule_id": row.id,
+                    "rule_name": row.name,
+                    "executed_at": row.last_tick_at.isoformat() + "Z",
+                    "execution_order": order_key(row)[0],
+                    "configured_by": revision.actor,
                     "rule_version": row.version,
                     "rule_revision_id": revision.id,
                     "precedence": {
-                        "strategy": "first_executable_by_rule_id",
+                        "strategy": "first_executable_by_execution_order",
                         "earlier_rules": [
                             {"id": item[0], "version": item[1]} for item in earlier
                         ],
@@ -467,14 +487,79 @@ def run_one(sessions, namespace, identifier):
         return 0
 
 
+def order_key(row):
+    value = (row.configuration or {}).get("execution_order", row.id)
+    return (value if type(value) is int and value > 0 else row.id, row.id)
+
+
+def ordered_rules(session, namespace, *, lock=False):
+    query = (
+        select(ExceptionRule)
+        .where(ExceptionRule.source_namespace == namespace)
+        .order_by(ExceptionRule.id)
+        .limit(MAX_RULES)
+    )
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
+    return sorted(session.scalars(query).all(), key=order_key)
+
+
+def reorder(session, namespace, entries, *, actor):
+    """All-or-nothing order update, serialised with workers and configuration edits."""
+    from app.domain.models import IntelligenceRuleProgress
+
+    session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
+    rows = ordered_rules(session, namespace, lock=True)
+    if not isinstance(entries, list) or len(entries) != len(rows):
+        raise repeat.PolicyChanged(
+            "The rule list changed. Reload before saving the order."
+        )
+    if any(
+        not isinstance(e, dict)
+        or set(e) != {"id", "version"}
+        or type(e["id"]) is not int
+        or type(e["version"]) is not int
+        for e in entries
+    ):
+        raise ValueError("Provide each rule and its current state once.")
+    versions = {row.id: row.version for row in rows}
+    if (
+        len({e["id"] for e in entries}) != len(rows)
+        or {e["id"]: e["version"] for e in entries} != versions
+    ):
+        raise repeat.PolicyChanged(
+            "The rule list changed. Reload before saving the order."
+        )
+    by_id = {row.id: row for row in rows}
+    if [e["id"] for e in entries] == [row.id for row in rows]:
+        return
+    for position, entry in enumerate(entries, 1):
+        row = by_id[entry["id"]]
+        progress = row.cursor_id, row.evaluations, row.actions, row.last_tick_at
+        save(
+            session,
+            namespace,
+            row.id,
+            row.version,
+            name=row.name,
+            config={**row.configuration, "execution_order": position},
+            enabled=row.enabled,
+            actor=actor,
+            reason="Execution order changed.",
+        )
+        row.cursor_id, row.evaluations, row.actions, row.last_tick_at = progress
+
+
 def precedence_rules(session, namespace, identifier, *, lock=False):
     query = select(ExceptionRule).where(
         ExceptionRule.source_namespace == namespace, ExceptionRule.enabled.is_(True)
     )
-    if identifier:
-        query = query.where(ExceptionRule.id < identifier)
     query = query.order_by(ExceptionRule.id).limit(MAX_RULES)
     rows = session.scalars(query.with_for_update() if lock else query).all()
+    target = session.get(ExceptionRule, identifier) if identifier else None
+    rows = sorted(rows, key=order_key)
+    if target:
+        rows = [row for row in rows if order_key(row) < order_key(target)]
     result = []
     for row in rows:
         revision = session.scalar(
@@ -501,7 +586,7 @@ def earlier_winner(session, record, review, rules, **kwargs):
     for identifier, version, config in rules:
         ok, _, _, _ = assess(session, record, review, config, **kwargs)
         if ok:
-            return f"Earlier rule {identifier} v{version} takes precedence; its action is {config['action']}."
+            return f"Earlier rule {identifier} takes precedence; its action is {config['action']}."
     return None
 
 
@@ -581,6 +666,10 @@ def tick(sessions):
             .order_by(ExceptionRule.id)
             .limit(MAX_RULES)
         ).all()
+    with sessions() as session:
+        identifiers = [
+            row.id for row in ordered_rules(session, ns) if row.id in identifiers
+        ]
     for identifier in identifiers:
         done += run_one(sessions, ns, identifier)
     return done
