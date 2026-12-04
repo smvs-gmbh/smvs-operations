@@ -742,7 +742,7 @@ def test_repeat_short_resolution_requires_matching_audit_location(
     rule_preview = client.get(
         "/intelligence/rules?preview=true&start=2026-10-01&end=2026-10-31"
     )
-    assert rule_preview.status_code == 200 and "Scope version 2" in rule_preview.text
+    assert rule_preview.status_code == 200 and "Historical settings" in rule_preview.text
     preview = client.post("/intelligence/apply", headers=ORIGIN, data=selected)
     assert preview.status_code == 200 and "1 of 2 selected exceptions" in preview.text
     fingerprint = re.search(r'name="fingerprint" value="([^"]+)"', preview.text)[1]

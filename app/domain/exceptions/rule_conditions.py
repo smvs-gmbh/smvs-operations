@@ -245,6 +245,7 @@ def evaluate(record, tree):
                 return all(outcomes) if key == "all" else any(outcomes)
         field, operator = node["field"], node["operator"]
         value = None
+        comparison_value = None
         try:
             value = raw_value(record, field)
             if operator == "missing":
@@ -255,6 +256,7 @@ def evaluate(record, tree):
             else:
                 actual = convert(value, FIELDS[field])
                 if operator.startswith("field_"):
+                    comparison_value = raw_value(record, node["other_field"])
                     expected = convert(
                         raw_value(record, node["other_field"]), FIELDS[field]
                     )
@@ -285,6 +287,11 @@ def evaluate(record, tree):
                 "explanation": note,
                 "actual_value": str(value) if isinstance(value, Decimal) else value,
                 "comparison": node.get("other_field", node.get("value")),
+                "comparison_value": str(comparison_value)
+                if isinstance(comparison_value, Decimal)
+                else comparison_value
+                if operator.startswith("field_")
+                else node.get("value"),
                 "value_source": "derived"
                 if field in {"pluIntervalMinutes", "verifiedRepeatEvidence"}
                 else "original"

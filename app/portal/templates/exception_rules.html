@@ -1,14 +1,23 @@
 {% extends 'base.html' %}
 {% import 'macros.html' as ui %}
-{% block heading %}{{ ui.list_heading('OPERATIONAL INTELLIGENCE', 'Exception rules', 'Configure predicates over retained exception data and apply constrained local actions.') }}{% endblock %}
+{% block heading %}{{ ui.list_heading('OPERATIONAL INTELLIGENCE', 'Rules', 'Define how matching exceptions are handled.') }}{% endblock %}
 {% block content %}
-<p><a href="/intelligence/rules">← Intelligence rules and legacy history</a></p>
-<section class="panel review-body">
-<p>Priority is ascending rule ID. The first matching, executable rule wins, regardless of scan position. A manual-review mark prevents later automatic completion; existing decisions are protected. All rules use the current published source namespace; no rule changes AMS Hub status or pack state.</p>
-<p><a class="portal-button" href="/intelligence/exception-rules/new">New exception rule →</a></p>
-<div class="table-scroll"><table><thead><tr><th>Priority / rule ID</th><th>Rule</th><th>Status</th><th>Action</th><th>Version</th><th>Evaluated / actioned</th><th>Last pass (UTC)</th></tr></thead><tbody>
-{% for row in rows %}<tr><td>{{ row.id }}</td><td><a href="/intelligence/exception-rules/{{ row.id }}">{{ row.name }} →</a></td><td>{{ 'Enabled' if row.enabled else 'Paused' }}</td><td>{{ 'Complete locally' if row.configuration.action in ['complete_a7_repeat', 'complete_local'] else 'Mark for manual review' }}</td><td>{{ row.version }}</td><td>{{ row.evaluations }} / {{ row.actions }}</td><td>{{ row.last_tick_at or 'Not yet recorded' }}</td></tr>
-{% else %}<tr><td colspan="7">No saved exception rules. Choose conditions and an action; saving a draft does not activate it.</td></tr>{% endfor %}
+{% if request.query_params.get('ordered') %}<p class="notice" role="status">Execution order saved. Existing decisions remain unchanged.</p>{% endif %}
+<section class="panel rules-workspace">
+<div class="panel-heading"><h2>Execution order</h2><div class="rule-editor-actions"><button type="button" class="portal-button portal-button-secondary" id="rule-order-toggle">Edit order</button><a class="portal-button" href="/intelligence/exception-rules/new">New rule →</a></div></div>
+<form method="post" action="/intelligence/exception-rules/order" id="rule-order-form">
+<input type="hidden" name="order" id="rule-order-data">
+<div class="table-scroll"><table><thead><tr><th>Order</th><th>Rule</th><th>Status</th><th>Action</th><th></th></tr></thead><tbody id="rule-order-rows">
+{% for row in rows %}<tr data-rule-id="{{ row.id }}" data-rule-version="{{ row.version }}"><td><div class="rule-order-controls"><span data-rule-position>{{ loop.index }}</span><span data-rule-move-controls hidden><button type="button" class="portal-button portal-button-secondary" data-rule-move="up" aria-label="Move {{ row.name }} up">↑</button><button type="button" class="portal-button portal-button-secondary" data-rule-move="down" aria-label="Move {{ row.name }} down">↓</button></span></div></td><td><a href="/intelligence/exception-rules/{{ row.id }}">{{ row.name }} →</a><div class="subtle">Rule #{{ row.id }}</div></td><td>{{ 'Active' if row.enabled else 'Paused' }}</td><td>{{ 'Complete locally' if row.configuration.action in ['complete_a7_repeat', 'complete_local'] else 'Mark for manual review' }}</td><td><a href="/intelligence/exception-rules/{{ row.id }}">Edit →</a></td></tr>
+{% else %}<tr><td colspan="5">No rules yet. Choose conditions and an action to create a rule.</td></tr>{% endfor %}
 </tbody></table></div>
+<div class="review-body" id="rule-order-save" hidden><p>Apply the new order to retained and new exceptions. Existing decisions and investigations remain protected.</p><div class="rule-editor-actions"><button type="button" class="portal-button portal-button-secondary" id="rule-order-cancel">Cancel</button><button type="submit" class="portal-button">Save order</button></div></div>
+</form>
+<p class="review-body subtle">The first matching, executable rule wins. A review mark prevents later automatic completion.</p>
 </section>
+<details class="panel review-body"><summary>History</summary><p class="subtle">Latest 50 changes · UTC · Read-only</p>
+{% for item in history %}<details class="rule-history-entry"><summary>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC · {{ item.name }} · {{ 'Active' if item.enabled else 'Paused' }}</summary><p>{{ item.actor }}</p>{% if item.reason %}<p>Change note: {{ item.reason }}</p>{% endif %}<pre>{{ item.configuration|tojson(indent=2) }}</pre></details>{% else %}<p>No changes recorded.</p>{% endfor %}
+{% if legacy_history %}<details><summary>Earlier configurations</summary>{% for item in legacy_history %}<details class="rule-history-entry"><summary>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</summary><pre>{{ {'operation': item.operation, 'market': item.market, 'settings': item.automatic_config}|tojson(indent=2) }}</pre></details>{% endfor %}</details>{% endif %}
+</details>
+<script src="{{ request.url_for('portal_static', path='rule-order.js') }}" defer></script>
 {% endblock %}

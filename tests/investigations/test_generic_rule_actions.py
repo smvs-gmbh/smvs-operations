@@ -185,7 +185,7 @@ def test_editor_has_generic_actions_and_keeps_invalid_input(database):
     origin = "http://localhost:8021"
     with TestClient(app, base_url=origin, client=("127.0.0.1", 1234)) as c:
         page = c.get("/intelligence/exception-rules/new").text
-        assert "Complete locally" in page and "unavailable pending IQE" in page
+        assert "Complete locally" in page and "Not available yet" in page
         assert 'value="complete_a7_repeat"' not in page
         result = c.post(
             "/intelligence/exception-rules/new/save",

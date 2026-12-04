@@ -9,7 +9,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.domain.exceptions import automatic_repeat, rule_conditions, rule_engine
-from app.domain.models import ExceptionRule, ExceptionRuleRevision
+from app.domain.models import (
+    ExceptionRule,
+    ExceptionRuleRevision,
+    IntelligenceRuleRevision,
+)
 from app.portal import exception_queries
 from app.portal.exception_routes import review_form
 from app.portal.routes import DbSession, templates
@@ -60,6 +64,7 @@ def editor(
     preview=None,
     error=None,
     status=200,
+    confirming=False,
 ):
     values = values or (
         {
@@ -86,7 +91,7 @@ def editor(
         request=request,
         name="exception_rule_editor.html",
         context={
-            "title": values["name"],
+            "title": values["name"] or "New rule",
             "active": "intelligence",
             "row": row,
             "values": values,
@@ -96,6 +101,17 @@ def editor(
             "preview": preview,
             "error": error,
             "namespace": namespace,
+            "confirming": confirming,
+            "execution_order": next(
+                (
+                    i
+                    for i, item in enumerate(
+                        rule_engine.ordered_rules(session, namespace), 1
+                    )
+                    if row and item.id == row.id
+                ),
+                len(rule_engine.ordered_rules(session, namespace)) + 1,
+            ),
         },
         status_code=status,
     )
@@ -105,18 +121,30 @@ def editor(
 def index(request: Request, session: DbSession):
     admin(request)
     ns = exception_queries.namespace(session)
-    rows = session.scalars(
-        select(ExceptionRule)
+    rows = rule_engine.ordered_rules(session, ns)
+    history = session.scalars(
+        select(ExceptionRuleRevision)
+        .join(ExceptionRule, ExceptionRuleRevision.rule_id == ExceptionRule.id)
         .where(ExceptionRule.source_namespace == ns)
-        .order_by(ExceptionRule.id)
+        .order_by(
+            ExceptionRuleRevision.created_at.desc(), ExceptionRuleRevision.id.desc()
+        )
+        .limit(50)
     ).all()
     return templates.TemplateResponse(
         request=request,
         name="exception_rules.html",
         context={
-            "title": "Exception rules",
+            "title": "Rules",
             "active": "intelligence",
             "rows": rows,
+            "history": history,
+            "legacy_history": session.scalars(
+                select(IntelligenceRuleRevision)
+                .where(IntelligenceRuleRevision.source_namespace == ns)
+                .order_by(IntelligenceRuleRevision.created_at.desc())
+                .limit(50)
+            ).all(),
             "namespace": ns,
         },
     )
@@ -126,6 +154,29 @@ def index(request: Request, session: DbSession):
 def new(request: Request, session: DbSession):
     admin(request)
     return editor(request, session, exception_queries.namespace(session))
+
+
+@router.post(BASE + "/order", include_in_schema=False)
+async def save_order(request: Request, session: DbSession):
+    user = admin(request)
+    data = await review_form(request)
+    if not exception_queries.namespace(session):
+        raise HTTPException(409, "Import exceptions before ordering rules.")
+    try:
+        rule_engine.reorder(
+            session,
+            exception_queries.namespace(session),
+            json.loads(data.get("order", "")),
+            actor=f"Portal user {user.id}",
+        )
+        session.commit()
+    except automatic_repeat.PolicyChanged as error:
+        session.rollback()
+        raise HTTPException(409, str(error)) from None
+    except (ValueError, TypeError, KeyError) as error:
+        session.rollback()
+        raise HTTPException(422, str(error)) from None
+    return RedirectResponse(BASE + "?ordered=1", status_code=303)
 
 
 @router.get(BASE + "/{identifier}", include_in_schema=False)
@@ -149,6 +200,20 @@ async def submit(request, session, identifier, *, preview_only):
             raise automatic_repeat.PolicyChanged(
                 "The rule changed. Reload before saving or previewing."
             )
+        if row and data.get("intent") == "pause":
+            rule_engine.save(
+                session,
+                ns,
+                row.id,
+                row.version,
+                name=row.name,
+                config=row.configuration,
+                enabled=False,
+                actor=f"Portal user {user.id}",
+                reason="Rule paused.",
+            )
+            session.commit()
+            return RedirectResponse(f"{BASE}/{row.id}?saved=1", status_code=303)
         tree = json.loads(data.get("conditions", ""))
         submitted = {
             "conditions": tree,
@@ -163,6 +228,8 @@ async def submit(request, session, identifier, *, preview_only):
             "configuration": submitted,
             "reason": data.get("reason", "").strip(),
         }
+        if row and "execution_order" in row.configuration:
+            submitted["execution_order"] = row.configuration["execution_order"]
         config = rule_engine.configuration(submitted)
         values["configuration"] = config
         if preview_only:
@@ -170,9 +237,49 @@ async def submit(request, session, identifier, *, preview_only):
                 session, ns, config, identifier=identifier or 0
             )
             return editor(request, session, ns, row, values=values, preview=result)
+        intent = data.get("intent", "")
+        if intent not in {
+            "",
+            "save",
+            "save_draft",
+            "pause",
+            "review_activation",
+            "activate",
+        }:
+            raise ValueError("Choose a supported rule action.")
+        if intent:
+            values["enabled"] = intent in {"review_activation", "activate"} or bool(
+                row and row.enabled and intent == "save"
+            )
+        if intent == "review_activation":
+            result = rule_engine.preview(
+                session, ns, config, identifier=identifier or 0
+            )
+            return editor(
+                request,
+                session,
+                ns,
+                row,
+                values=values,
+                preview=result,
+                confirming=True,
+            )
+        if intent == "save" and values["enabled"]:
+            result = rule_engine.preview(
+                session, ns, config, identifier=identifier or 0
+            )
+            return editor(
+                request,
+                session,
+                ns,
+                row,
+                values=values,
+                preview=result,
+                confirming=True,
+            )
         if values["enabled"] and data.get("acknowledge") != "yes":
             raise ValueError(
-                "Confirm that enabling applies to retained and future matching exceptions. Rules run in ID order; earlier decisions and marks are protected."
+                "Confirm that activation applies to retained and future matching exceptions. The first executable rule in the displayed order wins."
             )
         saved = rule_engine.save(
             session,

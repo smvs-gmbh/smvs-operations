@@ -35,10 +35,7 @@
     {% if resolved and decision.get('closing_note') %}<p><strong>Local closing note</strong></p><p class="closing-note">{{ decision.closing_note }}</p>{% endif %}
     {% if resolved and decision.get('closing_note') %}<p><strong>Hub reason mapping</strong> Not reviewed — local note only.</p>{% endif %}
     {% if event.originating_exception_id != record.id %}<p><a href="/exceptions/{{ event.originating_exception_id }}/work-audit">Originating exception {{ event.originating_exception_id }} →</a></p>{% endif %}
-    {% if decision.get('rule_id') and decision.rule_id is number %}<p><a href="/intelligence/exception-rules/{{ decision.rule_id }}">Exception rule {{ decision.rule_id }} →</a></p>{% endif %}
-    {% if decision.get('rule_id') %}
-    <p><strong>Rule</strong> {{ decision.rule_id }} · Scope version {{ decision.rule_version }} · Evaluator version {{ decision.evaluator_version }}</p>
-    {% endif %}
+    {% include 'exception_rule_evidence.html' %}
     {% if decision.get('pack_audit_report_id') %}
     <p><a href="/pack-audit/reports/{{ decision.pack_audit_report_id }}/original">Download pack audit evidence →</a>{% if decision.get('pack_audit_scope') == 'originating_pack_only' %} · Evidence for the originating pack{% endif %}</p>
     {% endif %}

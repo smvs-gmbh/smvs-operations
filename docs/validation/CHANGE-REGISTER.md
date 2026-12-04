@@ -1778,3 +1778,15 @@ PROD A7 rule 1 is explicitly assigned to Complete locally in audited version 2;
 old revision, note, filters, progress and decisions retained. A54 eligibility
 verified read-only; no A54 rule activated. Hub writes remain unavailable.
 See executed GENERIC-RULE-ACTIONS-2026-12-03.md for evidence/rollback scope.
+
+
+## CHG-056 — Generic Rules workspace and historical decision criteria (2026-12-04)
+
+Implement the approved overview/configuration proposal with Save changes, optional
+Change note and hidden technical rule versions. Keep internal audit revisions and
+optimistic guards. Add explicit, audited execution order with cross-cursor conflict
+protection; existing policies default to unchanged ID order. Keep case-level applied
+criteria, observed/comparison values, action and note as immutable evidence. Remove
+legacy controls from the normal workflow; retain read-only history. No migration,
+policy activation/reordering, Hub write or email during deployment.
+See RULES-WORKSPACE-2026-12-04.md.

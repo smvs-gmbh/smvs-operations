@@ -641,3 +641,25 @@ div.test-case-columns { color: var(--muted); background: #f7f9fb; font-weight: 6
  .heading{flex-wrap:wrap;gap:12px}
  .heading > div{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
+
+/* Generic rule workspace: compact editing with contextual preview/history. */
+.rules-workspace { min-width:0; }
+.rules-workspace pre, .rule-history-entry pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.rules-workspace .rule-editor-actions, .rule-order-controls, .rule-save-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.rule-save-actions { justify-content:space-between; margin:18px 0; }
+.rules-editor-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; }
+.rules-editor-main, .rules-editor-aside { min-width:0; }
+.rules-editor-layout .panel { margin-bottom:18px; }
+.rules-editor-layout h2 { font-size:1.05rem; }
+.rules-workspace .rule-action-choice { display:flex; flex-direction:row; align-items:center; gap:10px; padding:12px; border:1px solid #c8d8e6; border-radius:8px; }
+.rules-workspace .rule-action-choice:has(input:checked) { background:#eaf3fb; border-color:#2265a9; }
+.rules-workspace .rule-action-choice input { flex:none; width:auto; margin:0; }
+.rules-workspace .rule-action-choice:has(input:disabled) { color:#687d8f; }
+.rules-workspace label[hidden] { display:none; }
+.rules-workspace .rule-history-entry { margin:14px 0; }
+.rules-workspace details > p, .rules-workspace details > label { margin-top:12px; }
+.rules-workspace .rule-order-controls button { padding:4px 10px; }
+.rule-activation-confirm { border-color:#b7d2e9; background:#eef6fc; }
+@media(max-width:1100px) { .rules-editor-layout { grid-template-columns:minmax(0,1fr); } .rules-editor-aside { display:grid; grid-template-columns:1fr 1fr; gap:18px; } }
+@media(max-width:650px) { .rules-editor-aside { display:block; } .rules-workspace .panel-heading { flex-wrap:wrap; } }
+.rules-workspace select { box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:10px 12px; border:1px solid #c8d8e6; border-radius:8px; color:inherit; background:#fff; font:inherit; }

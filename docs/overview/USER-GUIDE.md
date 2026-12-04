@@ -992,3 +992,23 @@ The existing A7 rule uses Complete locally and retains **Verified repeat-operati
 evidence** as a condition, preserving its former evidence checks. New A54 or
 other rules use their own conditions with the same general action. No additional
 action implementation is needed for another error code.
+
+
+## Rules workspace
+
+Intelligence opens Rules. Edit a rule using Conditions, Action and Closing note,
+then Save changes. A Change note is optional. Author/time/settings are retained
+automatically in History; technical revision numbers are not part of normal editing.
+Preview matches is read-only. Review activation / Apply changes explicitly confirms
+the effect on retained and new matching exceptions. Pause rule retains the saved
+settings and does not apply unsaved edits. Hub closure is unavailable.
+
+Edit order moves rules up/down; Save order applies the complete sequence. The
+first matching executable rule wins regardless of scan position. Existing decisions
+and investigations are protected, including prior review marks. Reordering does not
+recalculate previous decisions. Rule ID remains a stable identifier.
+
+Each alert's Root cause analysis and Audit trail show Recorded rule decision,
+including the criteria, observed/expected values and Closing Note applied at that
+time. Later rule edits do not change the retained evidence. Historical records
+without a recorded comparison value say so; current values are not substituted.
