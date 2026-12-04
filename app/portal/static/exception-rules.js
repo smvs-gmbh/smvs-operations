@@ -91,14 +91,9 @@
   }
   form.addEventListener('submit', () => {document.getElementById('rule-conditions').value = JSON.stringify(tree);});
   const actions = [...form.querySelectorAll('[name=action]')];
-  const audit = form.querySelector('[name="require_audit"]');
   const closingNote = form.querySelector('[name="closing_note"]');
-  function syncAudit() {
+  function syncAction() {
     const complete = form.querySelector('[name=action]:checked')?.value === 'complete_local';
-    if (audit) {
-      if (!complete) audit.checked = false;
-      audit.disabled = !complete;
-    }
     const noteField = document.getElementById('rule-closing-note-field');
     if (noteField) noteField.hidden = !complete;
     const description = document.getElementById('rule-action-description');
@@ -117,12 +112,12 @@
       confirmation.querySelectorAll('button, input').forEach(node => {node.disabled = true;});
     }
   }
-  actions.forEach(action => action.addEventListener('change', syncAudit));
+  actions.forEach(action => action.addEventListener('change', syncAction));
   form.addEventListener('input', invalidate);
   form.addEventListener('change', invalidate);
   try {
     render();
-    syncAudit();
+    syncAction();
     form.querySelectorAll('[data-rule-editor-submit]').forEach(node => {node.disabled = false;});
     if (status) status.hidden = true;
   } catch {failed();}

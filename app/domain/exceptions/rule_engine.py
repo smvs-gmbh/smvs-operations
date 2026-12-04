@@ -16,7 +16,7 @@ from app.domain.models import (
     NMVSException,
 )
 
-EVALUATOR_VERSION = 5
+EVALUATOR_VERSION = 6
 BATCH_SIZE = 100
 MAX_RULES = 25
 
@@ -27,25 +27,22 @@ def configuration(value):
         or not {
             "conditions",
             "action",
-            "require_audit",
         }
         <= set(value)
         or set(value)
         - {"conditions", "action", "require_audit", "closing_note", "execution_order"}
     ):
-        raise ValueError("Provide conditions, an action and the audit requirement.")
+        raise ValueError("Provide conditions and a supported action.")
     if value["action"] not in {
         "mark_for_review",
         "complete_local",
         "complete_a7_repeat",
     }:
         raise ValueError("Choose a supported local action.")
-    if type(value["require_audit"]) is not bool:
-        raise ValueError("Choose a valid audit requirement.")
-    if value["action"] == "mark_for_review" and value["require_audit"]:
-        raise ValueError(
-            "Additional Pack Audit Trail applies to local completion only."
-        )
+    # Old immutable snapshots may contain the retired flag. Validate its shape
+    # for compatibility, but it no longer participates in eligibility.
+    if "require_audit" in value and type(value["require_audit"]) is not bool:
+        raise ValueError("Invalid historical configuration field.")
     order = value.get("execution_order")
     if order is not None and (type(order) is not int or not 1 <= order <= 2147483647):
         raise ValueError("Choose a valid execution order.")
@@ -58,6 +55,10 @@ def configuration(value):
         raise ValueError("Provide a local closing note for local completion.")
     # Old three-key snapshots retain their exact shape for revision equality.
     return {**value, "conditions": conditions.validate(value["conditions"])}
+
+
+def effective_configuration(value):
+    return {key: item for key, item in value.items() if key != "require_audit"}
 
 
 def save(
@@ -75,7 +76,7 @@ def save(
         raise ValueError(
             "Record the author and an optional change note of up to 1,000 characters."
         )
-    config = configuration(config)
+    config = effective_configuration(configuration(config))
     from app.domain.models import IntelligenceRuleProgress
 
     session.get(IntelligenceRuleProgress, namespace, with_for_update=True)
@@ -175,7 +176,7 @@ def assess(
                 )
     # Common protection applies to both marking and closing. Marking must not replace work.
     if config["action"] == "complete_a7_repeat":
-        policy = repeat.Policy(require_audit=config["require_audit"])
+        policy = repeat.Policy()
         proof, reason = repeat.assess(
             session,
             record,
@@ -197,16 +198,6 @@ def assess(
     reason = "Marked for manual review by exception rule."
     if config["action"] == "complete_local":
         reason = "Local processing completed under the configured exception rule. AMS Hub status unchanged."
-        if config["require_audit"]:
-            sequence = repeat.repeat_evidence.repeat_sequence(session, record)
-            if not sequence:
-                return (
-                    False,
-                    explanation,
-                    None,
-                    "The additional pack audit requirement is not met.",
-                )
-            proof["pack_audit_report_id"] = sequence["report_id"]
         if conditions.uses_repeat_evidence(config["conditions"]):
             scope = repeat.rca.responsibility(session, record)
             if scope == "unconfirmed":
@@ -430,7 +421,7 @@ def run_one(sessions, namespace, identifier):
                         ],
                     },
                     "evaluator_version": EVALUATOR_VERSION,
-                    "rule_configuration": config,
+                    "rule_configuration": effective_configuration(config),
                     "conditions": trace,
                     "evidence": proof,
                     "origin": "business_rule",
@@ -438,6 +429,9 @@ def run_one(sessions, namespace, identifier):
                     "hub_status_changed": False,
                     "pack_state_changed": False,
                 }
+                if "require_audit" in config:
+                    evidence["stored_rule_configuration"] = config
+                    evidence["retired_configuration_fields"] = ["require_audit"]
                 if complete:
                     evidence.update(
                         basis="configured_local_completion"

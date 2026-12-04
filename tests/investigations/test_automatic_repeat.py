@@ -223,14 +223,28 @@ def test_individual_work_is_never_overwritten(database, field, value):
         assert getattr(session.get(ExceptionReview, 1), field) == value
 
 
-def test_audit_requirement_and_participant_feedback_are_respected(
-    database, monkeypatch
-):
+def test_retired_audit_flag_does_not_block_legacy_policy(database, monkeypatch):
     factory, ns = database
-    enable(factory, ns, require_audit=True)
-    assert rule.tick(factory) == 0
+    enable(factory, ns)
     with factory.begin() as session:
-        rule.configure(session, ns, 2, policy(enabled=True))
+        revision = rule.latest(session, ns)
+        revision.automatic_config = {**revision.automatic_config, "require_audit": True}
+    monkeypatch.setattr(
+        rule.repeat_evidence,
+        "repeat_sequence",
+        lambda *args: pytest.fail(
+            "Automatic rules must not request or require pack audit evidence."
+        ),
+    )
+    assert rule.tick(factory) == 1
+    with factory() as session:
+        assert rule.latest(session, ns).automatic_config["require_audit"] is True
+        assert not hasattr(rule.policy_for(rule.latest(session, ns)), "require_audit")
+
+
+def test_participant_feedback_still_blocks_automatic_completion(database, monkeypatch):
+    factory, ns = database
+    enable(factory, ns)
     monkeypatch.setattr(
         rule.rca,
         "participant_findings",
@@ -286,17 +300,25 @@ def test_worker_is_bounded_and_processes_existing_and_new_alerts(database, monke
 def test_legacy_configuration_route_is_read_only_and_keeps_origin_protection(database):
     from fastapi.testclient import TestClient
     from app.portal.intelligence_routes import router
+
     factory, ns = database
     app = create_workspace(factory)
     app.include_router(router)
     origin = "http://localhost:8021"
     data = {"version": "1", "enabled": "yes", "acknowledge": "yes"}
     with TestClient(app, base_url=origin, client=("127.0.0.1", 1234)) as client:
-        assert client.post("/intelligence/rules/automatic", data=data).status_code == 403
-        result = client.post("/intelligence/rules/automatic", data=data, headers={"Origin": origin})
+        assert (
+            client.post("/intelligence/rules/automatic", data=data).status_code == 403
+        )
+        result = client.post(
+            "/intelligence/rules/automatic", data=data, headers={"Origin": origin}
+        )
         assert result.status_code == 409 and "configurator" in result.text
         page = client.get("/intelligence/rules", follow_redirects=False)
-        assert page.status_code == 303 and page.headers["location"] == "/intelligence/exception-rules"
+        assert (
+            page.status_code == 303
+            and page.headers["location"] == "/intelligence/exception-rules"
+        )
     with factory() as session:
         assert rule.latest(session, ns) is None
     assert rule.tick(factory) == 0

@@ -23,7 +23,6 @@ def config(action="complete_a7_repeat", tree=None):
     return {
         "conditions": tree or predicates.a7_conditions(),
         "action": action,
-        "require_audit": False,
     }
 
 
@@ -368,7 +367,9 @@ def test_nonadmin_is_refused():
     assert error.value.status_code == 403
 
 
-@pytest.mark.parametrize("action", ["complete_a7_repeat", "mark_for_review", "complete_local"])
+@pytest.mark.parametrize(
+    "action", ["complete_a7_repeat", "mark_for_review", "complete_local"]
+)
 @pytest.mark.parametrize("kind", ["request", "instruction"])
 def test_generic_actions_preserve_active_investigations_in_preview_and_worker(
     database, action, kind

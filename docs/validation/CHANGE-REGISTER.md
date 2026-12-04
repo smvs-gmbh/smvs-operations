@@ -2362,3 +2362,13 @@ CHG-057 executed: DEV/TEST 83e7e9fb, targeted PROD ff6a2213. 68 local and
 fixed new A54/EU form verified in Chrome. Public PROD asset matches its rendered
 content revision. Configuration, source data, rules and historical decisions
 are preserved. See executed RULE-EDITOR-CACHE-2026-12-04.md.
+
+
+## CHG-058 — Retire additional Pack Audit rule requirement (2026-12-04)
+
+Owner requested removal of the switch and associated eligibility logic.
+Exception/PLU predicates, manual investigation, precedence and protected work
+remain. Historical snapshots are retained; legacy flags are inert. New decisions
+record effective settings separately from retained historical configuration.
+No schema or policy data migration, activation, Hub write or email is included.
+See REMOVE-RULE-AUDIT-2026-12-04.md.
