@@ -1807,3 +1807,10 @@ script URLs, independent condition initialisation and visible guarded failure
 restore editing. Browser regression warms old code, enters A54/EU and preserves
 name/Closing Note through read-only preview. No rule/configuration/schema change
 or Hub call. See RULE-EDITOR-CACHE-2026-12-04.md.
+
+
+CHG-057 executed: DEV/TEST 83e7e9fb, targeted PROD ff6a2213. 68 local and
+68/68 isolated hosted checks pass. Cached older script failure reproduced and
+fixed new A54/EU form verified in Chrome. Public PROD asset matches its rendered
+content revision. Configuration, source data, rules and historical decisions
+are preserved. See executed RULE-EDITOR-CACHE-2026-12-04.md.
