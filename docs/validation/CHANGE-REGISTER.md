@@ -1850,3 +1850,17 @@ Full suites 861/848; hosted 156/155 and rolled-back native MySQL checks pass.
 Scheduler restarted; data/configuration preserved at installation. Enabled-policy
 catch-up observed: A52 967 locally completed.
 See executed RULE-PERFORMANCE-2026-12-04.md for qualification/rollback evidence.
+
+
+## CHG-060 — PROD line becomes main; source baseline (2026-12-05)
+
+Owner decision: `main` = PROD line, clean baseline for QMS documentation and
+GAMP 5 based validation (system declared Non-GxP). Further development only
+via CR, defects via FR.
+`main` fast-forwarded 4f93b93 → 3905652 (code identical to PROD cada437).
+Archive tags pushed for old main, DEV/TEST tip, TEST and PROD installations.
+`pytest.ini` limits collection to `tests/`; full suite 848 passed.
+No server, database or configuration change. DEV-only work (CHG-040 to
+CHG-045 records, CHG-041, CHG-042, declaration versioning) is not part of the
+baseline; see BASELINE-2026-12-05.md for scope, constraint checks and rollback.
+
